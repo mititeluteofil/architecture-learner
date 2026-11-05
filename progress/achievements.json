@@ -252,5 +252,14 @@
       "criteria": "for every slot in curriculum/spine.yaml (p1..p9 and capstone), the current run has hands-on sessions with all_passed=true on that slot's last day in >=2 distinct stacks"
     }
   ],
-  "unlocked": []
+  "unlocked": [
+    {
+      "id": "property-pioneer",
+      "stack": "java",
+      "run": 1,
+      "unlocked_at": "2026-11-05",
+      "session_id": "session-02",
+      "evidence": "./mvnw -pl projects/p1-loan-core-java8 -am test -Dtest='*Properties,*Property' exited 0; MoneyPropertiesTest ran 6 jqwik tests, 0 failures (2026-11-05, HEAD 55fbe48)"
+    }
+  ]
 }
