@@ -114,7 +114,8 @@ An arm is a folder, `benchmark/arms/<arm>/`, holding the files copied into the r
 - **Location:** `benchmark/subject/`, kept apart from `projects/`, so that:
   - the curriculum stays the learner's own work;
   - the subject can be complete, with no `LEARNER:` markers.
-- **Epochs:** the subject is built in growth stages, each a tagged commit (`subject-e1` … `subject-e4`). Later tasks start from bigger epochs, so the codebase grows the way it would over real iterations. This is what the "after N iterations" curve needs.
+- **Spec:** the subject is built from [`curriculum/plans/`](../curriculum/plans/README.md): the P2–P9 plans and ADRs 0005–0036. Decisions are fixed there, not re-made per run.
+- **Epochs:** each project ends with a tag (`subject-p2` … `subject-p9`). Later tasks start from later tags, so the codebase grows the way it would over real iterations. This is what the "after N iterations" curve needs. Code-change tasks start from `subject-p5` or later.
 - **Hidden tests:** `benchmark/tasks/<id>/hidden/` is copied in only at grading time, after the agent has finished.
 
 ## 4. Tasks
@@ -156,7 +157,7 @@ Each run produces one file, `benchmark/runs/<arm>/<task>/<rep>-<person>.json`:
 ```json
 {
   "arm": "graphify", "task": "T07", "rep": 2, "person": "a",
-  "env": { "cli": "...", "subject_epoch": "subject-e3", "valid": true,
+  "env": { "cli": "...", "subject_epoch": "subject-p6", "valid": true,
            "phases": { "plan": { "model": "...", "effort": "..." }, "impl": { "model": "...", "effort": "..." } } },
   "tokens": { "input": 0, "output": 0, "cache_write": 0, "cache_read": 0 },
   "context": { "peak": 0, "per_turn": [], "compactions": 0 },
@@ -183,9 +184,9 @@ The raw transcript is stored next to it, so the numbers can be recomputed if a m
 
 | Day | Person A | Person B | Person C |
 |---|---|---|---|
-| 1 | `bench metrics` (transcript parser), `pricing.yaml`, `models.yaml`, `PROTOCOL.md` | subject epoch e1 (p5 outbox) | task specs T01–T05 and hidden tests |
-| 2 | `bench run` (workspace, arms, headless run) | subject e2 (p6 payments, saga) | T06–T10, arm setup for Graphify |
-| 3 | `bench grade` | subject e3–e4, seeded bugs | T11–T15, arm setup for Trail Code, dry run |
+| 1 | `bench metrics` (transcript parser), `pricing.yaml`, `models.yaml`, `PROTOCOL.md` | subject P2–P3 (domain, hexagon) | task specs T01–T05 and hidden tests |
+| 2 | `bench run` (workspace, arms, headless run) | subject P4–P5 (HTTP, outbox) | T06–T10, arm setup for Graphify |
+| 3 | `bench grade` | subject P6 (payments, saga), seeded bugs | T11–T15, arm setup for Trail Code, dry run |
 | 4 | **Freeze (tag `bench-v1`).** Counted runs, rotation slot 1 | slot 1 | slot 1 |
 | 5 | Runs, slots 2–3; `bench report` | runs | blind review of the diffs |
 
