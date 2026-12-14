@@ -1,0 +1,10 @@
+# API list prices, USD per million tokens. Used to price every run "as if paid API usage" (PLAN §1.2).
+# FREEZE with the plan. Fill from https://platform.claude.com/docs/en/about-claude/pricing and set as_of.
+# `bench check` fails while any model used in models.yaml has an empty rate; unpriced runs report cost "n/a".
+# cache_write = 5-minute cache write rate (what Claude Code uses).
+as_of: UNSET
+source: https://platform.claude.com/docs/en/about-claude/pricing
+models:
+  claude-opus-5-5:   { input: , output: , cache_write: , cache_read:  }
+  claude-sonnet-5-5: { input: , output: , cache_write: , cache_read:  }
+  claude-haiku-5-5:  { input: , output: , cache_write: , cache_read:  }
