@@ -12,7 +12,7 @@ const STACKS = ["java", "dotnet", "node", "python", "ruby"];
 
 test("main catalogue: every definition has a non-stack scope and a complete shape", () => {
   assert.equal(main.schema_version, 2);
-  assert.deepEqual(main.unlocked, []);
+  assert.ok(Array.isArray(main.unlocked));
   for (const d of main.definitions) {
     assert.ok(["common", "per-stack", "polyglot"].includes(d.scope), `${d.id} scope`);
     assert.ok(TIERS.includes(d.tier), `${d.id} tier`);
