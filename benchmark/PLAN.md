@@ -23,11 +23,23 @@ Each run records three groups of numbers.
   - **wasted reads:** files read but never edited or cited in the final answer.
 - **Turns, wall time, compactions** (a compaction means the context overflowed).
 
-### 1.2 Cost
+### 1.2 Cost (API-equivalent)
 
-All cost figures come from one price table (`benchmark/pricing.yaml`), never hard-coded.
+**We report money, not quota.** We all run on Claude subscriptions, but quota use can't be compared across people or plans. So every token is priced *as if it had been paid API usage*: "what would this run have cost in dollars on the API?" Quota use is still visible indirectly: more API-equivalent dollars means more subscription quota burned.
 
-- **Cost per run:** Σ tokens × rate, per token category and per model. The CLI's own `total_cost_usd` is stored next to ours as a cross-check.
+- **Price table:** `benchmark/pricing.yaml` holds the Anthropic list prices per model and token category (input, output, cache write, cache read). It is filled from the official pricing page, dated, and frozen with the plan. Nothing is hard-coded.
+- **Cost per run:** Σ tokens × rate, per token category and per model, so a run that mixes models (planning vs implementation, §2.1) is priced correctly. The CLI's own `total_cost_usd` is stored next to ours as a cross-check.
+- **Why it cost that much (cost attribution):** every run's cost is split into buckets, so the report can say *why* an arm is cheaper or dearer, not just that it is:
+
+  | Bucket | Counted from |
+  |---|---|
+  | `index` | building or refreshing the Graphify or Trail Code map, including any LLM calls the tool makes itself |
+  | `navigation` | turns whose tool calls are search or read (Grep, Glob, Read, code-map queries) |
+  | `editing` | turns that write or edit files |
+  | `verification` | turns that build or run tests |
+  | `context carry` | cache-read tokens: the price of dragging a big context along on every turn |
+
+  `context carry` is the "bigger context costs more" effect, made visible. `index` is the "graph creation costs more on a greenfield project" effect: on a small, young codebase the map may cost more to build than it saves in navigation, and the report must be able to show that, not hide it.
 - **Overhead per arm:** the one-time cost of building the code map plus the cost of refreshing it when code changes. It is measured separately, not hidden inside run cost.
 - **Cost per iteration:** for a sequence of N tasks on a growing codebase:
 
@@ -73,6 +85,24 @@ Everything else is held fixed and recorded on every run:
 - the permission mode and the max-turns cap;
 - the starting commit.
 
+### 2.1 Model protocol per phase (identical for every developer and every arm)
+
+Every task is done in the same fixed phases, and **each phase has exactly one pinned model and effort level**. No developer chooses a model; the harness sets it.
+
+| Phase | What happens | Model | Effort | Mode |
+|---|---|---|---|---|
+| 0. Index | arm's `setup.sh` / `refresh.sh` (Graphify or Trail Code only) | the tool's own LLM, if it uses one, pinned to `M_INDEX` | `E_INDEX` | scripted |
+| 1. Plan | agent reads the task and the code, writes `plan.md`; no edits | `M_PLAN` | `E_PLAN` | plan mode |
+| 2. Implement | agent applies `plan.md`, makes the change, runs the visible tests | `M_IMPL` | `E_IMPL` | edits allowed |
+| 3. Fix (optional, max 1) | only if the visible tests fail: one repair pass | `M_IMPL` | `E_IMPL` | edits allowed |
+
+- **Pinned values:** the `M_*` and `E_*` values are fixed in `benchmark/models.yaml` and frozen with the plan. The suggested default is the strongest model for `M_PLAN` and a mid-tier model for `M_IMPL`, but the team picks the exact IDs once, on day 1.
+- **Subagents:** any subagents the agent starts use the model of the phase they run in; the harness sets the subagent-model setting, so they can't fall back to a default.
+- **Workspace settings:** the harness writes the model and effort into the run workspace's settings and passes them on the command line. Personal user settings are ignored.
+- **Turn caps:** phases 1 and 2 each have their own max-turns cap, so one arm can't buy quality by planning longer.
+- **Hand-made runs:** developers who run a task interactively instead of through `bench run` follow `benchmark/PROTOCOL.md`, a step-by-step script that tells them which model and effort to set, which prompt to paste, and when to move to the next phase. The transcript is then imported with `bench ingest`.
+- **Enforcement:** every assistant message in the transcript names the model that answered. `bench metrics` checks each phase against `models.yaml` and marks the run **invalid** if any message came from another model, including an automatic fallback. Invalid runs are reported but excluded from the results.
+
 An arm is a folder, `benchmark/arms/<arm>/`, holding the files copied into the run's workspace: `.mcp.json`, skills, a `setup.sh` that builds the index, and a `refresh.sh` that updates it.
 
 ---
@@ -80,7 +110,7 @@ An arm is a folder, `benchmark/arms/<arm>/`, holding the files copied into the r
 ## 3. The subject project
 
 - **Domain:** Loan Servicing, from `curriculum/masterplan.yaml`. It uses p5 (Postgres plus the transactional outbox) and p6 (a payments context with a saga and contracts). This gives a real multi-module codebase where finding the right file is the hard part.
-- **Stack:** Java 21, Spring Boot 3.3, Maven multi-module (per `stacks/java/`). Choosing Java is still an open question.
+- **Stack:** Java only: Java 21, Spring Boot 3.3, Maven multi-module (per `stacks/java/`).
 - **Location:** `benchmark/subject/`, kept apart from `projects/`, so that:
   - the curriculum stays the learner's own work;
   - the subject can be complete, with no `LEARNER:` markers.
@@ -126,11 +156,14 @@ Each run produces one file, `benchmark/runs/<arm>/<task>/<rep>-<person>.json`:
 ```json
 {
   "arm": "graphify", "task": "T07", "rep": 2, "person": "a",
-  "env": { "model": "...", "effort": "...", "cli": "...", "subject_epoch": "subject-e3" },
+  "env": { "cli": "...", "subject_epoch": "subject-e3", "valid": true,
+           "phases": { "plan": { "model": "...", "effort": "..." }, "impl": { "model": "...", "effort": "..." } } },
   "tokens": { "input": 0, "output": 0, "cache_write": 0, "cache_read": 0 },
   "context": { "peak": 0, "per_turn": [], "compactions": 0 },
   "tools": { "calls": { "Grep": 0, "Read": 0 }, "bytes_returned": { "Grep": 0, "Read": 0 }, "wasted_reads": 0 },
-  "cost": { "ours_usd": 0, "cli_usd": 0, "setup_usd": 0, "refresh_usd": 0 },
+  "cost": { "api_equiv_usd": 0, "cli_usd": 0,
+            "by_phase": { "index": 0, "plan": 0, "impl": 0, "fix": 0 },
+            "by_bucket": { "index": 0, "navigation": 0, "editing": 0, "verification": 0, "context_carry": 0 } },
   "time": { "wall_s": 0, "human_min": 0, "turns": 0 },
   "quality": { "acceptance": true, "regression": true, "arch_violations": 0, "mutation": 0.0, "lint": 0, "diff": { "files": 0, "lines": 0, "out_of_scope": 0 }, "blind": [] }
 }
@@ -150,7 +183,7 @@ The raw transcript is stored next to it, so the numbers can be recomputed if a m
 
 | Day | Person A | Person B | Person C |
 |---|---|---|---|
-| 1 | `bench metrics` (transcript parser) and `pricing.yaml` | subject epoch e1 (p5 outbox) | task specs T01–T05 and hidden tests |
+| 1 | `bench metrics` (transcript parser), `pricing.yaml`, `models.yaml`, `PROTOCOL.md` | subject epoch e1 (p5 outbox) | task specs T01–T05 and hidden tests |
 | 2 | `bench run` (workspace, arms, headless run) | subject e2 (p6 payments, saga) | T06–T10, arm setup for Graphify |
 | 3 | `bench grade` | subject e3–e4, seeded bugs | T11–T15, arm setup for Trail Code, dry run |
 | 4 | **Freeze (tag `bench-v1`).** Counted runs, rotation slot 1 | slot 1 | slot 1 |
@@ -159,7 +192,9 @@ The raw transcript is stored next to it, so the numbers can be recomputed if a m
 ## 8. Open questions
 
 1. **Trail Code:** exactly which tool and version, and how it plugs into the agent (MCP, CLI, skill)? Same question for the Graphify mode we use.
-2. **Model and effort:** pin one for all runs, or add a second model as an extra arm?
-3. **Budget:** about 15 tasks × 3 arms × 3 reps is roughly 135 runs. The cost cap per run, and the total budget, are still to set.
-4. **Subject stack:** Java (matches the curriculum), or a second stack to check that results don't depend on the language?
-5. **Pricing:** list API prices or our actual plan? The report needs one, stated up front.
+2. **Budget:** about 15 tasks × 3 arms × 3 reps is roughly 135 runs. The cost cap per run, and the total budget, are still to set.
+
+Decided:
+- **Stack:** Java only.
+- **Pricing:** API-equivalent cost at list prices, with cost attribution (§1.2).
+- **Models:** one pinned model and effort per phase, the same for everyone, enforced from the transcript (§2.1). The exact model IDs are picked on day 1.
