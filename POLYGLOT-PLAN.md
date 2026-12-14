@@ -154,7 +154,7 @@ Pact becomes the cross-stack contract standard. Spring Cloud Contract is JVM-onl
 - `architect`, `code-scaffolder`, `infra-scaffolder` and `test-scaffolder` contain **no language names**. They read `spine.yaml`, the active `masterplan.yaml`, the day file, and `stacks/<stack>/*`.
 - Semantic identity across stacks (`Money`, `LoanId`) is enforced by the shared vectors, not by prose.
 - In CLAUDE.md, "Jib for app images" becomes a java-pack rule. Each pack declares its own image strategy.
-- `.claude/` is the source of truth. `tools/sync-agents` regenerates `.junie/`, and CI fails on drift.
+- `.claude/` is the only agent config tree (`.junie/` and its sync tool were removed).
 
 ### 3.4 Shared infra, per-stack images
 

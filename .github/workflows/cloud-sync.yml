@@ -9,9 +9,7 @@ on:
       - 'stacks/*/achievements.json'
       - 'tools/gamification-ref/**'
       - 'tools/masterplan-lint/**'
-      - 'tools/sync-agents/**'
       - '.claude/**'
-      - '.junie/**'
       - 'curriculum/masterplan*.yaml'
       - 'curriculum/masterplans/**'
       - 'curriculum/spine.yaml'
@@ -28,9 +26,7 @@ on:
       - 'stacks/*/achievements.json'
       - 'tools/gamification-ref/**'
       - 'tools/masterplan-lint/**'
-      - 'tools/sync-agents/**'
       - '.claude/**'
-      - '.junie/**'
       - 'curriculum/masterplan*.yaml'
       - 'curriculum/masterplans/**'
       - 'curriculum/spine.yaml'
@@ -93,11 +89,6 @@ jobs:
       - run: node --test
         working-directory: tools/masterplan-lint
       - run: node tools/masterplan-lint/lint.mjs
-
-      # .claude is the source of truth; .junie is generated. Drift fails CI (fix: node tools/sync-agents/sync.mjs).
-      - run: node --test
-        working-directory: tools/sync-agents
-      - run: node tools/sync-agents/sync.mjs --check
 
       # learning_loop.py stack dispatch (stdlib only).
       - uses: actions/setup-python@v5
