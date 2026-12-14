@@ -4,25 +4,43 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.util.Currency;
+
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @DisplayName("Loan aggregate")
 class LoanTest {
 
+    Currency euro = Currency.getInstance("EUR");
+
     @Nested
     @DisplayName("construction")
     class Construction {
+        LoanId id = LoanId.random();
+        Money principal = new Money(BigDecimal.TEN, euro);
+        Money outstandingBalance = new Money(BigDecimal.TEN, euro);
 
         @Test
         @DisplayName("loan cannot be created with a missing mandatory field")
         void loan_cannot_be_created_with_a_missing_mandatory_field() {
-            fail("LEARNER: pass null for each constructor argument in turn, assert NullPointerException naming the field (ADR-0003)");
+            assertThatNullPointerException()
+                .isThrownBy(() -> new Loan(null, principal, outstandingBalance))
+                    .withMessageContaining("id");
+            assertThatNullPointerException()
+                .isThrownBy(() -> new Loan(id, null, outstandingBalance))
+                .withMessageContaining("principal");
+            assertThatNullPointerException()
+                .isThrownBy(() -> new Loan(id, principal, null))
+                .withMessageContaining("outstandingBalance");
         }
 
         @Test
         @DisplayName("loan cannot be created with a non-positive principal")
         void loan_cannot_be_created_with_a_non_positive_principal() {
             fail("LEARNER: build Loan with zero / negative principal, assert your chosen construction invariant rejects it");
+
         }
 
         @Test
