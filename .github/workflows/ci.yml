@@ -19,16 +19,19 @@ jobs:
       - run: node --test
         working-directory: tools/bench
 
-  # Starts running once the subject exists (benchmark/subject/pom.xml); skipped before that.
+  # Builds the subject once benchmark/subject/pom.xml exists; otherwise a no-op.
   subject:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('benchmark/subject/pom.xml') != '' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - id: has
+        run: test -f benchmark/subject/pom.xml && echo found=true >> "$GITHUB_OUTPUT" || echo found=false >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.found == 'true'
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
           cache: maven
-      - run: mvn -B -q verify
+      - if: steps.has.outputs.found == 'true'
+        run: mvn -B -q verify
         working-directory: benchmark/subject
