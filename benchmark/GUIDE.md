@@ -36,7 +36,7 @@ Tasks start from `subject-pN` tags of `benchmark/subject/` (see `curriculum/plan
 ## Tasks
 
 - **Normal tasks** (`T01`…): copy `benchmark/tasks/_template/`. `locate` tasks use `phases: [plan]` and `answer_must_contain:` (the plan-phase answer is graded). Other tasks put their acceptance tests in `hidden/`; they are copied in only at grading time.
-- **Build tasks** `B2`…`B6` (scope: **P2–P6**; P1 is the hand-written input, P7–P9 are out of scope). Each says "implement project Pn from `curriculum/plans/`". They give you **the full project built by each method** to compare with a manual build. `B2` starts from the hand-written P1 (copied in); `B3` starts from `subject-p2`, … `B6` from `subject-p5`. For a fair comparison start every arm from the *same* tag.
+- **Build tasks** `B2`…`B6` (scope: **P2–P6**; P1 is the hand-written input). Each says "implement project Pn from `curriculum/plans/`". They give you **the full project built by each method** to compare with a manual build. `B2` starts from the hand-written P1 (copied in); `B3` starts from `subject-p2`, … `B6` from `subject-p5`. `B7`–`B9` (P7–P9: images/compose, k8s, cloud) are **stretch**: only after P2–P6 are done. They have no meaningful automated acceptance yet (add `hidden/` tests or change `grade:` first), and `B9` forbids real AWS. For a fair comparison start every arm from the *same* tag.
 
 ## Run one task with an agent arm
 
