@@ -36,7 +36,7 @@ Tasks start from `subject-pN` tags of `benchmark/subject/` (see `curriculum/plan
 ## Tasks
 
 - **Normal tasks** (`T01`…): copy `benchmark/tasks/_template/`. `locate` tasks use `phases: [plan]` and `answer_must_contain:` (the plan-phase answer is graded). Other tasks put their acceptance tests in `hidden/`; they are copied in only at grading time.
-- **Build tasks** `B2`…`B9` are included: "implement project Pn from `curriculum/plans/`". They are how you get **the full project built by each method** and compared with a manual build. `B2` starts from P1; `B3` starts from `subject-p2`, and so on. For a fair comparison start every arm from the *same* tag. `B9` forbids real AWS.
+- **Build tasks** `B2`…`B6` (scope: **P2–P6**; P1 is the hand-written input, P7–P9 are out of scope). Each says "implement project Pn from `curriculum/plans/`". They give you **the full project built by each method** to compare with a manual build. `B2` starts from the hand-written P1 (copied in); `B3` starts from `subject-p2`, … `B6` from `subject-p5`. For a fair comparison start every arm from the *same* tag.
 
 ## Run one task with an agent arm
 
@@ -108,5 +108,10 @@ Writes `benchmark/RESULTS.md` and `benchmark/RESULTS.html` (tables, cumulative-c
 ## Known limits
 
 - Your personal `~/.claude/CLAUDE.md` may still load. Check the first message of a transcript on the first dry run. `--bare` would avoid it but needs an API key rather than a subscription login.
-- Build tasks for P7–P9 have no meaningful automated acceptance yet; add `hidden/` tests or change `grade:` before counting them.
 - Edits made by `bench overhead` overwrite files but do not delete files removed between tags.
+
+## Branching and CI
+
+- `ai-benchmark` stays clean and green. Each colleague branches from it (`git switch -c bench/<name> ai-benchmark`), runs their slots, and commits only `benchmark/runs/**`, `benchmark/overhead/**`, `benchmark/review/grades/**` and their subject work. Open a PR into `ai-benchmark`.
+- CI (`.github/workflows/ci.yml`) runs the `tools/bench` and `tools/masterplan-lint` tests on every PR, and builds `benchmark/subject` with Maven once it exists. The old learner/Junie/cloud-sync workflows were removed.
+- Run records have unique names (`<rep>-<person>.json`), so PRs from different people do not conflict.
