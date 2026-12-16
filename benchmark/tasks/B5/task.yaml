@@ -1,7 +1,7 @@
 # Build task: implement a whole project from its plan. Run it per arm, then compare with the manual build.
 category: build
 epoch: subject-p4
-include: [curriculum/plans:spec]
+include: [curriculum/plans:spec, infra/CONTRACT.md:spec/infra/CONTRACT.md]
 phases: [plan, impl]
 verify_cmd: mvn -q -B verify
 time_cap_min: 120
