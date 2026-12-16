@@ -3,6 +3,7 @@ package dev.architecturelearner.loanservicing.loan.domain.model;
 import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
 import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
 import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
+import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -23,29 +24,47 @@ class LoanTest {
     static final Currency USD = Currency.getInstance("USD");
     static final LocalDate D1 = LocalDate.of(2025, 1, 10);
     static final LocalDate D2 = LocalDate.of(2025, 2, 10);
+    /** Well past the first due date (D2) plus the 30-day threshold. */
+    static final LocalDate LATE = LocalDate.of(2025, 3, 20);
+    static final InterestRate NO_INTEREST = new InterestRate(BigDecimal.ZERO);
+    static final Term FOUR_MONTHS = new Term(4);
 
     static Money eur(String amount) {
         return new Money(new BigDecimal(amount), EUR);
     }
 
+    static PaymentId pid() {
+        return new PaymentId(UUID.randomUUID());
+    }
+
+    /** 100.00 EUR at 0% over 4 months, first due D2: four installments of 25.00. */
     static Loan draft() {
-        return Loan.draft(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("100.00"));
+        return Loan.originate(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("100.00"),
+                NO_INTEREST, FOUR_MONTHS, D2);
     }
 
     static Loan active() {
-        return draft().activate(D1);
+        Loan loan = draft();
+        loan.activate(D1);
+        return loan;
     }
 
     static Loan delinquent() {
-        return active().markDelinquent(D2, 30);
+        Loan loan = active();
+        loan.evaluateDelinquency(LATE, DelinquencyPolicy.standard());
+        return loan;
     }
 
     static Loan paidInFull() {
-        return active().applyPayment(eur("100.00"), D2);
+        Loan loan = active();
+        loan.applyPayment(pid(), eur("100.00"), D2);
+        return loan;
     }
 
     static Loan closed() {
-        return paidInFull().close(D2);
+        Loan loan = paidInFull();
+        loan.close(D2);
+        return loan;
     }
 
     @Nested
@@ -57,25 +76,25 @@ class LoanTest {
         @Test
         @DisplayName("loan cannot be created with a missing mandatory field")
         void loan_cannot_be_created_with_a_missing_mandatory_field() {
-            assertThatThrownBy(() -> Loan.draft(null, borrower, eur("10")))
+            assertThatThrownBy(() -> Loan.originate(null, borrower, eur("10"), NO_INTEREST, FOUR_MONTHS, D2))
                     .isInstanceOf(NullPointerException.class).hasMessageContaining("id");
-            assertThatThrownBy(() -> Loan.draft(id, null, eur("10")))
+            assertThatThrownBy(() -> Loan.originate(id, null, eur("10"), NO_INTEREST, FOUR_MONTHS, D2))
                     .isInstanceOf(NullPointerException.class).hasMessageContaining("borrower");
-            assertThatThrownBy(() -> Loan.draft(id, borrower, null))
+            assertThatThrownBy(() -> Loan.originate(id, borrower, null, NO_INTEREST, FOUR_MONTHS, D2))
                     .isInstanceOf(NullPointerException.class).hasMessageContaining("principal");
         }
 
         @Test
         @DisplayName("loan cannot be created with a non-positive principal")
         void loan_cannot_be_created_with_a_non_positive_principal() {
-            assertThatThrownBy(() -> Loan.draft(id, borrower, eur("0"))).isInstanceOf(InvalidAmount.class);
-            assertThatThrownBy(() -> Loan.draft(id, borrower, eur("-1"))).isInstanceOf(InvalidAmount.class);
+            assertThatThrownBy(() -> Loan.originate(id, borrower, eur("0"), NO_INTEREST, FOUR_MONTHS, D2)).isInstanceOf(InvalidAmount.class);
+            assertThatThrownBy(() -> Loan.originate(id, borrower, eur("-1"), NO_INTEREST, FOUR_MONTHS, D2)).isInstanceOf(InvalidAmount.class);
         }
 
         @Test
         @DisplayName("a draft starts with outstanding = principal")
         void a_draft_starts_with_outstanding_equal_to_principal() {
-            Loan loan = Loan.draft(id, borrower, eur("10"));
+            Loan loan = Loan.originate(id, borrower, eur("10"), NO_INTEREST, FOUR_MONTHS, D2);
             assertThat(loan.outstanding()).isEqualTo(loan.principal());
             assertThat(loan.id()).isEqualTo(id);
             assertThat(loan.borrower()).isEqualTo(borrower);
@@ -90,8 +109,9 @@ class LoanTest {
         @Test
         @DisplayName("loans are equal by id only")
         void loans_are_equal_by_id_only() {
-            Loan a = Loan.draft(id, borrower, eur("10"));
-            Loan b = Loan.draft(id, new BorrowerId(UUID.randomUUID()), eur("99")).activate(D1);
+            Loan a = Loan.originate(id, borrower, eur("10"), NO_INTEREST, FOUR_MONTHS, D2);
+            Loan b = Loan.originate(id, new BorrowerId(UUID.randomUUID()), eur("99"), NO_INTEREST, FOUR_MONTHS, D2);
+            b.activate(D1);
             assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
             assertThat(a).isNotEqualTo(draft());
             assertThat(a).isNotEqualTo(null);
@@ -105,16 +125,17 @@ class LoanTest {
         @Test
         @DisplayName("draft loan becomes active when activated")
         void draft_loan_becomes_active_when_activated() {
-            assertThat(draft().activate(D1).state()).isEqualTo(new Active(D1));
+            Loan loan = draft();
+            loan.activate(D1);
+            assertThat(loan.state()).isEqualTo(new Active(D1));
         }
 
         @Test
-        @DisplayName("activation returns a new instance and leaves the original unchanged")
-        void activation_returns_a_new_instance_and_leaves_the_original_unchanged() {
-            Loan original = draft();
-            Loan activated = original.activate(D1);
-            assertThat(activated).isNotSameAs(original);
-            assertThat(original.state()).isEqualTo(new Draft());
+        @DisplayName("activation changes the loan in place")
+        void activation_changes_the_loan_in_place() {
+            Loan loan = draft();
+            loan.activate(D1);
+            assertThat(loan.state()).isEqualTo(new Active(D1));
         }
 
         @Test
@@ -139,18 +160,19 @@ class LoanTest {
         @Test
         @DisplayName("payment reduces the outstanding balance by the payment amount")
         void payment_reduces_the_outstanding_balance_by_the_payment_amount() {
-            Loan paid = active().applyPayment(eur("30.50"), D2);
+            Loan paid = active();
+            paid.applyPayment(pid(), eur("30.50"), D2);
             assertThat(paid.outstanding()).isEqualTo(eur("69.50"));
             assertThat(paid.principal()).isEqualTo(eur("100"));
             assertThat(paid.state()).isEqualTo(new Active(D1));
         }
 
         @Test
-        @DisplayName("payment returns a new instance and leaves the original unchanged")
-        void payment_leaves_the_original_unchanged() {
-            Loan original = active();
-            original.applyPayment(eur("30"), D2);
-            assertThat(original.outstanding()).isEqualTo(eur("100"));
+        @DisplayName("payment changes the loan in place")
+        void payment_changes_the_loan_in_place() {
+            Loan loan = active();
+            loan.applyPayment(pid(), eur("30"), D2);
+            assertThat(loan.outstanding()).isEqualTo(eur("70"));
         }
 
         @Test
@@ -162,102 +184,94 @@ class LoanTest {
         }
 
         @Test
-        @DisplayName("payment larger than the outstanding balance is rejected")
-        void payment_larger_than_the_outstanding_balance_is_rejected() {
-            assertThatThrownBy(() -> active().applyPayment(eur("100.01"), D2)).isInstanceOf(InvalidAmount.class);
+        @DisplayName("payment larger than the outstanding balance returns the surplus as excess")
+        void payment_larger_than_the_outstanding_balance_returns_the_surplus_as_excess() {
+            Loan loan = active();
+            PaymentApplication result = loan.applyPayment(pid(), eur("100.01"), D2);
+            assertThat(result.excess()).isEqualTo(eur("0.01"));
+            assertThat(result.applied()).isEqualTo(eur("100.00"));
+            assertThat(loan.state()).isEqualTo(new PaidInFull(D2));
         }
 
         @Test
         @DisplayName("zero or negative payment is rejected")
         void zero_or_negative_payment_is_rejected() {
-            assertThatThrownBy(() -> active().applyPayment(eur("0"), D2)).isInstanceOf(InvalidAmount.class);
-            assertThatThrownBy(() -> active().applyPayment(eur("-5"), D2)).isInstanceOf(InvalidAmount.class);
+            assertThatThrownBy(() -> active().applyPayment(pid(), eur("0"), D2)).isInstanceOf(InvalidAmount.class);
+            assertThatThrownBy(() -> active().applyPayment(pid(), eur("-5"), D2)).isInstanceOf(InvalidAmount.class);
         }
 
         @Test
         @DisplayName("payment in a different currency is rejected")
         void payment_in_a_different_currency_is_rejected() {
             Money usd = new Money(new BigDecimal("10"), USD);
-            assertThatThrownBy(() -> active().applyPayment(usd, D2)).isInstanceOf(CurrencyMismatch.class);
+            assertThatThrownBy(() -> active().applyPayment(pid(), usd, D2)).isInstanceOf(CurrencyMismatch.class);
         }
 
         @Test
         @DisplayName("payment is rejected when loan is draft, paid in full or closed")
         void payment_is_rejected_when_loan_is_draft_paid_in_full_or_closed() {
             for (Loan loan : List.of(draft(), paidInFull(), closed())) {
-                assertThatThrownBy(() -> loan.applyPayment(eur("1"), D2)).isInstanceOf(IllegalTransition.class);
+                assertThatThrownBy(() -> loan.applyPayment(pid(), eur("1"), D2)).isInstanceOf(IllegalTransition.class);
             }
         }
 
         @Test
         @DisplayName("payment on a delinquent loan is accepted and keeps it delinquent until cleared")
         void payment_on_a_delinquent_loan_is_accepted() {
-            Loan partial = delinquent().applyPayment(eur("40"), D2);
+            Loan partial = delinquent();
+            LoanState before = partial.state();
+            partial.applyPayment(pid(), eur("40"), LATE);
             assertThat(partial.outstanding()).isEqualTo(eur("60"));
-            assertThat(partial.state()).isEqualTo(new Delinquent(D2, 30));
+            assertThat(partial.state()).isEqualTo(before);
 
-            Loan cleared = delinquent().applyPayment(eur("100"), D2);
-            assertThat(cleared.state()).isEqualTo(new PaidInFull(D2));
+            Loan cleared = delinquent();
+            cleared.applyPayment(pid(), eur("100"), LATE);
+            assertThat(cleared.state()).isEqualTo(new PaidInFull(LATE));
         }
 
         @Test
         @DisplayName("payment is rejected when dated before the current state's date")
         void payment_is_rejected_when_dated_before_the_state_date() {
-            assertThatThrownBy(() -> active().applyPayment(eur("1"), D1.minusDays(1)))
+            assertThatThrownBy(() -> active().applyPayment(pid(), eur("1"), D1.minusDays(1)))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
     @Nested
-    @DisplayName("markDelinquent")
-    class MarkDelinquent {
+    @DisplayName("evaluateDelinquency")
+    class EvaluateDelinquency {
 
         @Test
         @DisplayName("active loan becomes delinquent and balance is unchanged")
         void active_loan_becomes_delinquent() {
-            Loan loan = active().markDelinquent(D2, 15);
-            assertThat(loan.state()).isEqualTo(new Delinquent(D2, 15));
+            Loan loan = delinquent();
+            assertThat(loan.state()).isEqualTo(new Delinquent(LATE, 38));
             assertThat(loan.outstanding()).isEqualTo(eur("100"));
         }
 
         @Test
-        @DisplayName("marking delinquent is rejected when loan is not active")
-        void marking_delinquent_is_rejected_when_loan_is_not_active() {
-            for (Loan loan : List.of(draft(), delinquent(), paidInFull(), closed())) {
-                assertThatThrownBy(() -> loan.markDelinquent(D2, 5)).isInstanceOf(IllegalTransition.class);
+        @DisplayName("a draft, paid in full or closed loan is left alone")
+        void other_states_are_left_alone() {
+            for (Loan loan : List.of(draft(), paidInFull(), closed())) {
+                LoanState before = loan.state();
+                loan.evaluateDelinquency(LATE, DelinquencyPolicy.standard());
+                assertThat(loan.state()).isEqualTo(before);
             }
         }
 
         @Test
-        @DisplayName("days past due must be positive")
-        void days_past_due_must_be_positive() {
-            assertThatThrownBy(() -> active().markDelinquent(D2, 0)).isInstanceOf(IllegalArgumentException.class);
-        }
-
-        @Test
-        @DisplayName("marking delinquent before the active date is rejected")
+        @DisplayName("evaluating before the active date is rejected")
         void before_active_date_is_rejected() {
-            assertThatThrownBy(() -> active().markDelinquent(D1.minusDays(1), 5))
+            assertThatThrownBy(() -> active().evaluateDelinquency(D1.minusDays(1), DelinquencyPolicy.standard()))
                     .isInstanceOf(IllegalArgumentException.class);
         }
-    }
-
-    @Nested
-    @DisplayName("cure")
-    class Cure {
 
         @Test
-        @DisplayName("delinquent loan becomes active again")
+        @DisplayName("delinquent loan becomes active again once evaluated under a policy it meets")
         void delinquent_becomes_active() {
-            assertThat(delinquent().cure(D2).state()).isEqualTo(new Active(D2));
-        }
-
-        @Test
-        @DisplayName("cure is rejected unless the loan is delinquent")
-        void cure_rejected_unless_delinquent() {
-            for (Loan loan : List.of(draft(), active(), paidInFull(), closed())) {
-                assertThatThrownBy(() -> loan.cure(D2)).isInstanceOf(IllegalTransition.class);
-            }
+            Loan loan = delinquent();
+            loan.evaluateDelinquency(LATE, new DelinquencyPolicy(1000));
+            assertThat(loan.state()).isEqualTo(new Active(LATE));
         }
     }
 
@@ -268,7 +282,9 @@ class LoanTest {
         @Test
         @DisplayName("paid in full loan can be closed")
         void paid_in_full_loan_can_be_closed() {
-            assertThat(paidInFull().close(D2).state()).isEqualTo(new Closed(D2));
+            Loan loan = paidInFull();
+            loan.close(D2);
+            assertThat(loan.state()).isEqualTo(new Closed(D2));
         }
 
         @Test

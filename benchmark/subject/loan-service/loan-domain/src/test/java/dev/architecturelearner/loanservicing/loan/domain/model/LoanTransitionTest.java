@@ -1,6 +1,7 @@
 package dev.architecturelearner.loanservicing.loan.domain.model;
 
 import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
+import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,7 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Table-driven check of the ADR-0003 transitions (plus cure from ADR-0006): all 5 x 5 (from, to)
  * rows. Each row runs every command on a loan in {@code from} and asserts that {@code to} is
  * reached only when the row is allowed. A same-state row is never a transition. {@code applyPayment}
- * runs with the full principal (the whole balance of an unpaid loan), since a partial payment keeps the state.
+ * pays well over the total due (the surplus becomes excess), since a partial payment keeps the state.
+ * Delinquency is driven by {@code evaluateDelinquency}: a strict policy marks, a lenient one cures.
  */
 class LoanTransitionTest {
 
@@ -38,16 +40,35 @@ class LoanTransitionTest {
         }
     }
 
+    static final LocalDate FAR = LocalDate.of(2030, 1, 1);
+    static final DelinquencyPolicy STRICT = DelinquencyPolicy.standard();
+    static final DelinquencyPolicy LENIENT = new DelinquencyPolicy(100_000);
+
+    static Money eur(String amount) {
+        return new Money(new BigDecimal(amount), EUR);
+    }
+
     static Loan loanIn(S s) {
-        Loan draft = Loan.draft(LoanId.newId(), new BorrowerId(UUID.randomUUID()),
-                new Money(new BigDecimal("100.00"), EUR));
-        return switch (s) {
-            case DRAFT -> draft;
-            case ACTIVE -> draft.activate(D1);
-            case DELINQUENT -> draft.activate(D1).markDelinquent(D1, 10);
-            case PAID_IN_FULL -> draft.activate(D1).applyPayment(draft.principal(), D1);
-            case CLOSED -> draft.activate(D1).applyPayment(draft.principal(), D1).close(D1);
-        };
+        Loan loan = Loan.originate(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("100.00"),
+                new InterestRate(new BigDecimal("12")), new Term(12), D1.plusMonths(1));
+        switch (s) {
+            case DRAFT -> { }
+            case ACTIVE -> loan.activate(D1);
+            case DELINQUENT -> {
+                loan.activate(D1);
+                loan.evaluateDelinquency(D1.plusMonths(3), STRICT);
+            }
+            case PAID_IN_FULL -> {
+                loan.activate(D1);
+                loan.applyPayment(new PaymentId(UUID.randomUUID()), eur("200.00"), D1);
+            }
+            case CLOSED -> {
+                loan.activate(D1);
+                loan.applyPayment(new PaymentId(UUID.randomUUID()), eur("200.00"), D1);
+                loan.close(D1);
+            }
+        }
+        return loan;
     }
 
     static S classify(LoanState state) {
@@ -79,12 +100,12 @@ class LoanTransitionTest {
         return rows.stream();
     }
 
-    static final List<Function<Loan, Loan>> COMMANDS = List.of(
+    static final List<Consumer<Loan>> COMMANDS = List.of(
             l -> l.activate(D2),
-            l -> l.applyPayment(l.principal(), D2),
-            l -> l.markDelinquent(D2, 10),
-            l -> l.cure(D2),
-            l -> l.close(D2));
+            l -> l.applyPayment(new PaymentId(UUID.randomUUID()), eur("200.00"), FAR),
+            l -> l.evaluateDelinquency(FAR, STRICT),
+            l -> l.evaluateDelinquency(FAR, LENIENT),
+            l -> l.close(FAR));
 
     @Test
     @DisplayName("the table has 25 rows")
@@ -97,11 +118,11 @@ class LoanTransitionTest {
     @DisplayName("a target state is reached only when the transition is allowed")
     void transition(Row row) {
         int reached = 0;
-        for (Function<Loan, Loan> command : COMMANDS) {
+        for (Consumer<Loan> command : COMMANDS) {
             Loan loan = loanIn(row.from());
             try {
-                Loan result = command.apply(loan);
-                if (classify(result.state()) == row.to() && row.from() != row.to()) {
+                command.accept(loan);
+                if (classify(loan.state()) == row.to() && row.from() != row.to()) {
                     reached++;
                 }
             } catch (IllegalTransition expected) {

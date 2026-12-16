@@ -2,39 +2,66 @@ package dev.architecturelearner.loanservicing.loan.domain.model;
 
 import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
 import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanActivated;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanClosed;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanCured;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanDelinquent;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanEvent;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanOriginated;
+import dev.architecturelearner.loanservicing.loan.domain.event.LoanPaidInFull;
+import dev.architecturelearner.loanservicing.loan.domain.event.PaymentApplied;
+import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
- * Loan aggregate: immutable, equal by id only (ADR-0005). Every command is one exhaustive
- * {@code switch} over {@link LoanState} with no {@code default} branch (ADR-0006), following
- * the ADR-0003 table plus cure (Delinquent to Active).
+ * Loan aggregate root (ADR-0009): mutable, equal by id only, owns its repayment schedule. Commands
+ * change the loan and record events for the application to pull (ADR-0011). Every state-dependent
+ * command is one exhaustive {@code switch} over {@link LoanState} with no {@code default} branch (ADR-0006).
+ * A rejected command leaves the loan and its events untouched.
  */
 public final class Loan {
 
     private final LoanId id;
     private final BorrowerId borrower;
     private final Money principal;
-    private final Money outstanding;
-    private final LoanState state;
+    private final InterestRate rate;
+    private final Term term;
+    private final List<LoanEvent> events = new ArrayList<>();
+    private final long version;
+    private RepaymentSchedule schedule;
+    private LoanState state;
 
-    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstanding, LoanState state) {
+    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+                 RepaymentSchedule schedule) {
         this.id = id;
         this.borrower = borrower;
         this.principal = principal;
-        this.outstanding = outstanding;
-        this.state = state;
+        this.rate = rate;
+        this.term = term;
+        this.schedule = schedule;
+        this.state = new Draft();
+        this.version = 0;
     }
 
-    public static Loan draft(LoanId id, BorrowerId borrower, Money principal) {
+    public static Loan originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+                                 LocalDate firstDue) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(borrower, "borrower");
         Objects.requireNonNull(principal, "principal");
+        Objects.requireNonNull(rate, "rate");
+        Objects.requireNonNull(term, "term");
+        Objects.requireNonNull(firstDue, "firstDue");
         if (!principal.isPositive()) {
             throw new InvalidAmount("Principal must be positive but was " + principal);
         }
-        return new Loan(id, borrower, principal, principal, new Draft());
+        Loan loan = new Loan(id, borrower, principal, rate, term,
+                RepaymentSchedule.annuity(principal, rate, term, firstDue));
+        loan.events.add(new LoanOriginated(id, borrower, principal, rate, term));
+        return loan;
     }
 
     public LoanId id() {
@@ -49,26 +76,56 @@ public final class Loan {
         return principal;
     }
 
+    public InterestRate rate() {
+        return rate;
+    }
+
+    public Term term() {
+        return term;
+    }
+
+    public RepaymentSchedule schedule() {
+        return schedule;
+    }
+
+    /** Principal still to be repaid, derived from the schedule. */
     public Money outstanding() {
-        return outstanding;
+        return schedule.outstandingPrincipal();
     }
 
     public LoanState state() {
         return state;
     }
 
-    public Loan activate(LocalDate on) {
+    /** Optimistic-locking version (ADR-0019); 0 for a new loan. */
+    public long version() {
+        return version;
+    }
+
+    /** Returns the events recorded since the last pull and clears them. */
+    public List<LoanEvent> pullEvents() {
+        List<LoanEvent> pulled = List.copyOf(events);
+        events.clear();
+        return pulled;
+    }
+
+    public void activate(LocalDate on) {
         Objects.requireNonNull(on, "on");
-        return switch (state) {
-            case Draft d -> withState(new Active(on));
+        switch (state) {
+            case Draft d -> {
+                state = new Active(on);
+                events.add(new LoanActivated(id, on));
+            }
             case Active a -> throw illegal("Active");
             case Delinquent d -> throw illegal("Active");
             case PaidInFull p -> throw illegal("Active");
             case Closed c -> throw illegal("Active");
-        };
+        }
     }
 
-    public Loan applyPayment(Money amount, LocalDate on) {
+    /** Waterfall of ADR-0026: interest then principal, oldest installment first; the surplus is returned as excess. */
+    public PaymentApplication applyPayment(PaymentId paymentId, Money amount, LocalDate on) {
+        Objects.requireNonNull(paymentId, "paymentId");
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(on, "on");
         if (!amount.isPositive()) {
@@ -78,73 +135,78 @@ public final class Loan {
             case Draft d -> throw illegal("PaidInFull");
             case Active a -> {
                 requireNotBefore(on, a.since());
-                yield reduceBalance(amount, on);
+                yield allocate(paymentId, amount, on);
             }
             case Delinquent d -> {
                 requireNotBefore(on, d.since());
-                yield reduceBalance(amount, on);
+                yield allocate(paymentId, amount, on);
             }
             case PaidInFull p -> throw illegal("PaidInFull");
             case Closed c -> throw illegal("PaidInFull");
         };
     }
 
-    public Loan markDelinquent(LocalDate on, int daysPastDue) {
-        Objects.requireNonNull(on, "on");
-        if (daysPastDue < 1) {
-            throw new IllegalArgumentException("daysPastDue must be at least 1 but was " + daysPastDue);
-        }
-        return switch (state) {
-            case Draft d -> throw illegal("Delinquent");
+    /**
+     * Marks an active loan delinquent when the policy says so, and cures a delinquent one once it no
+     * longer does. Does nothing for a draft, paid-in-full or closed loan.
+     */
+    public void evaluateDelinquency(LocalDate today, DelinquencyPolicy policy) {
+        Objects.requireNonNull(today, "today");
+        Objects.requireNonNull(policy, "policy");
+        switch (state) {
+            case Draft d -> { }
             case Active a -> {
-                requireNotBefore(on, a.since());
-                yield withState(new Delinquent(on, daysPastDue));
+                requireNotBefore(today, a.since());
+                int days = schedule.daysPastDue(today);
+                if (policy.isDelinquent(days)) {
+                    state = new Delinquent(today, days);
+                    events.add(new LoanDelinquent(id, days, today));
+                }
             }
-            case Delinquent d -> throw illegal("Delinquent");
-            case PaidInFull p -> throw illegal("Delinquent");
-            case Closed c -> throw illegal("Delinquent");
-        };
-    }
-
-    public Loan cure(LocalDate on) {
-        Objects.requireNonNull(on, "on");
-        return switch (state) {
-            case Draft d -> throw illegal("Active");
-            case Active a -> throw illegal("Active");
             case Delinquent d -> {
-                requireNotBefore(on, d.since());
-                yield withState(new Active(on));
+                requireNotBefore(today, d.since());
+                int days = schedule.daysPastDue(today);
+                if (policy.isDelinquent(days)) {
+                    state = new Delinquent(d.since(), days);
+                } else {
+                    state = new Active(today);
+                    events.add(new LoanCured(id, today));
+                }
             }
-            case PaidInFull p -> throw illegal("Active");
-            case Closed c -> throw illegal("Active");
-        };
+            case PaidInFull p -> { }
+            case Closed c -> { }
+        }
     }
 
-    public Loan close(LocalDate on) {
+    public void close(LocalDate on) {
         Objects.requireNonNull(on, "on");
-        return switch (state) {
+        switch (state) {
             case Draft d -> throw illegal("Closed");
             case Active a -> throw illegal("Closed");
             case Delinquent d -> throw illegal("Closed");
             case PaidInFull p -> {
                 requireNotBefore(on, p.on());
-                yield withState(new Closed(on));
+                state = new Closed(on);
+                events.add(new LoanClosed(id, on));
             }
             case Closed c -> throw illegal("Closed");
-        };
-    }
-
-    private Loan reduceBalance(Money amount, LocalDate on) {
-        if (amount.compareTo(outstanding) > 0) { // also rejects a different currency
-            throw new InvalidAmount("Payment " + amount + " exceeds outstanding " + outstanding);
         }
-        Money remaining = outstanding.minus(amount);
-        LoanState next = remaining.isZero() ? new PaidInFull(on) : state;
-        return new Loan(id, borrower, principal, remaining, next);
     }
 
-    private Loan withState(LoanState next) {
-        return new Loan(id, borrower, principal, outstanding, next);
+    private PaymentApplication allocate(PaymentId paymentId, Money amount, LocalDate on) {
+        // Everything is computed before any field is assigned, so a rejection changes nothing.
+        RepaymentSchedule.Allocated result = schedule.allocate(amount);
+        Money applied = amount.minus(result.excess());
+        PaymentApplication application = new PaymentApplication(paymentId, applied, result.excess(), result.lines());
+        boolean cleared = result.schedule().outstandingPrincipal().isZero();
+
+        schedule = result.schedule();
+        events.add(new PaymentApplied(id, paymentId, applied, result.excess(), on));
+        if (cleared) {
+            state = new PaidInFull(on);
+            events.add(new LoanPaidInFull(id, on));
+        }
+        return application;
     }
 
     private IllegalTransition illegal(String to) {
@@ -169,6 +231,6 @@ public final class Loan {
 
     @Override
     public String toString() {
-        return "Loan[" + id + ", " + state.stateName() + ", outstanding=" + outstanding + "]";
+        return "Loan[" + id + ", " + state.stateName() + ", outstanding=" + outstanding() + "]";
     }
 }

@@ -1,0 +1,114 @@
+{
+  "arm": "baseline",
+  "task": "B3",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__B3__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "subject-p2",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 600.223,
+    "turns": 25
+  },
+  "tokens": {
+    "input": 50,
+    "output": 75702,
+    "cache_write": 175068,
+    "cache_read": 1576790
+  },
+  "context": {
+    "peak": 113261,
+    "per_turn": [
+      27182,
+      33860,
+      48097,
+      64971,
+      83647,
+      98408,
+      28466,
+      33295,
+      34275,
+      36894,
+      44914,
+      51966,
+      52347,
+      63077,
+      68453,
+      72067,
+      77800,
+      93302,
+      94058,
+      98774,
+      102427,
+      108989,
+      109454,
+      111924,
+      113261
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 30,
+      "Read": 1,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "Bash": 167083,
+      "Read": 35820,
+      "Write": 184
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 2.1605214999999998,
+    "cli_usd": 2.1605215,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.090901,
+      "impl": 1.0696205,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.7396579551942049,
+      "editing": 0.4575103729810108,
+      "verification": 0.586642058111728,
+      "context_carry": 0.18528350000000002,
+      "other": 0.19142761371305633
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 61,
+      "lines": 2760,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}
