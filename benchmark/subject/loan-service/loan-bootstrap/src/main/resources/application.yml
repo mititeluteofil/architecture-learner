@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: loan-service
+  mvc:
+    problemdetails:
+      enabled: true
+
+# infra/CONTRACT.md: the port comes from PORT, health is GET /health/live and /health/ready.
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      # Spring's default group names (liveness, readiness) would give /health/liveness, so name them live and ready.
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState
