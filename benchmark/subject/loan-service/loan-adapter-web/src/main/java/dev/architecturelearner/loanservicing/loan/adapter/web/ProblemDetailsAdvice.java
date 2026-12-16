@@ -1,5 +1,6 @@
 package dev.architecturelearner.loanservicing.loan.adapter.web;
 
+import dev.architecturelearner.loanservicing.loan.application.error.ConcurrentModification;
 import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
 import dev.architecturelearner.loanservicing.loan.domain.error.DomainException;
 import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
@@ -44,6 +45,13 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
                     problem(HttpStatus.UNPROCESSABLE_ENTITY, UNPROCESSABLE_AMOUNT, e.code(), "Invalid amount", e);
         };
         return respond(problem);
+    }
+
+    /** Optimistic-locking failure (ADR-0019). Not a domain error, so it has its own handler; the client may retry. */
+    @ExceptionHandler(ConcurrentModification.class)
+    ResponseEntity<ProblemDetail> handleConcurrentModification(ConcurrentModification ex) {
+        return respond(problem(HttpStatus.CONFLICT, ConcurrentModification.CODE, ConcurrentModification.CODE,
+                "Concurrent modification", ex));
     }
 
     @ExceptionHandler(IdempotencyConflict.class)

@@ -5,7 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication(scanBasePackages = {
         "dev.architecturelearner.loanservicing.loan.bootstrap",
-        "dev.architecturelearner.loanservicing.loan.adapter.web"
+        "dev.architecturelearner.loanservicing.loan.adapter.web",
+        "dev.architecturelearner.loanservicing.loan.adapter.persistence",
+        "dev.architecturelearner.loanservicing.loan.adapter.messaging"
 })
 public class LoanServiceApplication {
 

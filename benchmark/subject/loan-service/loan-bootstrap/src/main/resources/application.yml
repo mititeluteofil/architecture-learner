@@ -4,6 +4,21 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # ADR-0018: deployed environments apply migrations with a one-off container or Job, so the app does not.
+  # The local profile turns Flyway on. The datasource comes from DATABASE_URL (DatabaseUrlEnvironmentPostProcessor).
+  flyway:
+    enabled: false
+  kafka:
+    # infra/CONTRACT.md
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # ADR-0020: the relay waits for the ack of every send, and a retried send must not duplicate or reorder.
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
 
 # infra/CONTRACT.md: the port comes from PORT, health is GET /health/live and /health/ready.
 server:

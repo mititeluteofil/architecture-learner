@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/loan/LoanActivated.v1.json",
+  "title": "loan.LoanActivated.v1",
+  "description": "The `data` of a loan.LoanActivated.v1 event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loanId",
+    "on"
+  ],
+  "properties": {
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "on": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

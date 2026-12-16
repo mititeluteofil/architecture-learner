@@ -36,15 +36,15 @@ public final class Loan {
     private LoanState state;
 
     private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
-                 RepaymentSchedule schedule) {
+                 RepaymentSchedule schedule, LoanState state, long version) {
         this.id = id;
         this.borrower = borrower;
         this.principal = principal;
         this.rate = rate;
         this.term = term;
         this.schedule = schedule;
-        this.state = new Draft();
-        this.version = 0;
+        this.state = state;
+        this.version = version;
     }
 
     public static Loan originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
@@ -59,9 +59,34 @@ public final class Loan {
             throw new InvalidAmount("Principal must be positive but was " + principal);
         }
         Loan loan = new Loan(id, borrower, principal, rate, term,
-                RepaymentSchedule.annuity(principal, rate, term, firstDue));
+                RepaymentSchedule.annuity(principal, rate, term, firstDue), new Draft(), 0);
         loan.events.add(new LoanOriginated(id, borrower, principal, rate, term));
         return loan;
+    }
+
+    /**
+     * Rebuilds a stored loan for a repository (ADR-0017). Records no events and applies no rules beyond
+     * consistency of the parts: the data was valid when it was saved.
+     *
+     * @param version the stored version (ADR-0019); 0 means never saved
+     */
+    public static Loan reconstitute(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+                                    RepaymentSchedule schedule, LoanState state, long version) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(borrower, "borrower");
+        Objects.requireNonNull(principal, "principal");
+        Objects.requireNonNull(rate, "rate");
+        Objects.requireNonNull(term, "term");
+        Objects.requireNonNull(schedule, "schedule");
+        Objects.requireNonNull(state, "state");
+        if (version < 0) {
+            throw new IllegalArgumentException("Version must not be negative but was " + version);
+        }
+        if (!schedule.currency().equals(principal.currency())) {
+            throw new IllegalArgumentException("Schedule currency " + schedule.currency()
+                    + " differs from principal currency " + principal.currency());
+        }
+        return new Loan(id, borrower, principal, rate, term, schedule, state, version);
     }
 
     public LoanId id() {

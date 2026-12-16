@@ -7,7 +7,6 @@ import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDe
 import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
-import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
 import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
 import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
 import dev.architecturelearner.loanservicing.loan.application.service.ActivateLoanService;
@@ -16,41 +15,35 @@ import dev.architecturelearner.loanservicing.loan.application.service.CloseLoanS
 import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDelinquencyService;
 import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
 import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
-import dev.architecturelearner.loanservicing.loan.application.testing.InMemoryIdempotencyStore;
-import dev.architecturelearner.loanservicing.loan.application.testing.InMemoryLoanRepository;
 import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
+import dev.architecturelearner.loanservicing.loan.adapter.messaging.Outbox;
+import dev.architecturelearner.loanservicing.loan.adapter.persistence.JdbcOutbox;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Supplier;
+import java.util.UUID;
 
 /**
- * Wires the use cases to in-memory adapters (P3's test-jar) until P5 brings persistence.
- * Those adapters are not thread-safe, so every use case runs under one shared lock; P5's transactions replace it.
+ * Wires the use cases to the persistence adapter. Each command use case is one transaction (ADR-0011): the
+ * repository save and the outbox insert commit or roll back together (ADR-0020). Reads run read-only at
+ * REPEATABLE_READ, because loading a loan is two queries and must see one snapshot.
+ * The repository, the outbox writer and the idempotency store are components of the persistence adapter.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableScheduling
 class LoanServiceConfiguration {
-
-    private final ReentrantLock lock = new ReentrantLock();
 
     @Bean
     Clock clock() {
         return Clock.systemUTC();
-    }
-
-    @Bean
-    LoanRepository loanRepository() {
-        return new InMemoryLoanRepository();
-    }
-
-    /** Nothing consumes events yet; P5 adds the outbox. */
-    @Bean
-    LoanEventPublisher loanEventPublisher() {
-        return events -> {
-        };
     }
 
     /** No rate source exists, so a currency mismatch stays a mismatch (422). */
@@ -64,54 +57,81 @@ class LoanServiceConfiguration {
         return DelinquencyPolicy.standard();
     }
 
+    /** The relay lives in the messaging adapter and the SQL in the persistence adapter; this joins them. */
     @Bean
-    IdempotencyStore idempotencyStore(Clock clock) {
-        return new InMemoryIdempotencyStore(clock);
+    Outbox outbox(JdbcOutbox jdbc) {
+        return new Outbox() {
+            @Override
+            public List<Message> lockBatch(int limit) {
+                return jdbc.lockBatch(limit).stream()
+                        .map(row -> new Message(row.id(), row.aggregateType(), row.aggregateId(), row.eventType(),
+                                row.payload(), row.occurredAt()))
+                        .toList();
+            }
+
+            @Override
+            public void markPublished(UUID id) {
+                jdbc.markPublished(id);
+            }
+
+            @Override
+            public void recordFailure(UUID id) {
+                jdbc.recordFailure(id);
+            }
+
+            @Override
+            public int deletePublishedBefore(Instant cutoff) {
+                return jdbc.deletePublishedBefore(cutoff);
+            }
+        };
     }
 
     @Bean
-    OriginateLoan originateLoan(LoanRepository repository, LoanEventPublisher publisher) {
+    OriginateLoan originateLoan(LoanRepository repository, LoanEventPublisher publisher,
+                                PlatformTransactionManager transactions) {
         OriginateLoan service = new OriginateLoanService(repository, publisher);
-        return command -> locked(() -> service.handle(command));
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        return command -> tx.execute(status -> service.handle(command));
     }
 
     @Bean
-    GetLoan getLoan(LoanRepository repository) {
+    GetLoan getLoan(LoanRepository repository, PlatformTransactionManager transactions) {
         GetLoan service = new GetLoanService(repository);
-        return command -> locked(() -> service.handle(command));
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        tx.setReadOnly(true);
+        tx.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        return command -> tx.execute(status -> service.handle(command));
     }
 
     @Bean
-    ActivateLoan activateLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
+    ActivateLoan activateLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
+                              PlatformTransactionManager transactions) {
         ActivateLoan service = new ActivateLoanService(repository, publisher, clock);
-        return command -> locked(() -> service.handle(command));
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        return command -> tx.execute(status -> service.handle(command));
     }
 
     @Bean
-    ApplyPayment applyPayment(LoanRepository repository, LoanEventPublisher publisher, ExchangeRates exchangeRates) {
+    ApplyPayment applyPayment(LoanRepository repository, LoanEventPublisher publisher, ExchangeRates exchangeRates,
+                              PlatformTransactionManager transactions) {
         ApplyPayment service = new ApplyPaymentService(repository, publisher, exchangeRates);
-        return command -> locked(() -> service.handle(command));
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        return command -> tx.execute(status -> service.handle(command));
     }
 
     @Bean
-    CloseLoan closeLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
+    CloseLoan closeLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
+                        PlatformTransactionManager transactions) {
         CloseLoan service = new CloseLoanService(repository, publisher, clock);
-        return command -> locked(() -> service.handle(command));
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        return command -> tx.execute(status -> service.handle(command));
     }
 
     @Bean
     EvaluateDelinquency evaluateDelinquency(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
-                                            DelinquencyPolicy policy) {
+                                            DelinquencyPolicy policy, PlatformTransactionManager transactions) {
         EvaluateDelinquency service = new EvaluateDelinquencyService(repository, publisher, clock, policy);
-        return command -> locked(() -> service.handle(command));
-    }
-
-    private <T> T locked(Supplier<T> action) {
-        lock.lock();
-        try {
-            return action.get();
-        } finally {
-            lock.unlock();
-        }
+        TransactionTemplate tx = new TransactionTemplate(transactions);
+        return command -> tx.execute(status -> service.handle(command));
     }
 }

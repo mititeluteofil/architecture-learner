@@ -1,0 +1,13 @@
+# Local run from the repository root against `docker compose -f infra/docker/compose.yaml up -d`:
+#   java -jar loan-service/loan-bootstrap/target/loan-bootstrap-0.1.0-SNAPSHOT.jar --spring.profiles.active=local
+# DATABASE_URL and KAFKA_BOOTSTRAP_SERVERS still win when set.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/loan_servicing
+    username: loan_user
+    password: loan_pass
+  flyway:
+    enabled: true
+    locations: filesystem:infra/docker/db/migrations/loan
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
