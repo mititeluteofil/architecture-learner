@@ -19,6 +19,8 @@
   <modules>
     <module>loan-service/loan-domain</module>
     <module>loan-service/loan-application</module>
+    <module>loan-service/loan-adapter-web</module>
+    <module>loan-service/loan-bootstrap</module>
   </modules>
 
   <dependencyManagement>
@@ -70,6 +72,16 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
           <version>3.5.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.openapitools</groupId>
+          <artifactId>openapi-generator-maven-plugin</artifactId>
+          <version>7.8.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-maven-plugin</artifactId>
+          <version>3.3.5</version>
         </plugin>
       </plugins>
     </pluginManagement>
