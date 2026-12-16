@@ -17,10 +17,37 @@ export function assistantMessages(events) {
     const cur = byId.get(id) ?? { id, model: m.model, usage: {}, content: [] };
     cur.model = m.model ?? cur.model;
     for (const k of USAGE_KEYS) cur.usage[k] = Math.max(cur.usage[k] ?? 0, m.usage?.[k] ?? 0);
+    cur.usage.cache_creation_1h = Math.max(cur.usage.cache_creation_1h ?? 0, m.usage?.cache_creation?.ephemeral_1h_input_tokens ?? 0);
     cur.content.push(...(Array.isArray(m.content) ? m.content : []));
     byId.set(id, cur);
   }
   return [...byId.values()].filter(m => m.model !== '<synthetic>');
+}
+
+// Stream-json assistant events carry the usage known when the message started, so their output_tokens are partial.
+// The final `result` event has the true totals per model. Missing output is spread over that model's messages by content
+// size (an estimate that only affects the buckets, never the total); other missing usage (e.g. compaction calls, models
+// that never show up as a message) is returned as extra entries. Session JSONL has no `result` event and needs none.
+export function reconcileUsage(msgs, result) {
+  const extra = [];
+  for (const [model, t] of Object.entries(result?.modelUsage ?? {})) {
+    const own = msgs.filter(m => m.model === model || m.model === t.canonicalModel);
+    const gap = (total, key) => Math.max(0, (total ?? 0) - own.reduce((a, m) => a + (m.usage[key] ?? 0), 0));
+    const usage = {
+      input_tokens: gap(t.inputTokens, 'input_tokens'), output_tokens: gap(t.outputTokens, 'output_tokens'),
+      cache_creation_input_tokens: gap(t.cacheCreationInputTokens, 'cache_creation_input_tokens'),
+      cache_creation_1h: gap(t.cacheCreationEphemeral1hInputTokens, 'cache_creation_1h'),
+      cache_read_input_tokens: gap(t.cacheReadInputTokens, 'cache_read_input_tokens'),
+    };
+    const sizes = own.map(m => JSON.stringify(m.content).length);
+    const total = sizes.reduce((a, b) => a + b, 0);
+    if (total) {
+      own.forEach((m, i) => { m.usage.output_tokens = (m.usage.output_tokens ?? 0) + usage.output_tokens * sizes[i] / total; });
+      usage.output_tokens = 0;
+    }
+    if (Object.values(usage).some(v => v > 0)) extra.push({ model: t.canonicalModel ?? model, usage });
+  }
+  return extra;
 }
 
 const resultSize = c => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => b.text ?? '').join('') : JSON.stringify(c ?? '')).length;
@@ -37,8 +64,10 @@ export function classifyTurn(msg) {
 export function costOf(usage, rate) {
   if (!rate) return null;
   const M = 1e6;
+  const w1h = Math.min(usage.cache_creation_1h ?? 0, usage.cache_creation_input_tokens);
+  const write = (usage.cache_creation_input_tokens - w1h) * rate.cache_write + w1h * (rate.cache_write_1h ?? 2 * rate.input);
   return {
-    plain: (usage.input_tokens * rate.input + usage.output_tokens * rate.output + usage.cache_creation_input_tokens * rate.cache_write) / M,
+    plain: (usage.input_tokens * rate.input + usage.output_tokens * rate.output + write) / M,
     carry: (usage.cache_read_input_tokens * rate.cache_read) / M,
   };
 }
@@ -47,6 +76,8 @@ export function costOf(usage, rate) {
 export function phaseMetrics(text, { phase, expectedModel, pricing }) {
   const events = readJsonl(text);
   const msgs = assistantMessages(events);
+  const result = [...events].reverse().find(e => e.type === 'result');
+  const extra = reconcileUsage(msgs, result);
   const tokens = { input: 0, output: 0, cache_write: 0, cache_read: 0 };
   const calls = {}, bytes = {};
   const byBucket = { index: 0, navigation: 0, editing: 0, verification: 0, context_carry: 0, other: 0 };
@@ -74,6 +105,14 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
       if (f && EDIT_TOOLS.has(b.name)) touched.add(f);
     }
   }
+  for (const { model, usage: u } of extra) {
+    tokens.input += u.input_tokens; tokens.output += u.output_tokens;
+    tokens.cache_write += u.cache_creation_input_tokens; tokens.cache_read += u.cache_read_input_tokens;
+    const c = costOf(u, priceFor(pricing, model));
+    if (!c) priced = false, unpriced.add(model);
+    else { byBucket.other += c.plain; byBucket.context_carry += c.carry; cost += c.plain + c.carry; }
+  }
+  tokens.output = Math.round(tokens.output); // undo float noise from spreading
   for (const e of events) {
     if (e.type !== 'user' || !Array.isArray(e.message?.content)) continue;
     for (const b of e.message.content) {
@@ -88,7 +127,6 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
   const wasted = [...readFiles].filter(f => ![...touched].some(t => norm(t) === norm(f)) && !finalText.includes(path.basename(f)));
 
   const compactions = events.filter(e => (e.type === 'system' && e.subtype === 'compact_boundary') || e.isCompactSummary).length;
-  const result = [...events].reverse().find(e => e.type === 'result');
   const stamps = events.map(e => Date.parse(e.timestamp)).filter(Number.isFinite);
   const wall_s = result?.duration_ms != null ? result.duration_ms / 1000
     : stamps.length > 1 ? (Math.max(...stamps) - Math.min(...stamps)) / 1000 : 0;

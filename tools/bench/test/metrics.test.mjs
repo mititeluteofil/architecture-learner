@@ -66,3 +66,20 @@ test('index usage is priced into the index bucket', () => {
   assert.ok(Math.abs(c.cost.by_bucket.index - 3) < 1e-9);
   assert.equal(c.time.wall_s, 15);
 });
+
+test('partial stream output counts are corrected from the result event, and 1h cache writes use their own rate', () => {
+  const P = { models: { 'claude-test': { input: 3, output: 15, cache_write: 3.75, cache_write_1h: 6, cache_read: 0.3 } } };
+  const u = { input_tokens: 10, output_tokens: 2, cache_creation_input_tokens: 1000, cache_read_input_tokens: 500, cache_creation: { ephemeral_1h_input_tokens: 1000 } };
+  const t = jsonl([
+    asst('m1', M, u, [{ type: 'tool_use', id: 't1', name: 'Edit', input: { file_path: 'A.java' } }]),
+    asst('m2', M, u, [{ type: 'text', text: 'done' }]),
+    { type: 'result', duration_ms: 1, modelUsage: {
+      [M]: { inputTokens: 20, outputTokens: 900, cacheCreationInputTokens: 2000, cacheCreationEphemeral1hInputTokens: 2000, cacheReadInputTokens: 1500 } } },
+  ]);
+  const m = run(t, P);
+  // 500 cache-read tokens belong to no message (e.g. a compaction call): still counted
+  assert.deepEqual(m.tokens, { input: 20, output: 900, cache_write: 2000, cache_read: 1500 });
+  const expected = (20 * 3 + 900 * 15 + 2000 * 6 + 1500 * 0.3) / 1e6;
+  assert.ok(Math.abs(m.cost - expected) < 1e-12);
+  assert.ok(Math.abs(Object.values(m.by_bucket).reduce((a, b) => a + b, 0) - expected) < 1e-12);
+});
