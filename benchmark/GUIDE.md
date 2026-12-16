@@ -18,7 +18,7 @@ This branch is spec-driven: there are no scaffolding agents and no buddy. Agents
 
 ## One-time setup (day 1, then freeze)
 
-1. **Prices.** Fill `benchmark/pricing.yaml` from the [official pricing page](https://platform.claude.com/docs/en/about-claude/pricing) and set `as_of`. All rates are USD per million tokens. It ships empty on purpose: the 5.x prices were inconsistent across the sources I found.
+1. **Prices.** Done: `benchmark/pricing.yaml` is filled from the [official pricing page](https://platform.claude.com/docs/en/about-claude/pricing) (as of 2026-12-16). Re-check it only if prices change, and re-run `bench metrics` after any change.
 2. **Models.** Confirm the model and effort for `plan` and `impl` in `benchmark/models.yaml`.
 3. **Arms.** Decide the exact Graphify / Trail Code tool and version (PLAN open question 1), then edit `benchmark/arms/<arm>/`:
    - `setup.sh` builds the map; `refresh.sh` updates it. Both read the command from an env variable (`GRAPHIFY_CMD`, `TRAILCODE_CMD`), so set that in your shell or edit the script.

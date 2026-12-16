@@ -1,10 +1,11 @@
 # API list prices, USD per million tokens. Used to price every run "as if paid API usage" (PLAN §1.2).
-# FREEZE with the plan. Fill from https://platform.claude.com/docs/en/about-claude/pricing and set as_of.
-# `bench check` fails while any model used in models.yaml has an empty rate; unpriced runs report cost "n/a".
-# cache_write = 5-minute cache write rate (what Claude Code uses).
-as_of: UNSET
+# Frozen with the plan. Source: https://platform.claude.com/docs/en/about-claude/pricing
+# cache_write = 5-minute cache write rate (what Claude Code uses). cache_read = cache hit rate.
+# Haiku 5.5 has a size tier (over 100k-token prompts: input 0.50, output 2.50, cache_write 0.625, cache_read 0.05).
+# The harness prices a model at one flat rate, so the up-to-100k tier is used; Haiku is only the optional index model.
+as_of: 2026-12-16
 source: https://platform.claude.com/docs/en/about-claude/pricing
 models:
-  claude-opus-5-5:   { input: , output: , cache_write: , cache_read:  }
-  claude-sonnet-5-5: { input: , output: , cache_write: , cache_read:  }
-  claude-haiku-5-5:  { input: , output: , cache_write: , cache_read:  }
+  claude-opus-5-5:   { input: 4,    output: 20,  cache_write: 5,     cache_read: 0.20 }
+  claude-sonnet-5-5: { input: 2,    output: 10,  cache_write: 2.5,   cache_read: 0.10 }
+  claude-haiku-5-5:  { input: 0.10, output: 0.5, cache_write: 0.125, cache_read: 0.01 }
