@@ -1,2 +1,3 @@
-description: baseline plus Trail Code
-ignore: [.trailcode/**]
+description: "baseline plus Trail Code (trail 0.30.5: code map, hooks, learnings)"
+# Paths the arm generates that must not count as the agent's diff:
+ignore: [.trail/**, .claude/**]
