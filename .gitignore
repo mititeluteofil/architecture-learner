@@ -64,3 +64,6 @@ reports/
 
 __pycache__/
 *.pyc
+
+# Benchmark scratch
+benchmark/RESULTS.html

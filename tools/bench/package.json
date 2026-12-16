@@ -1,0 +1,9 @@
+{
+  "name": "bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free harness for the AI benchmark: baseline vs Graphify vs Trail Code vs manual.",
+  "bin": { "bench": "bench.mjs" },
+  "scripts": { "test": "node --test" }
+}
