@@ -32,7 +32,18 @@ class LoanTransitionTableTest {
     }
 
     static Loan draft() {
-        return Loan.draft(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("10"));
+        return Loan.originate(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("10"),
+            new InterestRate(BigDecimal.ZERO), new Term(1), DAY.plusMonths(1));
+    }
+
+    static Loan activated(Loan loan) {
+        loan.activate(DAY);
+        return loan;
+    }
+
+    static Loan paid(Loan loan) {
+        loan.applyPayment(new PaymentId(UUID.randomUUID()), eur("10"), DAY);
+        return loan;
     }
 
     static final Map<String, Function<Loan, Loan>> COMMANDS = new LinkedHashMap<>();
@@ -43,17 +54,25 @@ class LoanTransitionTableTest {
     }
 
     static {
-        COMMANDS.put("activate", l -> l.activate(DAY));
-        COMMANDS.put("markDelinquent", l -> l.markDelinquent(DAY, 3));
-        COMMANDS.put("cure", l -> l.cure(DAY));
-        COMMANDS.put("applyPayment", l -> l.applyPayment(eur("10"), DAY));
-        COMMANDS.put("close", l -> l.close(DAY));
+        COMMANDS.put("activate", l -> { l.activate(DAY); return l; });
+        COMMANDS.put("markDelinquent", l -> { l.markDelinquent(DAY, 3); return l; });
+        COMMANDS.put("cure", l -> { l.cure(DAY); return l; });
+        COMMANDS.put("applyPayment", l -> { paid(l); return l; });
+        COMMANDS.put("close", l -> { l.close(DAY); return l; });
 
         STATES.put("Draft", () -> draft());
-        STATES.put("Active", () -> draft().activate(DAY));
-        STATES.put("Delinquent", () -> draft().activate(DAY).markDelinquent(DAY, 3));
-        STATES.put("PaidInFull", () -> draft().activate(DAY).applyPayment(eur("10"), DAY));
-        STATES.put("Closed", () -> draft().activate(DAY).applyPayment(eur("10"), DAY).close(DAY));
+        STATES.put("Active", () -> activated(draft()));
+        STATES.put("Delinquent", () -> {
+            Loan loan = activated(draft());
+            loan.markDelinquent(DAY, 3);
+            return loan;
+        });
+        STATES.put("PaidInFull", () -> paid(activated(draft())));
+        STATES.put("Closed", () -> {
+            Loan loan = paid(activated(draft()));
+            loan.close(DAY);
+            return loan;
+        });
     }
 
     /** from-state, command, resulting state name or null when refused. */

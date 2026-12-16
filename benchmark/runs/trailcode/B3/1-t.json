@@ -1,0 +1,122 @@
+{
+  "arm": "trailcode",
+  "task": "B3",
+  "rep": 1,
+  "person": "t",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trailcode__B3__1-t",
+  "env": {
+    "cli": "2.1.302 (Claude Code)",
+    "subject_epoch": "subject-p2",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 706.726,
+    "turns": 31
+  },
+  "tokens": {
+    "input": 64,
+    "output": 71451,
+    "cache_write": 153750,
+    "cache_read": 1852229
+  },
+  "context": {
+    "peak": 100099,
+    "per_turn": [
+      25495,
+      32005,
+      36695,
+      43668,
+      45971,
+      47201,
+      63450,
+      77108,
+      79036,
+      80087,
+      86972,
+      25858,
+      29614,
+      33825,
+      45078,
+      53975,
+      54455,
+      58429,
+      63150,
+      67171,
+      67648,
+      69337,
+      79560,
+      81020,
+      81589,
+      86164,
+      95977,
+      97847,
+      98332,
+      99227,
+      100099
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 1,
+      "Bash": 26,
+      "Read": 1,
+      "Write": 6
+    },
+    "bytes_returned": {
+      "Skill": 22,
+      "Bash": 107559,
+      "Read": 38310,
+      "Write": 1179
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 2.0658539,
+    "cli_usd": 2.0658539,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.101986,
+      "impl": 0.9638679000000001,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.0965191812060546,
+      "editing": 0.45826760828201796,
+      "verification": 0.07848521077827185,
+      "context_carry": 0.23995190000000002,
+      "other": 0.1926299997336556
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 6.657
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 48,
+      "lines": 1794,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}
