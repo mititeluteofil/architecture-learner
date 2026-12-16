@@ -13,6 +13,8 @@ const ARM_OWN_FILES = new Set(['arm.yaml', 'CLAUDE.append.md', 'README.md']);
 export const DEFAULT_IGNORE = ['.bench/**', '.claude/settings*.json', 'CLAUDE.md', '.mcp.json', 'target/**', '**/target/**', 'plan.md'];
 
 const q = p => `"${p}"`;
+// Via stdin: GNU tar (Git Bash) reads "C:\..." as a remote host name.
+const untar = (file, dir) => spawnSync('tar', ['-xf', '-'], { cwd: dir, input: fs.readFileSync(file), encoding: 'utf8' });
 
 // ---------------------------------------------------------------- workspace
 export function prepareWorkspace({ arm, taskId, rep = 1, person = 'a', dir }) {
@@ -28,7 +30,7 @@ export function prepareWorkspace({ arm, taskId, rep = 1, person = 'a', dir }) {
     const subj = task.meta.subject_path ?? 'benchmark/subject';
     const r = git(`archive --format=tar -o ${q(tar)} ${epoch}:${subj}`, ROOT);
     if (r.code) throw new Error(`cannot extract epoch "${epoch}" (${subj}): ${r.out.trim()}\nHas the subject been built and tagged? See benchmark/GUIDE.md.`);
-    const x = spawnSync('tar', ['-xf', tar, '-C', ws], { encoding: 'utf8' });
+    const x = untar(tar, ws);
     fs.rmSync(tar, { force: true });
     if (x.status) throw new Error(`tar failed: ${x.stderr}`);
   }
@@ -216,7 +218,8 @@ export function measureOverhead({ arm, from, to, log = console.log }) {
     const tar = path.join(os.tmpdir(), `bench-oh-${Date.now()}.tar`);
     const r = git(`archive --format=tar -o ${q(tar)} ${ref}:${sub}`, ROOT);
     if (r.code) throw new Error(`cannot extract ${ref}: ${r.out}`);
-    spawnSync('tar', ['-xf', tar, '-C', ws]); fs.rmSync(tar, { force: true });
+    const x = untar(tar, ws); fs.rmSync(tar, { force: true });
+    if (x.status) throw new Error(`tar failed: ${x.stderr}`);
     git('add -A', ws); git(`commit -q --allow-empty -m ${ref}`, ws);
   };
   checkout(from);
