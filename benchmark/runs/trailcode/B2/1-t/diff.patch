@@ -1,0 +1,1156 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..2f7896d
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++target/
+diff --git a/loan-service/loan-domain/pom.xml b/loan-service/loan-domain/pom.xml
+new file mode 100644
+index 0000000..3c63ff9
+--- /dev/null
++++ b/loan-service/loan-domain/pom.xml
+@@ -0,0 +1,53 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++  <modelVersion>4.0.0</modelVersion>
++
++  <parent>
++    <groupId>dev.architecturelearner.loanservicing</groupId>
++    <artifactId>loan-servicing-parent</artifactId>
++    <version>0.1.0-SNAPSHOT</version>
++    <relativePath>../../pom.xml</relativePath>
++  </parent>
++
++  <artifactId>loan-domain</artifactId>
++  <packaging>jar</packaging>
++
++  <properties>
++    <vectors.dir>${project.basedir}/../../curriculum/vectors</vectors.dir>
++  </properties>
++
++  <dependencies>
++    <dependency>
++      <groupId>org.junit.jupiter</groupId>
++      <artifactId>junit-jupiter</artifactId>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.assertj</groupId>
++      <artifactId>assertj-core</artifactId>
++      <scope>test</scope>
++    </dependency>
++  </dependencies>
++
++  <build>
++    <plugins>
++      <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-compiler-plugin</artifactId>
++        <configuration>
++          <release>21</release>
++        </configuration>
++      </plugin>
++      <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-surefire-plugin</artifactId>
++        <configuration>
++          <systemPropertyVariables>
++            <vectors.dir>${vectors.dir}</vectors.dir>
++          </systemPropertyVariables>
++        </configuration>
++      </plugin>
++    </plugins>
++  </build>
++</project>
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/CurrencyMismatch.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/CurrencyMismatch.java
+new file mode 100644
+index 0000000..961ea52
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/CurrencyMismatch.java
+@@ -0,0 +1,7 @@
++package dev.architecturelearner.loanservicing.loan.domain.error;
++
++public final class CurrencyMismatch extends DomainException {
++    public CurrencyMismatch(String left, String right) {
++        super("currency-mismatch", "Currency mismatch: " + left + " vs " + right);
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/DomainException.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/DomainException.java
+new file mode 100644
+index 0000000..4df8282
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/DomainException.java
+@@ -0,0 +1,17 @@
++package dev.architecturelearner.loanservicing.loan.domain.error;
++
++/** Sealed root of all domain errors; code() is stable API (ADR-0007). */
++public abstract sealed class DomainException extends RuntimeException
++        permits CurrencyMismatch, IllegalTransition, InvalidAmount, LoanNotFound {
++
++    private final String code;
++
++    protected DomainException(String code, String message) {
++        super(message);
++        this.code = code;
++    }
++
++    public String code() {
++        return code;
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/IllegalTransition.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/IllegalTransition.java
+new file mode 100644
+index 0000000..7024c82
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/IllegalTransition.java
+@@ -0,0 +1,20 @@
++package dev.architecturelearner.loanservicing.loan.domain.error;
++
++public final class IllegalTransition extends DomainException {
++    private final String from;
++    private final String to;
++
++    public IllegalTransition(String from, String to) {
++        super("illegal-transition", "Illegal transition: " + from + " -> " + to);
++        this.from = from;
++        this.to = to;
++    }
++
++    public String from() {
++        return from;
++    }
++
++    public String to() {
++        return to;
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/InvalidAmount.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/InvalidAmount.java
+new file mode 100644
+index 0000000..a42d4e3
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/InvalidAmount.java
+@@ -0,0 +1,7 @@
++package dev.architecturelearner.loanservicing.loan.domain.error;
++
++public final class InvalidAmount extends DomainException {
++    public InvalidAmount(String message) {
++        super("invalid-amount", message);
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/LoanNotFound.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/LoanNotFound.java
+new file mode 100644
+index 0000000..98a0402
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/LoanNotFound.java
+@@ -0,0 +1,7 @@
++package dev.architecturelearner.loanservicing.loan.domain.error;
++
++public final class LoanNotFound extends DomainException {
++    public LoanNotFound(String loanId) {
++        super("loan-not-found", "Loan not found: " + loanId);
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Active.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Active.java
+new file mode 100644
+index 0000000..b6ac105
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Active.java
+@@ -0,0 +1,5 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.time.LocalDate;
++
++public record Active(LocalDate since) implements LoanState {}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/BorrowerId.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/BorrowerId.java
+new file mode 100644
+index 0000000..c551a16
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/BorrowerId.java
+@@ -0,0 +1,10 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.util.Objects;
++import java.util.UUID;
++
++public record BorrowerId(UUID value) {
++    public BorrowerId {
++        Objects.requireNonNull(value, "value");
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Closed.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Closed.java
+new file mode 100644
+index 0000000..e6fa83b
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Closed.java
+@@ -0,0 +1,5 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.time.LocalDate;
++
++public record Closed(LocalDate on) implements LoanState {}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Delinquent.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Delinquent.java
+new file mode 100644
+index 0000000..1272b6d
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Delinquent.java
+@@ -0,0 +1,5 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.time.LocalDate;
++
++public record Delinquent(LocalDate since, int daysPastDue) implements LoanState {}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Draft.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Draft.java
+new file mode 100644
+index 0000000..f1bed6a
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Draft.java
+@@ -0,0 +1,3 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++public record Draft() implements LoanState {}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java
+new file mode 100644
+index 0000000..82d42b6
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java
+@@ -0,0 +1,140 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++
++import java.time.LocalDate;
++import java.util.Objects;
++
++/**
++ * Loan aggregate (ADR-0005): identity-based equality, immutable; every command returns a new instance.
++ * Transitions follow ADR-0003 (plus cure) as one exhaustive switch over LoanState (ADR-0006).
++ */
++public final class Loan {
++
++    private final LoanId id;
++    private final BorrowerId borrower;
++    private final Money principal;
++    private final Money outstandingBalance;
++    private final LoanState state;
++
++    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstandingBalance, LoanState state) {
++        this.id = Objects.requireNonNull(id, "id");
++        this.borrower = Objects.requireNonNull(borrower, "borrower");
++        this.principal = Objects.requireNonNull(principal, "principal");
++        this.outstandingBalance = Objects.requireNonNull(outstandingBalance, "outstandingBalance");
++        this.state = Objects.requireNonNull(state, "state");
++    }
++
++    public static Loan draft(LoanId id, BorrowerId borrower, Money principal) {
++        Objects.requireNonNull(principal, "principal");
++        if (!principal.isPositive()) {
++            throw new InvalidAmount("Principal must be positive");
++        }
++        return new Loan(id, borrower, principal, principal, new Draft());
++    }
++
++    public LoanId id() {
++        return id;
++    }
++
++    public BorrowerId borrower() {
++        return borrower;
++    }
++
++    public Money principal() {
++        return principal;
++    }
++
++    public Money outstandingBalance() {
++        return outstandingBalance;
++    }
++
++    public LoanState state() {
++        return state;
++    }
++
++    public Loan activate(LocalDate on) {
++        return switch (state) {
++            case Draft d -> withState(new Active(on));
++            case Active a -> refuse("Active");
++            case Delinquent d -> refuse("Active");
++            case PaidInFull p -> refuse("Active");
++            case Closed c -> refuse("Active");
++        };
++    }
++
++    public Loan markDelinquent(LocalDate on, int daysPastDue) {
++        return switch (state) {
++            case Active a -> withState(new Delinquent(on, daysPastDue));
++            case Draft d -> refuse("Delinquent");
++            case Delinquent x -> refuse("Delinquent");
++            case PaidInFull p -> refuse("Delinquent");
++            case Closed c -> refuse("Delinquent");
++        };
++    }
++
++    public Loan cure(LocalDate on) {
++        return switch (state) {
++            case Delinquent d -> withState(new Active(on));
++            case Draft d -> refuse("Active");
++            case Active a -> refuse("Active");
++            case PaidInFull p -> refuse("Active");
++            case Closed c -> refuse("Active");
++        };
++    }
++
++    public Loan applyPayment(Money amount, LocalDate on) {
++        return switch (state) {
++            case Active a -> pay(amount, on);
++            case Delinquent d -> pay(amount, on);
++            case Draft d -> refuse("PaidInFull");
++            case PaidInFull p -> refuse("PaidInFull");
++            case Closed c -> refuse("PaidInFull");
++        };
++    }
++
++    public Loan close(LocalDate on) {
++        return switch (state) {
++            case PaidInFull p -> withState(new Closed(on));
++            case Draft d -> refuse("Closed");
++            case Active a -> refuse("Closed");
++            case Delinquent d -> refuse("Closed");
++            case Closed c -> refuse("Closed");
++        };
++    }
++
++    private Loan pay(Money amount, LocalDate on) {
++        Objects.requireNonNull(amount, "amount");
++        if (!amount.isPositive()) {
++            throw new InvalidAmount("Payment must be positive");
++        }
++        Money remaining = outstandingBalance.minus(amount);
++        if (remaining.amount().signum() < 0) {
++            throw new InvalidAmount("Payment exceeds the outstanding balance");
++        }
++        LoanState next = remaining.amount().signum() == 0 ? new PaidInFull(on) : state;
++        return new Loan(id, borrower, principal, remaining, next);
++    }
++
++    private Loan withState(LoanState next) {
++        return new Loan(id, borrower, principal, outstandingBalance, next);
++    }
++
++    private Loan refuse(String to) {
++        throw new IllegalTransition(state.getClass().getSimpleName(), to);
++    }
++
++    @Override
++    public boolean equals(Object o) {
++        if (o == this) {
++            return true;
++        }
++        return o != null && o.getClass() == Loan.class && id.equals(((Loan) o).id);
++    }
++
++    @Override
++    public int hashCode() {
++        return id.hashCode();
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanId.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanId.java
+new file mode 100644
+index 0000000..0dcb129
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanId.java
+@@ -0,0 +1,30 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.security.SecureRandom;
++import java.util.Objects;
++import java.util.UUID;
++
++/** Loan identity; UUID v7 only (ADR-0002). */
++public record LoanId(UUID value) {
++
++    private static final SecureRandom RANDOM = new SecureRandom();
++
++    public LoanId {
++        Objects.requireNonNull(value, "value");
++        if (value.version() != 7) {
++            throw new IllegalArgumentException("LoanId must be a UUID v7, got version " + value.version());
++        }
++    }
++
++    public static LoanId newId() {
++        long millis = System.currentTimeMillis();
++        long msb = (millis << 16) | 0x7000L | (RANDOM.nextLong() & 0x0FFFL);
++        long lsb = (RANDOM.nextLong() & 0x3FFFFFFFFFFFFFFFL) | 0x8000000000000000L;
++        return new LoanId(new UUID(msb, lsb));
++    }
++
++    @Override
++    public String toString() {
++        return value.toString();
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanState.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanState.java
+new file mode 100644
+index 0000000..1ba3c87
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanState.java
+@@ -0,0 +1,3 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++public sealed interface LoanState permits Draft, Active, Delinquent, PaidInFull, Closed {}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Money.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Money.java
+new file mode 100644
+index 0000000..deb2618
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Money.java
+@@ -0,0 +1,58 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++
++import java.math.BigDecimal;
++import java.math.RoundingMode;
++import java.util.Currency;
++import java.util.Objects;
++
++/** Amount in a currency. Never rounds on construction (ADR-0004); only times() rounds. */
++public record Money(BigDecimal amount, Currency currency) {
++
++    public Money {
++        Objects.requireNonNull(amount, "amount");
++        Objects.requireNonNull(currency, "currency");
++        BigDecimal normalised = amount.stripTrailingZeros();
++        if (normalised.scale() < 0) {
++            normalised = normalised.setScale(0);
++        }
++        if (normalised.scale() > currency.getDefaultFractionDigits()) {
++            throw new InvalidAmount("Amount " + amount.toPlainString() + " has more than "
++                + currency.getDefaultFractionDigits() + " decimals for " + currency.getCurrencyCode());
++        }
++        amount = normalised;
++    }
++
++    public static Money zero(Currency currency) {
++        return new Money(BigDecimal.ZERO, currency);
++    }
++
++    public Money plus(Money other) {
++        requireSameCurrency(other);
++        return new Money(amount.add(other.amount), currency);
++    }
++
++    public Money minus(Money other) {
++        requireSameCurrency(other);
++        return new Money(amount.subtract(other.amount), currency);
++    }
++
++    public Money times(BigDecimal factor, RoundingMode mode) {
++        Objects.requireNonNull(factor, "factor");
++        Objects.requireNonNull(mode, "mode");
++        return new Money(amount.multiply(factor).setScale(currency.getDefaultFractionDigits(), mode), currency);
++    }
++
++    public boolean isPositive() {
++        return amount.signum() > 0;
++    }
++
++    private void requireSameCurrency(Money other) {
++        Objects.requireNonNull(other, "other");
++        if (!currency.equals(other.currency)) {
++            throw new CurrencyMismatch(currency.getCurrencyCode(), other.currency.getCurrencyCode());
++        }
++    }
++}
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaidInFull.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaidInFull.java
+new file mode 100644
+index 0000000..33121f1
+--- /dev/null
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaidInFull.java
+@@ -0,0 +1,5 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import java.time.LocalDate;
++
++public record PaidInFull(LocalDate on) implements LoanState {}
+diff --git a/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanIdTest.java b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanIdTest.java
+new file mode 100644
+index 0000000..3ea1349
+--- /dev/null
++++ b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanIdTest.java
+@@ -0,0 +1,70 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++@DisplayName("LoanId value object")
++class LoanIdTest {
++
++    @Test
++    @DisplayName("loan id cannot be created from a null uuid")
++    void null_uuid_rejected() {
++        assertThatThrownBy(() -> new LoanId(null)).isInstanceOf(NullPointerException.class);
++    }
++
++    @Test
++    @DisplayName("loan id rejects uuid versions other than 7")
++    void non_v7_rejected() {
++        assertThatThrownBy(() -> new LoanId(UUID.randomUUID())).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> new LoanId(new UUID(0, 0))).isInstanceOf(IllegalArgumentException.class);
++    }
++
++    @Test
++    @DisplayName("newId produces distinct version 7 ids")
++    void new_id_distinct_v7() {
++        Set<LoanId> ids = new HashSet<>();
++        for (int i = 0; i < 100; i++) {
++            LoanId id = LoanId.newId();
++            assertThat(id.value().version()).isEqualTo(7);
++            assertThat(id.value().variant()).isEqualTo(2);
++            ids.add(id);
++        }
++        assertThat(ids).hasSize(100);
++    }
++
++    @Test
++    @DisplayName("newId ids carry a non-decreasing millisecond timestamp prefix")
++    void time_ordered() throws InterruptedException {
++        List<Long> prefixes = new ArrayList<>();
++        for (int i = 0; i < 3; i++) {
++            prefixes.add(LoanId.newId().value().getMostSignificantBits() >>> 16);
++            Thread.sleep(2);
++        }
++        assertThat(prefixes).isSorted();
++        assertThat(prefixes.get(0)).isLessThan(prefixes.get(2));
++    }
++
++    @Test
++    @DisplayName("loan ids wrapping the same uuid are equal; different uuids are not")
++    void equality() {
++        UUID uuid = LoanId.newId().value();
++        assertThat(new LoanId(uuid)).isEqualTo(new LoanId(uuid)).hasSameHashCodeAs(new LoanId(uuid));
++        assertThat(LoanId.newId()).isNotEqualTo(LoanId.newId());
++    }
++
++    @Test
++    @DisplayName("toString exposes the canonical uuid string")
++    void to_string() {
++        LoanId id = LoanId.newId();
++        assertThat(id.toString()).isEqualTo(id.value().toString());
++    }
++}
+diff --git a/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTest.java b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTest.java
+new file mode 100644
+index 0000000..222ca72
+--- /dev/null
++++ b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTest.java
+@@ -0,0 +1,232 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Nested;
++import org.junit.jupiter.api.Test;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++@DisplayName("Loan aggregate")
++class LoanTest {
++
++    static final LocalDate D1 = LocalDate.of(2025, 1, 1);
++    static final LocalDate D2 = LocalDate.of(2025, 2, 1);
++
++    Currency euro = Currency.getInstance("EUR");
++    Currency usd = Currency.getInstance("USD");
++
++    Money eur(String amount) {
++        return new Money(new BigDecimal(amount), euro);
++    }
++
++    Loan draft() {
++        return Loan.draft(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("10"));
++    }
++
++    Loan active() {
++        return draft().activate(D1);
++    }
++
++    @Nested
++    @DisplayName("construction")
++    class Construction {
++
++        @Test
++        @DisplayName("loan cannot be created with a missing mandatory field")
++        void missing_mandatory_field() {
++            LoanId id = LoanId.newId();
++            BorrowerId borrower = new BorrowerId(UUID.randomUUID());
++            assertThatThrownBy(() -> Loan.draft(null, borrower, eur("10")))
++                .isInstanceOf(NullPointerException.class).hasMessageContaining("id");
++            assertThatThrownBy(() -> Loan.draft(id, null, eur("10")))
++                .isInstanceOf(NullPointerException.class).hasMessageContaining("borrower");
++            assertThatThrownBy(() -> Loan.draft(id, borrower, null))
++                .isInstanceOf(NullPointerException.class).hasMessageContaining("principal");
++        }
++
++        @Test
++        @DisplayName("loan cannot be created with a zero or negative principal")
++        void non_positive_principal() {
++            LoanId id = LoanId.newId();
++            BorrowerId borrower = new BorrowerId(UUID.randomUUID());
++            assertThatThrownBy(() -> Loan.draft(id, borrower, Money.zero(euro))).isInstanceOf(InvalidAmount.class);
++            assertThatThrownBy(() -> Loan.draft(id, borrower, eur("-1"))).isInstanceOf(InvalidAmount.class);
++        }
++
++        @Test
++        @DisplayName("a new loan is a draft with the balance equal to the principal")
++        void starts_as_draft() {
++            Loan loan = draft();
++            assertThat(loan.state()).isEqualTo(new Draft());
++            assertThat(loan.outstandingBalance()).isEqualTo(loan.principal());
++        }
++
++        @Test
++        @DisplayName("loans are equal by id only")
++        void equal_by_id() {
++            LoanId id = LoanId.newId();
++            BorrowerId borrower = new BorrowerId(UUID.randomUUID());
++            Loan a = Loan.draft(id, borrower, eur("10"));
++            assertThat(a).isEqualTo(a.activate(D1)).hasSameHashCodeAs(a.activate(D1));
++            assertThat(a).isNotEqualTo(draft());
++        }
++    }
++
++    @Nested
++    @DisplayName("activate")
++    class Activate {
++
++        @Test
++        @DisplayName("draft loan becomes active when activated")
++        void draft_becomes_active() {
++            assertThat(draft().activate(D1).state()).isEqualTo(new Active(D1));
++        }
++
++        @Test
++        @DisplayName("activation returns a new instance and leaves the original unchanged")
++        void immutable() {
++            Loan original = draft();
++            Loan activated = original.activate(D1);
++            assertThat(original.state()).isEqualTo(new Draft());
++            assertThat(activated).isNotSameAs(original);
++        }
++
++        @Test
++        @DisplayName("activation is rejected when loan is not in draft")
++        void rejected_when_not_draft() {
++            Loan active = active();
++            Loan delinquent = active.markDelinquent(D2, 5);
++            Loan paid = active.applyPayment(eur("10"), D2);
++            Loan closed = paid.close(D2);
++            for (Loan loan : new Loan[] {active, delinquent, paid, closed}) {
++                assertThatThrownBy(() -> loan.activate(D2)).isInstanceOf(IllegalTransition.class);
++            }
++        }
++    }
++
++    @Nested
++    @DisplayName("applyPayment")
++    class ApplyPayment {
++
++        @Test
++        @DisplayName("payment reduces the outstanding balance by the payment amount")
++        void reduces_balance() {
++            Loan loan = active().applyPayment(eur("4"), D2);
++            assertThat(loan.outstandingBalance()).isEqualTo(eur("6"));
++            assertThat(loan.state()).isEqualTo(new Active(D1));
++        }
++
++        @Test
++        @DisplayName("payment that clears the balance marks the loan paid in full")
++        void clears_balance() {
++            Loan loan = active().applyPayment(eur("10"), D2);
++            assertThat(loan.state()).isEqualTo(new PaidInFull(D2));
++            assertThat(loan.outstandingBalance()).isEqualTo(Money.zero(euro));
++        }
++
++        @Test
++        @DisplayName("payment larger than the outstanding balance is rejected")
++        void overpayment() {
++            assertThatThrownBy(() -> active().applyPayment(eur("10.01"), D2)).isInstanceOf(InvalidAmount.class);
++        }
++
++        @Test
++        @DisplayName("zero or negative payment is rejected")
++        void non_positive_payment() {
++            Loan loan = active();
++            assertThatThrownBy(() -> loan.applyPayment(Money.zero(euro), D2)).isInstanceOf(InvalidAmount.class);
++            assertThatThrownBy(() -> loan.applyPayment(eur("-1"), D2)).isInstanceOf(InvalidAmount.class);
++        }
++
++        @Test
++        @DisplayName("payment in a different currency is rejected")
++        void other_currency() {
++            Loan loan = active();
++            assertThatThrownBy(() -> loan.applyPayment(new Money(BigDecimal.ONE, usd), D2))
++                .isInstanceOf(CurrencyMismatch.class);
++        }
++
++        @Test
++        @DisplayName("payment is rejected when loan is draft, paid in full or closed")
++        void rejected_in_other_states() {
++            Loan paid = active().applyPayment(eur("10"), D2);
++            for (Loan loan : new Loan[] {draft(), paid, paid.close(D2)}) {
++                assertThatThrownBy(() -> loan.applyPayment(eur("1"), D2)).isInstanceOf(IllegalTransition.class);
++            }
++        }
++
++        @Test
++        @DisplayName("payment on a delinquent loan is accepted and keeps it delinquent until cleared")
++        void delinquent_payment() {
++            Loan delinquent = active().markDelinquent(D2, 5);
++            Loan partial = delinquent.applyPayment(eur("3"), D2);
++            assertThat(partial.outstandingBalance()).isEqualTo(eur("7"));
++            assertThat(partial.state()).isEqualTo(new Delinquent(D2, 5));
++            assertThat(delinquent.applyPayment(eur("10"), D2).state()).isEqualTo(new PaidInFull(D2));
++        }
++    }
++
++    @Nested
++    @DisplayName("markDelinquent and cure")
++    class MarkDelinquent {
++
++        @Test
++        @DisplayName("active loan becomes delinquent with balance unchanged")
++        void active_becomes_delinquent() {
++            Loan loan = active().markDelinquent(D2, 30);
++            assertThat(loan.state()).isEqualTo(new Delinquent(D2, 30));
++            assertThat(loan.outstandingBalance()).isEqualTo(eur("10"));
++        }
++
++        @Test
++        @DisplayName("marking delinquent is rejected when loan is not active")
++        void rejected_when_not_active() {
++            Loan delinquent = active().markDelinquent(D2, 5);
++            Loan paid = active().applyPayment(eur("10"), D2);
++            for (Loan loan : new Loan[] {draft(), delinquent, paid, paid.close(D2)}) {
++                assertThatThrownBy(() -> loan.markDelinquent(D2, 5)).isInstanceOf(IllegalTransition.class);
++            }
++        }
++
++        @Test
++        @DisplayName("a delinquent loan can be cured back to active")
++        void cure() {
++            assertThat(active().markDelinquent(D2, 5).cure(D2).state()).isEqualTo(new Active(D2));
++            assertThatThrownBy(() -> active().cure(D2)).isInstanceOf(IllegalTransition.class);
++        }
++    }
++
++    @Nested
++    @DisplayName("close")
++    class Close {
++
++        @Test
++        @DisplayName("paid in full loan can be closed")
++        void paid_can_be_closed() {
++            assertThat(active().applyPayment(eur("10"), D2).close(D2).state()).isEqualTo(new Closed(D2));
++        }
++
++        @Test
++        @DisplayName("closing is rejected while an outstanding balance remains")
++        void rejected_with_balance() {
++            assertThatThrownBy(() -> active().close(D2)).isInstanceOf(IllegalTransition.class);
++            assertThatThrownBy(() -> active().markDelinquent(D2, 1).close(D2)).isInstanceOf(IllegalTransition.class);
++        }
++
++        @Test
++        @DisplayName("closing an already closed loan is rejected")
++        void rejected_when_closed() {
++            Loan closed = active().applyPayment(eur("10"), D2).close(D2);
++            assertThatThrownBy(() -> closed.close(D2)).isInstanceOf(IllegalTransition.class);
++        }
++    }
++}
+diff --git a/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTransitionTableTest.java b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTransitionTableTest.java
+new file mode 100644
+index 0000000..9d5941c
+--- /dev/null
++++ b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTransitionTableTest.java
+@@ -0,0 +1,127 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.MethodSource;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.LinkedHashMap;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import java.util.function.Function;
++import java.util.stream.Stream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++@DisplayName("Loan transition table (ADR-0003 plus cure)")
++class LoanTransitionTableTest {
++
++    static final LocalDate DAY = LocalDate.of(2025, 3, 1);
++    static final Currency EUR = Currency.getInstance("EUR");
++
++    static Money eur(String amount) {
++        return new Money(new BigDecimal(amount), EUR);
++    }
++
++    static Loan draft() {
++        return Loan.draft(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("10"));
++    }
++
++    static final Map<String, Function<Loan, Loan>> COMMANDS = new LinkedHashMap<>();
++    static final Map<String, Supplier> STATES = new LinkedHashMap<>();
++
++    interface Supplier {
++        Loan get();
++    }
++
++    static {
++        COMMANDS.put("activate", l -> l.activate(DAY));
++        COMMANDS.put("markDelinquent", l -> l.markDelinquent(DAY, 3));
++        COMMANDS.put("cure", l -> l.cure(DAY));
++        COMMANDS.put("applyPayment", l -> l.applyPayment(eur("10"), DAY));
++        COMMANDS.put("close", l -> l.close(DAY));
++
++        STATES.put("Draft", () -> draft());
++        STATES.put("Active", () -> draft().activate(DAY));
++        STATES.put("Delinquent", () -> draft().activate(DAY).markDelinquent(DAY, 3));
++        STATES.put("PaidInFull", () -> draft().activate(DAY).applyPayment(eur("10"), DAY));
++        STATES.put("Closed", () -> draft().activate(DAY).applyPayment(eur("10"), DAY).close(DAY));
++    }
++
++    /** from-state, command, resulting state name or null when refused. */
++    static final Map<String, String> ALLOWED = Map.of(
++        "Draft/activate", "Active",
++        "Active/markDelinquent", "Delinquent",
++        "Delinquent/cure", "Active",
++        "Active/applyPayment", "PaidInFull",
++        "Delinquent/applyPayment", "PaidInFull",
++        "PaidInFull/close", "Closed");
++
++    record Row(String from, String command, String expectedTo) {
++        @Override
++        public String toString() {
++            return from + " --" + command + "--> " + (expectedTo == null ? "refused" : expectedTo);
++        }
++    }
++
++    static Stream<Row> rows() {
++        return STATES.keySet().stream().flatMap(from -> COMMANDS.keySet().stream()
++            .map(cmd -> new Row(from, cmd, ALLOWED.get(from + "/" + cmd))));
++    }
++
++    @ParameterizedTest(name = "{0}")
++    @MethodSource("rows")
++    void every_state_and_command(Row row) {
++        Loan loan = STATES.get(row.from()).get();
++        Function<Loan, Loan> command = COMMANDS.get(row.command());
++        if (row.expectedTo() == null) {
++            assertThatThrownBy(() -> command.apply(loan))
++                .isInstanceOfSatisfying(IllegalTransition.class, e -> {
++                    assertThat(e.code()).isEqualTo("illegal-transition");
++                    assertThat(e.from()).isEqualTo(row.from());
++                });
++        } else {
++            assertThat(command.apply(loan).state().getClass().getSimpleName()).isEqualTo(row.expectedTo());
++        }
++    }
++
++    @Test
++    @DisplayName("the table has 25 rows")
++    void has_25_rows() {
++        assertThat(rows().count()).isEqualTo(25);
++    }
++
++    @Test
++    @DisplayName("allowed (from, to) pairs are exactly the ADR-0003 table plus cure")
++    void allowed_pairs_match_adr() {
++        Set<String> pairs = new LinkedHashSet<>();
++        rows().filter(r -> r.expectedTo() != null).forEach(r -> pairs.add(r.from() + "->" + r.expectedTo()));
++        assertThat(pairs).containsExactlyInAnyOrderElementsOf(List.of(
++            "Draft->Active",
++            "Active->Delinquent", "Active->PaidInFull",
++            "Delinquent->Active", "Delinquent->PaidInFull",
++            "PaidInFull->Closed"));
++
++        // observed behaviour agrees with the expectations above
++        Set<String> observed = new LinkedHashSet<>();
++        for (String from : STATES.keySet()) {
++            for (Function<Loan, Loan> command : COMMANDS.values()) {
++                try {
++                    Loan result = command.apply(STATES.get(from).get());
++                    observed.add(from + "->" + result.state().getClass().getSimpleName());
++                } catch (IllegalTransition refused) {
++                    // not an allowed move
++                }
++            }
++        }
++        assertThat(observed).isEqualTo(pairs);
++    }
++}
+diff --git a/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyRoundingVectorsTest.java b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyRoundingVectorsTest.java
+new file mode 100644
+index 0000000..f14ebd7
+--- /dev/null
++++ b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyRoundingVectorsTest.java
+@@ -0,0 +1,60 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.MethodSource;
++
++import java.io.IOException;
++import java.math.BigDecimal;
++import java.math.RoundingMode;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.Currency;
++import java.util.List;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++@DisplayName("Money.times against curriculum/vectors/money-rounding.json")
++class MoneyRoundingVectorsTest {
++
++    record Vector(String id, RoundingMode mode, int scale, String input, String expected) {
++        @Override
++        public String toString() {
++            return id;
++        }
++    }
++
++    private static final Pattern CASE = Pattern.compile(
++        "\"id\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"op\"\\s*:\\s*\"round\"\\s*,\\s*\"mode\"\\s*:\\s*\"([^\"]+)\"\\s*,"
++            + "\\s*\"scale\"\\s*:\\s*(\\d+)\\s*,\\s*\"input\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"expected\"\\s*:\\s*\"([^\"]+)\"");
++
++    static List<Vector> vectors() throws IOException {
++        Path file = Path.of(System.getProperty("vectors.dir", "../../curriculum/vectors"), "money-rounding.json");
++        Matcher m = CASE.matcher(Files.readString(file));
++        List<Vector> result = new ArrayList<>();
++        while (m.find()) {
++            result.add(new Vector(m.group(1), RoundingMode.valueOf(m.group(2)),
++                Integer.parseInt(m.group(3)), m.group(4), m.group(5)));
++        }
++        return result;
++    }
++
++    @Test
++    @DisplayName("all 15 cases are loaded")
++    void loads_all_cases() throws IOException {
++        assertThat(vectors()).hasSize(15);
++    }
++
++    @ParameterizedTest(name = "{0}")
++    @MethodSource("vectors")
++    void rounds_as_expected(Vector v) {
++        Currency currency = Currency.getInstance(v.scale() == 2 ? "EUR" : "JPY");
++        Money one = new Money(BigDecimal.ONE, currency);
++        Money rounded = one.times(new BigDecimal(v.input()), v.mode());
++        assertThat(rounded.amount()).isEqualByComparingTo(new BigDecimal(v.expected()));
++    }
++}
+diff --git a/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyTest.java b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyTest.java
+new file mode 100644
+index 0000000..e2ff2d6
+--- /dev/null
++++ b/loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyTest.java
+@@ -0,0 +1,89 @@
++package dev.architecturelearner.loanservicing.loan.domain.model;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++import java.math.BigDecimal;
++import java.math.RoundingMode;
++import java.util.Currency;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++@DisplayName("Money value object")
++class MoneyTest {
++
++    Currency euro = Currency.getInstance("EUR");
++    Currency usd = Currency.getInstance("USD");
++
++    Money eur(String amount) {
++        return new Money(new BigDecimal(amount), euro);
++    }
++
++    @Test
++    @DisplayName("money cannot be created without an amount or currency")
++    void money_cannot_be_created_without_an_amount_or_currency() {
++        assertThatThrownBy(() -> new Money(null, euro)).isInstanceOf(NullPointerException.class);
++        assertThatThrownBy(() -> new Money(BigDecimal.ONE, null)).isInstanceOf(NullPointerException.class);
++    }
++
++    @Test
++    @DisplayName("an amount with more decimals than the currency allows is rejected, never rounded")
++    void too_many_decimals_is_rejected() {
++        assertThatThrownBy(() -> eur("10.125")).isInstanceOf(InvalidAmount.class);
++        assertThat(eur("10.100").amount()).isEqualByComparingTo("10.1");
++        assertThatThrownBy(() -> new Money(new BigDecimal("1.5"), Currency.getInstance("JPY")))
++            .isInstanceOf(InvalidAmount.class);
++    }
++
++    @Test
++    @DisplayName("trailing zeros are normalised so equal amounts are equal")
++    void equal_regardless_of_input_scale() {
++        assertThat(eur("10.1")).isEqualTo(eur("10.10")).hasSameHashCodeAs(eur("10.10"));
++        assertThat(eur("100")).isEqualTo(eur("100.00"));
++    }
++
++    @Test
++    @DisplayName("adding money of the same currency sums the amounts")
++    void plus_sums() {
++        assertThat(eur("10.12").plus(eur("10.13"))).isEqualTo(eur("20.25"));
++    }
++
++    @Test
++    @DisplayName("subtracting money of the same currency yields the difference")
++    void minus_yields_difference() {
++        assertThat(eur("10.13").minus(eur("10.12"))).isEqualTo(eur("0.01"));
++    }
++
++    @Test
++    @DisplayName("arithmetic across different currencies is rejected")
++    void arithmetic_across_currencies_is_rejected() {
++        Money other = new Money(BigDecimal.ONE, usd);
++        assertThatThrownBy(() -> eur("1").plus(other)).isInstanceOf(CurrencyMismatch.class);
++        assertThatThrownBy(() -> eur("1").minus(other)).isInstanceOf(CurrencyMismatch.class);
++    }
++
++    @Test
++    @DisplayName("times rounds with the supplied mode")
++    void times_rounds_with_mode() {
++        assertThat(eur("10").times(new BigDecimal("0.125"), RoundingMode.HALF_EVEN)).isEqualTo(eur("1.25"));
++        assertThat(eur("1").times(new BigDecimal("2.345"), RoundingMode.HALF_UP)).isEqualTo(eur("2.35"));
++        assertThat(eur("1").times(new BigDecimal("2.345"), RoundingMode.HALF_EVEN)).isEqualTo(eur("2.34"));
++    }
++
++    @Test
++    @DisplayName("zero and isPositive")
++    void zero_and_is_positive() {
++        assertThat(Money.zero(euro).isPositive()).isFalse();
++        assertThat(eur("0.01").isPositive()).isTrue();
++        assertThat(eur("-0.01").isPositive()).isFalse();
++    }
++
++    @Test
++    @DisplayName("money with same amount but different currency are not equal")
++    void different_currency_not_equal() {
++        assertThat(eur("10")).isNotEqualTo(new Money(BigDecimal.TEN, usd));
++    }
++}
+diff --git a/pom.xml b/pom.xml
+new file mode 100644
+index 0000000..7c7e1bd
+--- /dev/null
++++ b/pom.xml
+@@ -0,0 +1,64 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++  <modelVersion>4.0.0</modelVersion>
++
++  <groupId>dev.architecturelearner.loanservicing</groupId>
++  <artifactId>loan-servicing-parent</artifactId>
++  <version>0.1.0-SNAPSHOT</version>
++  <packaging>pom</packaging>
++
++  <properties>
++    <java.version>21</java.version>
++    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
++    <assertj.version>3.26.3</assertj.version>
++  </properties>
++
++  <modules>
++    <module>loan-service/loan-domain</module>
++  </modules>
++
++  <dependencyManagement>
++    <dependencies>
++      <dependency>
++        <groupId>org.assertj</groupId>
++        <artifactId>assertj-core</artifactId>
++        <version>${assertj.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.springframework.boot</groupId>
++        <artifactId>spring-boot-dependencies</artifactId>
++        <version>3.3.5</version>
++        <type>pom</type>
++        <scope>import</scope>
++      </dependency>
++    </dependencies>
++  </dependencyManagement>
++
++  <build>
++    <pluginManagement>
++      <plugins>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-compiler-plugin</artifactId>
++          <version>3.13.0</version>
++        </plugin>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-surefire-plugin</artifactId>
++          <version>3.5.1</version>
++        </plugin>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-resources-plugin</artifactId>
++          <version>3.4.0</version>
++        </plugin>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-jar-plugin</artifactId>
++          <version>3.5.1</version>
++        </plugin>
++      </plugins>
++    </pluginManagement>
++  </build>
++</project>

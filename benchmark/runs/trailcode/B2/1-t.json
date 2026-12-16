@@ -1,0 +1,119 @@
+{
+  "arm": "trailcode",
+  "task": "B2",
+  "rep": 1,
+  "person": "t",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trailcode__B2__1-t",
+  "env": {
+    "cli": "2.1.302 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 556.38,
+    "turns": 28
+  },
+  "tokens": {
+    "input": 58,
+    "output": 54766,
+    "cache_write": 162679,
+    "cache_read": 1376593
+  },
+  "context": {
+    "peak": 86947,
+    "per_turn": [
+      25588,
+      32100,
+      34320,
+      39656,
+      48430,
+      53565,
+      63633,
+      69899,
+      71329,
+      72501,
+      73478,
+      81098,
+      86947,
+      25756,
+      28476,
+      39089,
+      40868,
+      45690,
+      46270,
+      48191,
+      52730,
+      54124,
+      57976,
+      60337,
+      62644,
+      74142,
+      74757,
+      75736
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 1,
+      "Bash": 24,
+      "Write": 7,
+      "Edit": 1
+    },
+    "bytes_returned": {
+      "Skill": 22,
+      "Bash": 128340,
+      "Write": 1843,
+      "Edit": 114
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 1.9629744000000002,
+    "cli_usd": 1.9629744000000002,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.2536462000000002,
+      "impl": 0.7093282000000001,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.9553319777039622,
+      "editing": 0.33071143092151895,
+      "verification": 0.16327204210342622,
+      "context_carry": 0.20421640000000002,
+      "other": 0.3094425492710927
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 6.347
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 23,
+      "lines": 1018,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}
