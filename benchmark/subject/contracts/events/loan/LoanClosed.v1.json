@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "loan.LoanClosed.v1",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source",
+    "subject",
+    "time",
+    "dataschema",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "loan.LoanClosed.v1"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataschema": {
+      "const": "contracts/events/loan/LoanClosed.v1.json"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "loanId",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "loanId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "on": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

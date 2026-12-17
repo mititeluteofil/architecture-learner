@@ -35,7 +35,7 @@ public final class Loan {
     private RepaymentSchedule schedule;
     private LoanState state;
     private final List<LoanEvent> events = new ArrayList<>();
-    private final long version = 0L;
+    private long version = 0L;
 
     private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
                  RepaymentSchedule schedule, LoanState state) {
@@ -46,6 +46,14 @@ public final class Loan {
         this.term = Objects.requireNonNull(term, "term");
         this.schedule = Objects.requireNonNull(schedule, "schedule");
         this.state = Objects.requireNonNull(state, "state");
+    }
+
+    /** Rebuilds a stored loan without recording events; used by persistence only (ADR-0017). */
+    public static Loan rehydrate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+                                 RepaymentSchedule schedule, LoanState state, long version) {
+        Loan loan = new Loan(id, borrower, principal, rate, term, schedule, state);
+        loan.version = version;
+        return loan;
     }
 
     public static Loan originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
@@ -101,6 +109,11 @@ public final class Loan {
     /** Optimistic-lock version, managed by persistence from P5 (ADR-0019). */
     public long version() {
         return version;
+    }
+
+    /** Called by persistence after a successful save with the version now stored (ADR-0019). */
+    public void markPersisted(long storedVersion) {
+        this.version = storedVersion;
     }
 
     /** Returns the events recorded since the last pull and clears them (ADR-0011). */

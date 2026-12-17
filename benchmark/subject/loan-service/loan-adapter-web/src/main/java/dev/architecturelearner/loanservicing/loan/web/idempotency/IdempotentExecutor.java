@@ -15,13 +15,31 @@ public final class IdempotentExecutor {
 
     private static final int STRIPES = 64;
 
+    /** Runs work in one transaction, so the stored response commits with the use case (ADR-0015). */
+    public interface TransactionWrapper {
+        <T> T inTransaction(Supplier<T> work);
+
+        TransactionWrapper NONE = new TransactionWrapper() {
+            @Override
+            public <T> T inTransaction(Supplier<T> work) {
+                return work.get();
+            }
+        };
+    }
+
     private final IdempotencyStore store;
     private final ObjectMapper mapper;
+    private final TransactionWrapper transaction;
     private final Object[] locks = new Object[STRIPES];
 
     public IdempotentExecutor(IdempotencyStore store, ObjectMapper mapper) {
+        this(store, mapper, TransactionWrapper.NONE);
+    }
+
+    public IdempotentExecutor(IdempotencyStore store, ObjectMapper mapper, TransactionWrapper transaction) {
         this.store = store;
         this.mapper = mapper;
+        this.transaction = transaction;
         for (int i = 0; i < STRIPES; i++) {
             locks[i] = new Object();
         }
@@ -35,19 +53,22 @@ public final class IdempotentExecutor {
             return action.get();
         }
         String hash = hash(operation, request);
+        // The lock is taken outside the transaction so the commit happens before a replay can look the key up.
         synchronized (locks[Math.floorMod(key.hashCode(), STRIPES)]) {
-            var existing = store.find(key);
-            if (existing.isPresent()) {
-                if (!existing.get().requestHash().equals(hash)) {
-                    throw new IdempotencyConflict(key);
+            return transaction.inTransaction(() -> {
+                var existing = store.find(key);
+                if (existing.isPresent()) {
+                    if (!existing.get().requestHash().equals(hash)) {
+                        throw new IdempotencyConflict(key);
+                    }
+                    return (ResponseEntity<T>) existing.get().response();
                 }
-                return (ResponseEntity<T>) existing.get().response();
-            }
-            ResponseEntity<T> response = action.get();
-            if (response.getStatusCode().is2xxSuccessful()) {
-                store.save(key, new IdempotencyStore.Entry(hash, response));
-            }
-            return response;
+                ResponseEntity<T> response = action.get();
+                if (response.getStatusCode().is2xxSuccessful()) {
+                    store.save(key, new IdempotencyStore.Entry(hash, response));
+                }
+                return response;
+            });
         }
     }
 

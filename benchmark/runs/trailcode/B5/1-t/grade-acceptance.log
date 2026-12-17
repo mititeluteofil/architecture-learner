@@ -1,0 +1,1699 @@
+timestamp = 2026-12-17T10:17:41.588170100, LoanPropertiesTest:money addition is associative = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 729        | # of all combined edge cases
+edge-cases#tried = 185        | # of edge cases tried in current run
+seed = -5487938169072575155   | random seed to reproduce generated values
+
+
+timestamp = 2026-12-17T10:17:41.776019, LoanPropertiesTest:schedule principal sums to loan principal = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 80         | # of all combined edge cases
+edge-cases#tried = 76         | # of edge cases tried in current run
+seed = -7000267638298201141   | random seed to reproduce generated values
+
+
+timestamp = 2026-12-17T10:17:42.053651300, LoanPropertiesTest:outstanding equals principal minus principal paid = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 400        | # of all combined edge cases
+edge-cases#tried = 168        | # of edge cases tried in current run
+seed = -7052488761769897894   | random seed to reproduce generated values
+
+
+timestamp = 2026-12-17T10:17:42.213012500, LoanPropertiesTest:payments never make a balance negative = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 400        | # of all combined edge cases
+edge-cases#tried = 173        | # of edge cases tried in current run
+seed = -8767319878036603489   | random seed to reproduce generated values
+
+
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+################################################################################
+# Thanks for using OpenAPI Generator.                                          #
+# Please consider donation to help us maintain this project 🙏                 #
+# https://opencollective.com/openapi_generator/donate                          #
+################################################################################
+10:18:00.437 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.ConcurrentModificationMappingTest]: ConcurrentModificationMappingTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:18:00.800 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.ConcurrentModificationMappingTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-17T10:18:01.486+02:00  INFO 38412 --- [           main] .l.l.w.ConcurrentModificationMappingTest : Starting ConcurrentModificationMappingTest using Java 21.0.8 with PID 38412 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B5__1-t\loan-service\loan-adapter-web)
+2026-12-17T10:18:01.491+02:00  INFO 38412 --- [           main] .l.l.w.ConcurrentModificationMappingTest : No active profile set, falling back to 1 default profile: "default"
+WARNING: A Java agent has been loaded dynamically (C:\Users\tmititelu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-17T10:18:07.889+02:00  INFO 38412 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T10:18:07.889+02:00  INFO 38412 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T10:18:07.897+02:00  INFO 38412 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 8 ms
+2026-12-17T10:18:07.946+02:00  INFO 38412 --- [           main] .l.l.w.ConcurrentModificationMappingTest : Started ConcurrentModificationMappingTest in 7.01 seconds (process running for 8.733)
+2026-12-17T10:18:08.596+02:00  INFO 38412 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.DelinquencyRunsControllerTest]: DelinquencyRunsControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T10:18:08.635+02:00  INFO 38412 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.DelinquencyRunsControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-17T10:18:08.711+02:00  INFO 38412 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : Starting DelinquencyRunsControllerTest using Java 21.0.8 with PID 38412 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B5__1-t\loan-service\loan-adapter-web)
+2026-12-17T10:18:08.711+02:00  INFO 38412 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T10:18:09.564+02:00  INFO 38412 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T10:18:09.564+02:00  INFO 38412 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T10:18:09.568+02:00  INFO 38412 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-17T10:18:09.580+02:00  INFO 38412 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : Started DelinquencyRunsControllerTest in 0.941 seconds (process running for 10.367)
+2026-12-17T10:18:10.237+02:00  INFO 38412 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.LoansControllerTest]: LoansControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T10:18:10.256+02:00  INFO 38412 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.LoansControllerTest
+2026-12-17T10:18:10.543+02:00  INFO 38412 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.ProblemDetailsAdviceTest]: ProblemDetailsAdviceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T10:18:10.573+02:00  INFO 38412 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.ProblemDetailsAdviceTest
+SLF4J(W): Class path contains multiple SLF4J providers.
+SLF4J(W): Found provider [ch.qos.logback.classic.spi.LogbackServiceProvider@37883b97]
+SLF4J(W): Found provider [org.slf4j.simple.SimpleServiceProvider@6ab778a]
+SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J(I): Actual provider is of type [ch.qos.logback.classic.spi.LogbackServiceProvider@37883b97]
+10:18:17.450 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+10:18:17.456 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+10:18:17.513 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+10:18:17.759 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+10:18:18.106 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+10:18:18.108 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+10:18:18.132 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.2
+  API Version: 1.56
+  Operating System: Rancher Desktop WSL Distribution (containerized)
+  Total Memory: 15773 MB
+10:18:18.266 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+10:18:18.509 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-wincred) does not have credentials for https://index.docker.io/v1/
+10:18:18.666 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 903af3e55057f094b2848802d9aa9d2f293666d71b2f2af8c0c9e205085bbda7
+10:18:19.207 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.9406138S
+10:18:19.218 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+10:18:19.218 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+10:18:19.219 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+10:18:19.220 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+10:18:19.343 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: dd41c5a177353dfc341bf43060e5cedae98009fc5622e1f0862187e250f65187
+10:18:21.759 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT2.5387255S
+10:18:21.759 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/test?loggerLevel=OFF)
+10:18:22.738 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:32769/test (PostgreSQL 16.16)
+10:18:22.829 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+10:18:22.837 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.044s)
+10:18:22.870 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+10:18:22.984 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+10:18:23.022 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "001 - loans"
+10:18:23.088 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "002 - outbox"
+10:18:23.118 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "003 - idempotency"
+10:18:23.148 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "public", now at version v003 (execution time 00:00.039s)
+10:18:26.848 [main] WARN dev.architecturelearner.loanservicing.loan.adapter.persistence.JdbcOutboxStore -- Relaying outbox row 2ca128b0-cfab-4b9d-90b8-f644c060e629 failed (attempt 1): java.lang.IllegalStateException: broker down
+SLF4J(W): Class path contains multiple SLF4J providers.
+SLF4J(W): Found provider [ch.qos.logback.classic.spi.LogbackServiceProvider@2bb3058]
+SLF4J(W): Found provider [org.slf4j.simple.SimpleServiceProvider@7a362b6b]
+SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J(I): Actual provider is of type [ch.qos.logback.classic.spi.LogbackServiceProvider@2bb3058]
+10:18:29.876 [main] INFO dev.architecturelearner.loanservicing.loan.adapter.messaging.OutboxJanitor -- Deleted 1 published outbox row(s)
+10:18:29.929 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+10:18:29.933 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+10:18:29.946 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+10:18:30.117 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+10:18:30.386 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+10:18:30.387 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+10:18:30.405 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.2
+  API Version: 1.56
+  Operating System: Rancher Desktop WSL Distribution (containerized)
+  Total Memory: 15773 MB
+10:18:30.520 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+10:18:30.656 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-wincred) does not have credentials for https://index.docker.io/v1/
+10:18:30.985 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 86c95c3955c8cb3eb857df97652a4b18d8a18dab8a98a052d692eaa98ac643ef
+10:18:31.504 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.9831684S
+10:18:31.515 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+10:18:31.515 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+10:18:31.517 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+10:18:31.519 [main] INFO tc.apache/kafka:3.8.0 -- Creating container for image: apache/kafka:3.8.0
+10:18:31.612 [main] INFO tc.apache/kafka:3.8.0 -- Container apache/kafka:3.8.0 is starting: a58590aab92336ddf1ae0df5523b338ca61791f87c2cca3205b1f4d700f48c55
+10:18:35.305 [main] INFO tc.apache/kafka:3.8.0 -- Container apache/kafka:3.8.0 started in PT3.7866123S
+10:18:35.348 [main] INFO org.apache.kafka.clients.admin.AdminClientConfig -- AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32771]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+10:18:35.778 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:35.778 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:35.778 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495515776
+10:18:36.483 [kafka-admin-client-thread | adminclient-1] INFO org.apache.kafka.common.utils.AppInfoParser -- App info kafka.admin.client for adminclient-1 unregistered
+10:18:36.503 [kafka-admin-client-thread | adminclient-1] INFO org.apache.kafka.common.metrics.Metrics -- Metrics scheduler closed
+10:18:36.503 [kafka-admin-client-thread | adminclient-1] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.metrics.JmxReporter
+10:18:36.503 [kafka-admin-client-thread | adminclient-1] INFO org.apache.kafka.common.metrics.Metrics -- Metrics reporters closed
+10:18:36.676 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32771]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:36.721 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:36.736 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-1] Instantiated an idempotent producer.
+10:18:36.775 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:36.775 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:36.775 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495516775
+10:18:36.796 [kafka-producer-network-thread | producer-1] INFO org.apache.kafka.clients.Metadata -- [Producer clientId=producer-1] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:36.921 [kafka-producer-network-thread | producer-1] INFO org.apache.kafka.clients.producer.internals.TransactionManager -- [Producer clientId=producer-1] ProducerId set to 0 with epoch 0
+10:18:37.008 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32771]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:37.009 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:37.010 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-2] Instantiated an idempotent producer.
+10:18:37.024 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:37.025 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:37.025 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495517024
+10:18:37.037 [kafka-producer-network-thread | producer-2] INFO org.apache.kafka.clients.Metadata -- [Producer clientId=producer-2] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:37.037 [kafka-producer-network-thread | producer-2] INFO org.apache.kafka.clients.producer.internals.TransactionManager -- [Producer clientId=producer-2] ProducerId set to 1 with epoch 0
+10:18:37.068 [main] INFO org.apache.kafka.clients.consumer.ConsumerConfig -- ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:32771]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = test-03b8f88a-587f-4210-a107-949cae3cce5b
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+10:18:37.081 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:37.128 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:37.128 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:37.128 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495517128
+10:18:37.130 [main] INFO org.apache.kafka.clients.consumer.internals.LegacyKafkaConsumer -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Subscribed to topic(s): loan.events.v1
+10:18:37.143 [main] INFO org.apache.kafka.clients.Metadata -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:37.320 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Discovered group coordinator localhost:32771 (id: 2147483646 rack: null)
+10:18:37.395 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] (Re-)joining group
+10:18:37.443 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Request joining group due to: need to re-join with the given member-id: consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1-e68b9247-8a51-4cc5-9426-284bb362ee5d
+10:18:37.443 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] (Re-)joining group
+10:18:37.466 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Successfully joined group with generation Generation{generationId=1, memberId='consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1-e68b9247-8a51-4cc5-9426-284bb362ee5d', protocol='range'}
+10:18:37.476 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Finished assignment for group at generation 1: {consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1-e68b9247-8a51-4cc5-9426-284bb362ee5d=Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])}
+10:18:37.503 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Successfully synced group in generation Generation{generationId=1, memberId='consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1-e68b9247-8a51-4cc5-9426-284bb362ee5d', protocol='range'}
+10:18:37.504 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Notifying assignor about the new Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])
+10:18:37.509 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Adding newly assigned partitions: loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:37.531 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-3
+10:18:37.531 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-2
+10:18:37.531 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-1
+10:18:37.531 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-0
+10:18:37.532 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-5
+10:18:37.532 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Found no committed offset for partition loan.events.v1-4
+10:18:37.552 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-3 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:37.553 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:37.553 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:37.554 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:37.554 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-5 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:37.555 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting offset for partition loan.events.v1-4 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.172 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Revoke previously assigned partitions loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:38.172 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Member consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1-e68b9247-8a51-4cc5-9426-284bb362ee5d sending LeaveGroup request to coordinator localhost:32771 (id: 2147483646 rack: null) due to the consumer is being closed
+10:18:38.173 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Resetting generation and member id due to: consumer pro-actively leaving the group
+10:18:38.173 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1, groupId=test-03b8f88a-587f-4210-a107-949cae3cce5b] Request joining group due to: consumer pro-actively leaving the group
+10:18:38.186 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics scheduler closed
+10:18:38.186 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.metrics.JmxReporter
+10:18:38.186 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+10:18:38.186 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics reporters closed
+10:18:38.190 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- App info kafka.consumer for consumer-test-03b8f88a-587f-4210-a107-949cae3cce5b-1 unregistered
+10:18:38.196 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32771]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-3
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:38.196 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:38.197 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-3] Instantiated an idempotent producer.
+10:18:38.203 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:38.204 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:38.204 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495518203
+10:18:38.212 [kafka-producer-network-thread | producer-3] INFO org.apache.kafka.clients.Metadata -- [Producer clientId=producer-3] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:38.213 [kafka-producer-network-thread | producer-3] INFO org.apache.kafka.clients.producer.internals.TransactionManager -- [Producer clientId=producer-3] ProducerId set to 2 with epoch 0
+10:18:38.283 [main] INFO org.apache.kafka.clients.consumer.ConsumerConfig -- ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:32771]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = test-11f82296-0575-4210-b6ae-149cdb14434a
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+10:18:38.284 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:38.289 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:38.289 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:38.289 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495518289
+10:18:38.289 [main] INFO org.apache.kafka.clients.consumer.internals.LegacyKafkaConsumer -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Subscribed to topic(s): loan.events.v1
+10:18:38.300 [main] INFO org.apache.kafka.clients.Metadata -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:38.301 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Discovered group coordinator localhost:32771 (id: 2147483646 rack: null)
+10:18:38.305 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] (Re-)joining group
+10:18:38.311 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Request joining group due to: need to re-join with the given member-id: consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2-35a797e7-cc52-441a-808e-0325530c6124
+10:18:38.311 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] (Re-)joining group
+10:18:38.317 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Successfully joined group with generation Generation{generationId=1, memberId='consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2-35a797e7-cc52-441a-808e-0325530c6124', protocol='range'}
+10:18:38.317 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Finished assignment for group at generation 1: {consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2-35a797e7-cc52-441a-808e-0325530c6124=Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])}
+10:18:38.321 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Successfully synced group in generation Generation{generationId=1, memberId='consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2-35a797e7-cc52-441a-808e-0325530c6124', protocol='range'}
+10:18:38.321 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Notifying assignor about the new Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])
+10:18:38.322 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Adding newly assigned partitions: loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-3
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-2
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-1
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-0
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-5
+10:18:38.324 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Found no committed offset for partition loan.events.v1-4
+10:18:38.340 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-3 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.341 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.341 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.341 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.341 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-5 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.341 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting offset for partition loan.events.v1-4 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:38.863 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Revoke previously assigned partitions loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:38.864 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Member consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2-35a797e7-cc52-441a-808e-0325530c6124 sending LeaveGroup request to coordinator localhost:32771 (id: 2147483646 rack: null) due to the consumer is being closed
+10:18:38.864 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Resetting generation and member id due to: consumer pro-actively leaving the group
+10:18:38.864 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2, groupId=test-11f82296-0575-4210-b6ae-149cdb14434a] Request joining group due to: consumer pro-actively leaving the group
+10:18:38.872 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics scheduler closed
+10:18:38.872 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.metrics.JmxReporter
+10:18:38.873 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+10:18:38.873 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics reporters closed
+10:18:38.876 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- App info kafka.consumer for consumer-test-11f82296-0575-4210-b6ae-149cdb14434a-2 unregistered
+10:18:38.937 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32771]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-4
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:38.938 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:38.938 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-4] Instantiated an idempotent producer.
+10:18:38.942 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:38.942 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:38.942 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495518942
+10:18:38.951 [kafka-producer-network-thread | producer-4] INFO org.apache.kafka.clients.Metadata -- [Producer clientId=producer-4] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:38.952 [kafka-producer-network-thread | producer-4] INFO org.apache.kafka.clients.producer.internals.TransactionManager -- [Producer clientId=producer-4] ProducerId set to 3 with epoch 0
+10:18:38.964 [main] INFO org.apache.kafka.clients.consumer.ConsumerConfig -- ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:32771]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = test-b68ca2a7-1241-465a-b750-47f403d9391b
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+10:18:38.964 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:38.968 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:38.969 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:38.969 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495518968
+10:18:38.969 [main] INFO org.apache.kafka.clients.consumer.internals.LegacyKafkaConsumer -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Subscribed to topic(s): loan.events.v1
+10:18:38.978 [main] INFO org.apache.kafka.clients.Metadata -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:38.980 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Discovered group coordinator localhost:32771 (id: 2147483646 rack: null)
+10:18:38.982 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] (Re-)joining group
+10:18:38.988 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Request joining group due to: need to re-join with the given member-id: consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3-42a75a80-0d00-4328-8b6d-49f4661edbe9
+10:18:38.989 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] (Re-)joining group
+10:18:38.992 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Successfully joined group with generation Generation{generationId=1, memberId='consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3-42a75a80-0d00-4328-8b6d-49f4661edbe9', protocol='range'}
+10:18:38.993 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Finished assignment for group at generation 1: {consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3-42a75a80-0d00-4328-8b6d-49f4661edbe9=Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])}
+10:18:38.997 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Successfully synced group in generation Generation{generationId=1, memberId='consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3-42a75a80-0d00-4328-8b6d-49f4661edbe9', protocol='range'}
+10:18:38.998 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Notifying assignor about the new Assignment(partitions=[loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5])
+10:18:38.998 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Adding newly assigned partitions: loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-3
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-2
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-1
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-0
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-5
+10:18:39.000 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Found no committed offset for partition loan.events.v1-4
+10:18:39.007 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-3 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.008 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.008 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.008 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.008 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-5 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.008 [main] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting offset for partition loan.events.v1-4 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32771 (id: 1 rack: null)], epoch=0}}.
+10:18:39.524 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Revoke previously assigned partitions loan.events.v1-0, loan.events.v1-1, loan.events.v1-2, loan.events.v1-3, loan.events.v1-4, loan.events.v1-5
+10:18:39.524 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Member consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3-42a75a80-0d00-4328-8b6d-49f4661edbe9 sending LeaveGroup request to coordinator localhost:32771 (id: 2147483646 rack: null) due to the consumer is being closed
+10:18:39.524 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Resetting generation and member id due to: consumer pro-actively leaving the group
+10:18:39.524 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator -- [Consumer clientId=consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3, groupId=test-b68ca2a7-1241-465a-b750-47f403d9391b] Request joining group due to: consumer pro-actively leaving the group
+10:18:39.534 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics scheduler closed
+10:18:39.534 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.metrics.JmxReporter
+10:18:39.534 [main] INFO org.apache.kafka.common.metrics.Metrics -- Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+10:18:39.534 [main] INFO org.apache.kafka.common.metrics.Metrics -- Metrics reporters closed
+10:18:39.545 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- App info kafka.consumer for consumer-test-b68ca2a7-1241-465a-b750-47f403d9391b-3 unregistered
+10:18:39.550 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:1]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-5
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:39.551 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:39.552 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-5] Instantiated an idempotent producer.
+10:18:39.569 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:39.569 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:39.569 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495519569
+10:18:39.624 [kafka-producer-network-thread | producer-5] INFO org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Node -1 disconnected.
+10:18:39.625 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Connection to node -1 (localhost/127.0.0.1:1) could not be established. Node may not be available.
+10:18:39.625 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Bootstrap broker localhost:1 (id: -1 rack: null) disconnected
+10:18:39.733 [kafka-producer-network-thread | producer-5] INFO org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Node -1 disconnected.
+10:18:39.734 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Connection to node -1 (localhost/127.0.0.1:1) could not be established. Node may not be available.
+10:18:39.735 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Bootstrap broker localhost:1 (id: -1 rack: null) disconnected
+10:18:39.869 [kafka-producer-network-thread | producer-5] INFO org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Node -1 disconnected.
+10:18:39.869 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Connection to node -1 (localhost/127.0.0.1:1) could not be established. Node may not be available.
+10:18:39.869 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Bootstrap broker localhost:1 (id: -1 rack: null) disconnected
+10:18:40.137 [main] ERROR org.springframework.kafka.support.LoggingProducerListener -- Exception thrown when sending a message with key='9ececb1d-c150-4ec6-bc5b-6958a23bead9' and payload='{"id":"3731899b-c12b-4573-88cf-1e6632cfbead","type":"loan.LoanOriginated.v1","source":"/loan-service...' to topic loan.events.v1:
+org.apache.kafka.common.errors.TimeoutException: Topic loan.events.v1 not present in metadata after 500 ms.
+10:18:40.142 [main] INFO org.apache.kafka.clients.producer.ProducerConfig -- ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32771]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-6
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 500
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+10:18:40.143 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector -- initializing Kafka metrics collector
+10:18:40.144 [main] INFO org.apache.kafka.clients.producer.KafkaProducer -- [Producer clientId=producer-6] Instantiated an idempotent producer.
+10:18:40.154 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka version: 3.7.1
+10:18:40.154 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka commitId: e2494e6ffb89f828
+10:18:40.154 [main] INFO org.apache.kafka.common.utils.AppInfoParser -- Kafka startTimeMs: 1797495520154
+10:18:40.164 [kafka-producer-network-thread | producer-5] INFO org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Node -1 disconnected.
+10:18:40.165 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Connection to node -1 (localhost/127.0.0.1:1) could not be established. Node may not be available.
+10:18:40.165 [kafka-producer-network-thread | producer-5] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-5] Bootstrap broker localhost:1 (id: -1 rack: null) disconnected
+10:18:40.169 [kafka-producer-network-thread | producer-6] INFO org.apache.kafka.clients.Metadata -- [Producer clientId=producer-6] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+10:18:40.169 [kafka-producer-network-thread | producer-6] INFO org.apache.kafka.clients.producer.internals.TransactionManager -- [Producer clientId=producer-6] ProducerId set to 4 with epoch 0
+10:18:43.279 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.HealthEndpointsTest]: HealthEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:18:43.446 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.LoanServiceApplication for test class dev.architecturelearner.loanservicing.loan.HealthEndpointsTest
+10:18:43.585 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+10:18:43.587 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+10:18:43.652 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+10:18:43.831 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+10:18:44.150 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+10:18:44.152 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+10:18:44.167 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.2
+  API Version: 1.56
+  Operating System: Rancher Desktop WSL Distribution (containerized)
+  Total Memory: 15773 MB
+10:18:44.280 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+10:18:44.432 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-wincred) does not have credentials for https://index.docker.io/v1/
+10:18:44.559 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 676f910ac2fec86cd8fdcdd20b31d3a3c8e2448d71f525e970cf1bf726a95ab1
+10:18:45.018 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.7373409S
+10:18:45.029 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+10:18:45.029 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+10:18:45.030 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+10:18:45.031 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+10:18:45.159 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: 1b9b724dfbf2165c6e3246fbc80d9340e42a94fed7da8681e108b73304c3e660
+10:18:47.599 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT2.5680856S
+10:18:47.599 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:32773/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-17T10:18:48.457+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : Starting HealthEndpointsTest using Java 21.0.8 with PID 35300 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B5__1-t\loan-service\loan-bootstrap)
+2026-12-17T10:18:48.459+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T10:18:51.670+02:00  INFO 35300 --- [loan-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-17T10:18:51.705+02:00  INFO 35300 --- [loan-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T10:18:51.706+02:00  INFO 35300 --- [loan-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-17T10:18:51.888+02:00  INFO 35300 --- [loan-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-17T10:18:51.890+02:00  INFO 35300 --- [loan-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3397 ms
+2026-12-17T10:18:53.331+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-17T10:18:53.590+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2ae4c424
+2026-12-17T10:18:53.592+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-17T10:18:53.647+02:00  INFO 35300 --- [loan-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:32773/test (PostgreSQL 16.16)
+2026-12-17T10:18:53.708+02:00  INFO 35300 --- [loan-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-17T10:18:53.716+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.033s)
+2026-12-17T10:18:53.743+02:00  INFO 35300 --- [loan-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-17T10:18:53.842+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-17T10:18:53.864+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "001 - loans"
+2026-12-17T10:18:53.920+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "002 - outbox"
+2026-12-17T10:18:53.951+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "003 - idempotency"
+2026-12-17T10:18:53.983+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v003 (execution time 00:00.043s)
+2026-12-17T10:18:55.645+02:00  INFO 35300 --- [loan-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path ''
+2026-12-17T10:18:55.832+02:00  INFO 35300 --- [loan-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 51760 (http) with context path '/'
+2026-12-17T10:18:55.855+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : Started HealthEndpointsTest in 8.138 seconds (process running for 14.104)
+WARNING: A Java agent has been loaded dynamically (C:\Users\tmititelu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-17T10:18:57.582+02:00  INFO 35300 --- [loan-service] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T10:18:57.588+02:00  INFO 35300 --- [loan-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T10:18:57.595+02:00  INFO 35300 --- [loan-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-12-17T10:18:57.797+02:00  INFO 35300 --- [loan-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.LoanServiceEndToEndTest]: LoanServiceEndToEndTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T10:18:57.799+02:00  INFO 35300 --- [loan-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.LoanServiceApplication for test class dev.architecturelearner.loanservicing.loan.LoanServiceEndToEndTest
+2026-12-17T10:18:58.523+02:00  INFO 35300 --- [loan-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.OutboxDurabilityTest]: OutboxDurabilityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T10:18:58.530+02:00  INFO 35300 --- [loan-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.LoanServiceApplication for test class dev.architecturelearner.loanservicing.loan.OutboxDurabilityTest
+2026-12-17T10:18:58.536+02:00  INFO 35300 --- [loan-service] [           main] tc.apache/kafka:3.8.0                    : Creating container for image: apache/kafka:3.8.0
+2026-12-17T10:18:58.629+02:00  INFO 35300 --- [loan-service] [           main] tc.apache/kafka:3.8.0                    : Container apache/kafka:3.8.0 is starting: 6d62533103af0a292decc19104662cef7ed15d3f52a419d89a00efea36a86d34
+2026-12-17T10:19:01.787+02:00  INFO 35300 --- [loan-service] [           main] tc.apache/kafka:3.8.0                    : Container apache/kafka:3.8.0 started in PT3.2513054S
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-17T10:19:01.846+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.OutboxDurabilityTest          : Starting OutboxDurabilityTest using Java 21.0.8 with PID 35300 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B5__1-t\loan-service\loan-bootstrap)
+2026-12-17T10:19:01.846+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.OutboxDurabilityTest          : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T10:19:02.678+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-17T10:19:02.702+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@78854721
+2026-12-17T10:19:02.704+02:00  INFO 35300 --- [loan-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-17T10:19:02.708+02:00  INFO 35300 --- [loan-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:32773/test (PostgreSQL 16.16)
+2026-12-17T10:19:02.758+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.032s)
+2026-12-17T10:19:02.806+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 003
+2026-12-17T10:19:02.808+02:00  INFO 35300 --- [loan-service] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-17T10:19:03.316+02:00  INFO 35300 --- [loan-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path ''
+2026-12-17T10:19:03.345+02:00  INFO 35300 --- [loan-service] [           main] d.a.l.loan.OutboxDurabilityTest          : Started OutboxDurabilityTest in 1.543 seconds (process running for 21.587)
+2026-12-17T10:19:03.498+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:32774]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = durability-418a3603-d929-4358-930e-f038c2b2fafe
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-17T10:19:03.594+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-17T10:19:03.754+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+2026-12-17T10:19:03.756+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+2026-12-17T10:19:03.756+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797495543751
+2026-12-17T10:19:03.758+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Subscribed to topic(s): loan.events.v1
+2026-12-17T10:19:04.302+02:00  WARN 35300 --- [loan-service] [           main] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Error while fetching metadata with correlation id 2 : {loan.events.v1=UNKNOWN_TOPIC_OR_PARTITION}
+2026-12-17T10:19:04.306+02:00  INFO 35300 --- [loan-service] [           main] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-17T10:19:04.454+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Discovered group coordinator localhost:32774 (id: 2147483646 rack: null)
+2026-12-17T10:19:04.465+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] (Re-)joining group
+2026-12-17T10:19:04.489+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Request joining group due to: need to re-join with the given member-id: consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1-e8e30c08-6479-4019-b016-1c7bae9f7b63
+2026-12-17T10:19:04.490+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] (Re-)joining group
+2026-12-17T10:19:04.504+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Successfully joined group with generation Generation{generationId=1, memberId='consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1-e8e30c08-6479-4019-b016-1c7bae9f7b63', protocol='range'}
+2026-12-17T10:19:04.513+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Finished assignment for group at generation 1: {consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1-e8e30c08-6479-4019-b016-1c7bae9f7b63=Assignment(partitions=[loan.events.v1-0])}
+2026-12-17T10:19:04.535+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Successfully synced group in generation Generation{generationId=1, memberId='consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1-e8e30c08-6479-4019-b016-1c7bae9f7b63', protocol='range'}
+2026-12-17T10:19:04.536+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Notifying assignor about the new Assignment(partitions=[loan.events.v1-0])
+2026-12-17T10:19:04.540+02:00  INFO 35300 --- [loan-service] [           main] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Adding newly assigned partitions: loan.events.v1-0
+2026-12-17T10:19:04.556+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Found no committed offset for partition loan.events.v1-0
+2026-12-17T10:19:04.572+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Resetting offset for partition loan.events.v1-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32774 (id: 1 rack: null)], epoch=0}}.
+2026-12-17T10:19:05.834+02:00  INFO 35300 --- [loan-service] [           main] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Revoke previously assigned partitions loan.events.v1-0
+2026-12-17T10:19:05.834+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Member consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1-e8e30c08-6479-4019-b016-1c7bae9f7b63 sending LeaveGroup request to coordinator localhost:32774 (id: 2147483646 rack: null) due to the consumer is being closed
+2026-12-17T10:19:05.836+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Resetting generation and member id due to: consumer pro-actively leaving the group
+2026-12-17T10:19:05.836+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1, groupId=durability-418a3603-d929-4358-930e-f038c2b2fafe] Request joining group due to: consumer pro-actively leaving the group
+2026-12-17T10:19:06.189+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-17T10:19:06.189+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-17T10:19:06.190+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-17T10:19:06.190+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-17T10:19:06.210+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : App info kafka.consumer for consumer-durability-418a3603-d929-4358-930e-f038c2b2fafe-1 unregistered
+2026-12-17T10:19:06.241+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32774]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = loan-service-producer-1
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 1
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-17T10:19:06.245+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-17T10:19:06.264+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=loan-service-producer-1] Instantiated an idempotent producer.
+2026-12-17T10:19:06.306+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+2026-12-17T10:19:06.306+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+2026-12-17T10:19:06.306+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797495546304
+2026-12-17T10:19:06.318+02:00  INFO 35300 --- [loan-service] [vice-producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=loan-service-producer-1] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-17T10:19:06.430+02:00  INFO 35300 --- [loan-service] [vice-producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=loan-service-producer-1] ProducerId set to 0 with epoch 0
+2026-12-17T10:19:06.521+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.include.jmx.reporter = true
+	auto.offset.reset = earliest
+	bootstrap.servers = [localhost:32774]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2
+	client.rack = 
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = durability-aca83a04-c626-4d75-8cb6-58019976222f
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.leave.group.on.close = true
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.max.age.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-17T10:19:06.521+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-17T10:19:06.531+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+2026-12-17T10:19:06.531+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+2026-12-17T10:19:06.531+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797495546531
+2026-12-17T10:19:06.534+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Subscribed to topic(s): loan.events.v1
+2026-12-17T10:19:06.543+02:00  INFO 35300 --- [loan-service] [           main] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-17T10:19:06.546+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Discovered group coordinator localhost:32774 (id: 2147483646 rack: null)
+2026-12-17T10:19:06.550+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] (Re-)joining group
+2026-12-17T10:19:06.556+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Request joining group due to: need to re-join with the given member-id: consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2-a640732e-7ceb-4bbd-92f7-8d5789877977
+2026-12-17T10:19:06.557+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] (Re-)joining group
+2026-12-17T10:19:06.560+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Successfully joined group with generation Generation{generationId=1, memberId='consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2-a640732e-7ceb-4bbd-92f7-8d5789877977', protocol='range'}
+2026-12-17T10:19:06.561+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Finished assignment for group at generation 1: {consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2-a640732e-7ceb-4bbd-92f7-8d5789877977=Assignment(partitions=[loan.events.v1-0])}
+2026-12-17T10:19:06.566+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Successfully synced group in generation Generation{generationId=1, memberId='consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2-a640732e-7ceb-4bbd-92f7-8d5789877977', protocol='range'}
+2026-12-17T10:19:06.566+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Notifying assignor about the new Assignment(partitions=[loan.events.v1-0])
+2026-12-17T10:19:06.566+02:00  INFO 35300 --- [loan-service] [           main] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Adding newly assigned partitions: loan.events.v1-0
+2026-12-17T10:19:06.570+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Found no committed offset for partition loan.events.v1-0
+2026-12-17T10:19:06.579+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Resetting offset for partition loan.events.v1-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[localhost:32774 (id: 1 rack: null)], epoch=0}}.
+2026-12-17T10:19:06.594+02:00  INFO 35300 --- [loan-service] [           main] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Revoke previously assigned partitions loan.events.v1-0
+2026-12-17T10:19:06.594+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Member consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2-a640732e-7ceb-4bbd-92f7-8d5789877977 sending LeaveGroup request to coordinator localhost:32774 (id: 2147483646 rack: null) due to the consumer is being closed
+2026-12-17T10:19:06.597+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Resetting generation and member id due to: consumer pro-actively leaving the group
+2026-12-17T10:19:06.597+02:00  INFO 35300 --- [loan-service] [           main] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2, groupId=durability-aca83a04-c626-4d75-8cb6-58019976222f] Request joining group due to: consumer pro-actively leaving the group
+2026-12-17T10:19:07.089+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-17T10:19:07.089+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-17T10:19:07.089+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-17T10:19:07.089+02:00  INFO 35300 --- [loan-service] [           main] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-17T10:19:07.102+02:00  INFO 35300 --- [loan-service] [           main] o.a.kafka.common.utils.AppInfoParser     : App info kafka.consumer for consumer-durability-aca83a04-c626-4d75-8cb6-58019976222f-2 unregistered
+2026-12-17T10:19:07.134+02:00  INFO 35300 --- [loan-service] [           main] com.tngtech.archunit.core.PluginLoader   : Detected Java version 21.0.8

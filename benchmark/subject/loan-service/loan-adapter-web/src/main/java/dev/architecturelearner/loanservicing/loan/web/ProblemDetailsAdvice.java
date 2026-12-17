@@ -1,5 +1,6 @@
 package dev.architecturelearner.loanservicing.loan.web;
 
+import dev.architecturelearner.loanservicing.loan.domain.error.ConcurrentModification;
 import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
 import dev.architecturelearner.loanservicing.loan.domain.error.DomainException;
 import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
@@ -29,6 +30,8 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
         ProblemDetail problem = switch (ex) {
             case LoanNotFound e -> problem(HttpStatus.NOT_FOUND, "loan-not-found", "Loan not found", e);
             case IllegalTransition e -> problem(HttpStatus.CONFLICT, "illegal-transition", "Illegal transition", e);
+            case ConcurrentModification e ->
+                problem(HttpStatus.CONFLICT, "concurrent-modification", "Concurrent modification", e);
             case CurrencyMismatch e ->
                 problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", "Unprocessable amount", e);
             case InvalidAmount e ->

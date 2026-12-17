@@ -2,7 +2,7 @@ package dev.architecturelearner.loanservicing.loan.domain.error;
 
 /** Sealed root of all domain errors; code() is stable API (ADR-0007). */
 public abstract sealed class DomainException extends RuntimeException
-        permits CurrencyMismatch, IllegalTransition, InvalidAmount, LoanNotFound {
+        permits ConcurrentModification, CurrencyMismatch, IllegalTransition, InvalidAmount, LoanNotFound {
 
     private final String code;
 

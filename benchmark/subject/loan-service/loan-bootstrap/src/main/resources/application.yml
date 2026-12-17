@@ -7,6 +7,29 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  datasource:
+    # Overridden by DATABASE_URL when it is set (DatabaseUrlEnvironmentPostProcessor, ADR-0016).
+    url: jdbc:postgresql://localhost:5432/loan
+    username: loan
+    password: loan
+  flyway:
+    # Local runs and tests read the shared migrations; deployed environments run Flyway as a job (ADR-0018).
+    enabled: true
+    locations: filesystem:infra/docker/db/migrations/loan
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+
+loan:
+  outbox:
+    relay:
+      enabled: true
 
 management:
   endpoints:

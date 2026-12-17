@@ -1,0 +1,133 @@
+{
+  "arm": "trailcode",
+  "task": "B5",
+  "rep": 1,
+  "person": "t",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trailcode__B5__1-t",
+  "env": {
+    "cli": "2.1.302 (Claude Code)",
+    "subject_epoch": "subject-p4",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 1425.943,
+    "turns": 42
+  },
+  "tokens": {
+    "input": 88,
+    "output": 142099,
+    "cache_write": 293940,
+    "cache_read": 3864770
+  },
+  "context": {
+    "peak": 183796,
+    "per_turn": [
+      25559,
+      33983,
+      36838,
+      38960,
+      47793,
+      56954,
+      57826,
+      62031,
+      80538,
+      87169,
+      94025,
+      119271,
+      121536,
+      143465,
+      26060,
+      34506,
+      42873,
+      51229,
+      57156,
+      62483,
+      70888,
+      73859,
+      93315,
+      93702,
+      98173,
+      103252,
+      107752,
+      109603,
+      117475,
+      122490,
+      127992,
+      136699,
+      139315,
+      139924,
+      154277,
+      154888,
+      165366,
+      166145,
+      167171,
+      175546,
+      176915,
+      183796
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 2,
+      "Read": 5,
+      "Bash": 35,
+      "Write": 14
+    },
+    "bytes_returned": {
+      "Skill": 44,
+      "Read": 69917,
+      "Bash": 220145,
+      "Write": 2998
+    },
+    "wasted_reads": 3
+  },
+  "cost": {
+    "api_equiv_usd": 4.0921261,
+    "cli_usd": 4.0921261,
+    "by_phase": {
+      "index": 0,
+      "plan": 2.2174462,
+      "impl": 1.8746798999999998,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 2.000255412141629,
+      "editing": 0.9934588559424338,
+      "verification": 0.36499945574169407,
+      "context_carry": 0.4743821000000001,
+      "other": 0.25903027617424307
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 7.355
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 63,
+      "lines": 3474,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

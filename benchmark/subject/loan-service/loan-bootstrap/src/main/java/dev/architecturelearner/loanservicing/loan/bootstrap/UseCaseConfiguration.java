@@ -15,18 +15,18 @@ import dev.architecturelearner.loanservicing.loan.application.service.CloseLoanS
 import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDelinquencyService;
 import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
 import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
-import dev.architecturelearner.loanservicing.loan.bootstrap.adapter.InMemoryLoanRepository;
-import dev.architecturelearner.loanservicing.loan.bootstrap.adapter.LoggingLoanEventPublisher;
 import dev.architecturelearner.loanservicing.loan.bootstrap.adapter.RejectingExchangeRates;
 import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
-import dev.architecturelearner.loanservicing.loan.web.idempotency.IdempotencyStore;
-import dev.architecturelearner.loanservicing.loan.web.idempotency.InMemoryIdempotencyStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 
-/** Wires the use-case services and the in-memory adapters that stand in until P5. */
+/**
+ * Wires the use-case services. Each command runs in one transaction owned here, not in the domain or the services
+ * (ADR-0011): the repository save and the outbox insert commit together or not at all (ADR-0020).
+ */
 @Configuration(proxyBeanMethods = false)
 public class UseCaseConfiguration {
 
@@ -41,28 +41,14 @@ public class UseCaseConfiguration {
     }
 
     @Bean
-    LoanRepository loanRepository() {
-        return new InMemoryLoanRepository();
-    }
-
-    @Bean
-    LoanEventPublisher loanEventPublisher() {
-        return new LoggingLoanEventPublisher();
-    }
-
-    @Bean
     ExchangeRates exchangeRates() {
         return new RejectingExchangeRates();
     }
 
     @Bean
-    IdempotencyStore idempotencyStore(Clock clock) {
-        return new InMemoryIdempotencyStore(clock);
-    }
-
-    @Bean
-    OriginateLoan originateLoan(LoanRepository loans, LoanEventPublisher publisher) {
-        return new OriginateLoanService(loans, publisher);
+    OriginateLoan originateLoan(LoanRepository loans, LoanEventPublisher publisher, TransactionTemplate tx) {
+        OriginateLoan service = new OriginateLoanService(loans, publisher);
+        return command -> tx.execute(status -> service.originate(command));
     }
 
     @Bean
@@ -71,24 +57,29 @@ public class UseCaseConfiguration {
     }
 
     @Bean
-    ActivateLoan activateLoan(LoanRepository loans, LoanEventPublisher publisher, Clock clock) {
-        return new ActivateLoanService(loans, publisher, clock);
+    ActivateLoan activateLoan(LoanRepository loans, LoanEventPublisher publisher, Clock clock,
+                              TransactionTemplate tx) {
+        ActivateLoan service = new ActivateLoanService(loans, publisher, clock);
+        return command -> tx.executeWithoutResult(status -> service.activate(command));
     }
 
     @Bean
     ApplyPayment applyPayment(LoanRepository loans, LoanEventPublisher publisher, ExchangeRates rates,
-                              Clock clock) {
-        return new ApplyPaymentService(loans, publisher, rates, clock);
+                              Clock clock, TransactionTemplate tx) {
+        ApplyPayment service = new ApplyPaymentService(loans, publisher, rates, clock);
+        return command -> tx.execute(status -> service.apply(command));
     }
 
     @Bean
-    CloseLoan closeLoan(LoanRepository loans, LoanEventPublisher publisher, Clock clock) {
-        return new CloseLoanService(loans, publisher, clock);
+    CloseLoan closeLoan(LoanRepository loans, LoanEventPublisher publisher, Clock clock, TransactionTemplate tx) {
+        CloseLoan service = new CloseLoanService(loans, publisher, clock);
+        return command -> tx.executeWithoutResult(status -> service.close(command));
     }
 
     @Bean
     EvaluateDelinquency evaluateDelinquency(LoanRepository loans, LoanEventPublisher publisher, Clock clock,
-                                            DelinquencyPolicy policy) {
-        return new EvaluateDelinquencyService(loans, publisher, clock, policy);
+                                            DelinquencyPolicy policy, TransactionTemplate tx) {
+        EvaluateDelinquency service = new EvaluateDelinquencyService(loans, publisher, clock, policy);
+        return command -> tx.executeWithoutResult(status -> service.evaluate(command));
     }
 }
