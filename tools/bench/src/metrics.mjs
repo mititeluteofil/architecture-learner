@@ -140,7 +140,9 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
     problems: [
       ...[...wrongModels].map(w => `phase ${phase}: message answered by "${w}", expected "${expectedModel}"`),
       ...[...unpriced].map(w => `no price for model "${w}" (fill benchmark/pricing.yaml)`),
+      ...(result?.is_error ? [`phase ${phase}: session ended with an API error (${result.api_error ?? result.api_error_type ?? result.terminal_reason ?? 'unknown'})`] : []),
     ],
+    errored: !!result?.is_error,
     wrong_model: wrongModels.size > 0,
     final_text: finalText,
   };
@@ -179,6 +181,6 @@ export function combine(phases, index = null, pricing = null) {
     cost: { api_equiv_usd: priced ? api : null, cli_usd: anyCli ? cli : null, by_phase, by_bucket },
     time: { wall_s: wall + (index?.wall_s ?? 0), turns },
     problems,
-    valid: !phases.some(p => p.wrong_model),
+    valid: !phases.some(p => p.wrong_model || p.errored),
   };
 }

@@ -105,7 +105,14 @@ export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMi
       }
     });
     child.stderr.on('data', d => process.stderr.write(d));
-    child.on('close', code => { clearTimeout(timer); out.end(() => resolve({ code, capped })); });
+    // A session that ends in an API error (usage limit, overload) did not do its work: stop the run there.
+    child.on('close', code => { clearTimeout(timer); out.end(() => {
+      if (!capped) {
+        const res = [...readJsonl(fs.readFileSync(outFile, 'utf8'))].reverse().find(e => e.type === 'result');
+        if (!res || res.is_error) capped = `error:${res?.api_error ?? res?.terminal_reason ?? 'no result'}`;
+      }
+      resolve({ code, capped });
+    }); });
     child.stdin.end(prompt);
   });
 }
