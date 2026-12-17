@@ -17,6 +17,14 @@
 
     <dependencies>
         <dependency>
+            <groupId>dev.architecturelearner.loanservicing</groupId>
+            <artifactId>loan-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.architecturelearner.loanservicing</groupId>
+            <artifactId>loan-application</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
         </dependency>

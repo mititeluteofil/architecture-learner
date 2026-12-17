@@ -6,6 +6,7 @@ import dev.architecturelearner.loanservicing.loan.adapter.messaging.EventEnvelop
 import dev.architecturelearner.loanservicing.loan.adapter.messaging.KafkaTopics;
 import dev.architecturelearner.loanservicing.loan.adapter.messaging.Outbox;
 import dev.architecturelearner.loanservicing.loan.adapter.messaging.OutboxRelay;
+import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -62,6 +63,8 @@ class OutboxRelayKafkaTest {
     EventEnvelopeSerializer serializer;
     @Autowired
     TransactionTemplate transaction;
+    @Autowired
+    ApplyPayment applyPayment;
 
     @BeforeEach
     void startFromAnEmptyOutbox() {
@@ -126,10 +129,10 @@ class OutboxRelayKafkaTest {
 
     @Test
     void aLoansEventsArriveInOrderAndKeyedByTheLoan() {
-        ApiClient api = new ApiClient(rest);
+        ApiClient api = new ApiClient(rest, applyPayment);
         String loan = api.originate();
         api.activate(loan);
-        api.pay(loan, UUID.randomUUID().toString(), "5000.00");
+        api.pay(loan, "5000.00");
         api.close(loan);
         UUID id = ApiClient.idOf(loan);
 
@@ -151,12 +154,12 @@ class OutboxRelayKafkaTest {
 
     @Test
     void severalLoansRelayedByTwoRelaysAtOnceStayInOrderPerLoan() throws Exception {
-        ApiClient api = new ApiClient(rest);
+        ApiClient api = new ApiClient(rest, applyPayment);
         Set<UUID> loans = new java.util.LinkedHashSet<>();
         for (int i = 0; i < 6; i++) {
             String loan = api.originate();
             api.activate(loan);
-            api.pay(loan, UUID.randomUUID().toString(), "100.00");
+            api.pay(loan, "100.00");
             loans.add(ApiClient.idOf(loan));
         }
         // A second replica: same database, same topic.

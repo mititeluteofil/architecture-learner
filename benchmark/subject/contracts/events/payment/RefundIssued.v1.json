@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/payment/RefundIssued.v1.json",
+  "title": "payment.RefundIssued.v1",
+  "description": "The `data` of a payment.RefundIssued.v1 event: the refund gateway accepted the refund.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "refundId",
+    "paymentId",
+    "loanId",
+    "amount"
+  ],
+  "properties": {
+    "refundId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "amount": {
+      "$ref": "#/$defs/money"
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

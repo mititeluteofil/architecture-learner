@@ -16,8 +16,12 @@ import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDe
 import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
 import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
 import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
+import dev.architecturelearner.loanservicing.loan.adapter.messaging.Inbox;
 import dev.architecturelearner.loanservicing.loan.adapter.messaging.Outbox;
+import dev.architecturelearner.loanservicing.loan.adapter.messaging.ReplyOutbox;
+import dev.architecturelearner.loanservicing.loan.adapter.persistence.JdbcInbox;
 import dev.architecturelearner.loanservicing.loan.adapter.persistence.JdbcOutbox;
+import dev.architecturelearner.loanservicing.loan.adapter.persistence.OutboxWriter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -65,7 +69,7 @@ class LoanServiceConfiguration {
             public List<Message> lockBatch(int limit) {
                 return jdbc.lockBatch(limit).stream()
                         .map(row -> new Message(row.id(), row.aggregateType(), row.aggregateId(), row.eventType(),
-                                row.payload(), row.occurredAt()))
+                                row.payload(), row.occurredAt(), row.topic()))
                         .toList();
             }
 
@@ -84,6 +88,18 @@ class LoanServiceConfiguration {
                 return jdbc.deletePublishedBefore(cutoff);
             }
         };
+    }
+
+    /** The command listener lives in the messaging adapter; the inbox table in the persistence adapter. */
+    @Bean
+    Inbox inbox(JdbcInbox jdbc) {
+        return jdbc::firstDelivery;
+    }
+
+    /** Replies reach {@code loan.replies.v1} through the outbox, like events (ADR-0024). */
+    @Bean
+    ReplyOutbox replyOutbox(OutboxWriter writer) {
+        return writer::appendReply;
     }
 
     @Bean

@@ -1,7 +1,6 @@
 package dev.architecturelearner.loanservicing.loan.adapter.web;
 
 import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
-import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
 import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
@@ -10,9 +9,6 @@ import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition
 import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
 import dev.architecturelearner.loanservicing.loan.domain.error.LoanNotFound;
 import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
-import dev.architecturelearner.loanservicing.loan.domain.model.Money;
-import dev.architecturelearner.loanservicing.loan.domain.model.PaymentApplication;
-import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -23,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.Currency;
-import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -36,12 +31,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** One test per row of the error mapping table (ADR-0014), plus the input mistakes that map to 400. */
-@WebMvcTest(controllers = {LoansController.class, PaymentsController.class})
+@WebMvcTest(controllers = LoansController.class)
 @Import(WebTestBeans.class)
 class ProblemDetailsTest {
 
-    private static final String PAYMENT = """
-            {"amount":{"amount":"100.00","currency":"EUR"},"receivedOn":"2026-02-01"}""";
+    /** Origination is the body-carrying POST with a required key; the cases below were first written for payments. */
+    private static final String BODY = TestLoans.originateBody();
 
     @Autowired
     MockMvc mvc;
@@ -53,14 +48,12 @@ class ProblemDetailsTest {
     ActivateLoan activateLoan;
     @MockBean
     CloseLoan closeLoan;
-    @MockBean
-    ApplyPayment applyPayment;
 
     private final LoanId loanId = LoanId.newId();
     private final String key = UUID.randomUUID().toString();
 
     private ResultActions pay(String key, String body) throws Exception {
-        var request = post("/v1/loans/{id}/payments", loanId).contentType(MediaType.APPLICATION_JSON).content(body);
+        var request = post("/v1/loans").contentType(MediaType.APPLICATION_JSON).content(body);
         return mvc.perform(key == null ? request : request.header("Idempotency-Key", key));
     }
 
@@ -82,14 +75,14 @@ class ProblemDetailsTest {
 
     @Test
     void malformedAmountPatternIs400Validation() throws Exception {
-        problem(pay("k", PAYMENT.replace("100.00", "abc")), 400, "validation", "validation");
-        verifyNoInteractions(applyPayment);
+        problem(pay("k", BODY.replace("1200.00", "abc")), 400, "validation", "validation");
+        verifyNoInteractions(originateLoan);
     }
 
     @Test
     void missingIdempotencyKeyIs400Validation() throws Exception {
-        problem(pay(null, PAYMENT), 400, "validation", "validation");
-        verifyNoInteractions(applyPayment);
+        problem(pay(null, BODY), 400, "validation", "validation");
+        verifyNoInteractions(originateLoan);
     }
 
     @Test
@@ -99,8 +92,8 @@ class ProblemDetailsTest {
 
     @Test
     void numericAmountIsRejectedNotCoercedToAString() throws Exception {
-        problem(pay("k", PAYMENT.replace("\"100.00\"", "100.00")), 400, "validation", "validation");
-        verifyNoInteractions(applyPayment);
+        problem(pay("k", BODY.replace("\"1200.00\"", "1200.00")), 400, "validation", "validation");
+        verifyNoInteractions(originateLoan);
     }
 
     @Test
@@ -116,13 +109,13 @@ class ProblemDetailsTest {
 
     @Test
     void unknownCurrencyIs400Validation() throws Exception {
-        problem(pay("k", PAYMENT.replace("EUR", "ZZZ")), 400, "validation", "validation");
+        problem(pay("k", BODY.replace("EUR", "ZZZ")), 400, "validation", "validation");
     }
 
     @Test
     void domainIllegalArgumentIs400Validation() throws Exception {
-        when(applyPayment.handle(any())).thenThrow(new IllegalArgumentException("Payment dated before activation"));
-        problem(pay("k", PAYMENT), 400, "validation", "validation");
+        when(originateLoan.handle(any())).thenThrow(new IllegalArgumentException("Payment dated before activation"));
+        problem(pay("k", BODY), 400, "validation", "validation");
     }
 
     @Test
@@ -140,31 +133,30 @@ class ProblemDetailsTest {
 
     @Test
     void currencyMismatchIs422() throws Exception {
-        when(applyPayment.handle(any())).thenThrow(
+        when(originateLoan.handle(any())).thenThrow(
                 new CurrencyMismatch(Currency.getInstance("EUR"), Currency.getInstance("USD")));
-        problem(pay("k", PAYMENT), 422, "unprocessable-amount", "currency-mismatch");
+        problem(pay("k", BODY), 422, "unprocessable-amount", "currency-mismatch");
     }
 
     @Test
     void invalidAmountIs422() throws Exception {
-        when(applyPayment.handle(any())).thenThrow(new InvalidAmount("Payment must be positive"));
-        problem(pay("k", PAYMENT), 422, "unprocessable-amount", "invalid-amount");
+        when(originateLoan.handle(any())).thenThrow(new InvalidAmount("Payment must be positive"));
+        problem(pay("k", BODY), 422, "unprocessable-amount", "invalid-amount");
     }
 
     @Test
     void tooManyDecimalsPassTheContractAndAreAnswered422() throws Exception {
-        problem(pay("k", PAYMENT.replace("100.00", "100.001")), 422, "unprocessable-amount", "invalid-amount");
-        verifyNoInteractions(applyPayment);
+        problem(pay("k", BODY.replace("1200.00", "1200.001")), 422, "unprocessable-amount", "invalid-amount");
+        verifyNoInteractions(originateLoan);
     }
 
     @Test
     void keyReusedWithADifferentRequestIs422() throws Exception {
-        Money zero = Money.zero(TestLoans.EUR);
-        when(applyPayment.handle(any()))
-                .thenReturn(new PaymentApplication(new PaymentId(UUID.randomUUID()), zero, zero, List.of()));
-        pay(key, PAYMENT).andExpect(status().isOk());
+        when(originateLoan.handle(any()))
+                .thenReturn(TestLoans.draft());
+        pay(key, BODY).andExpect(status().isCreated());
 
-        problem(pay(key, PAYMENT.replace("100.00", "200.00")), 422, "idempotency-conflict",
+        problem(pay(key, BODY.replace("1200.00", "1300.00")), 422, "idempotency-conflict",
                 "idempotency-conflict");
     }
 }

@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ADR-0019 over HTTP, against the real database: two payments to one loan both load version 1 and both try to save.
+ * ADR-0019 over HTTP, against the real database: two delinquency runs on one loan both load version 1 and both try to save.
  * The barrier makes the race certain instead of likely.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -82,29 +82,28 @@ class ConcurrentModificationHttpTest {
     }
 
     @Test
-    void ofTwoConcurrentPaymentsOneIs200AndTheOtherIs409ConcurrentModification() throws Exception {
+    void ofTwoConcurrentRunsOneIs202AndTheOtherIs409ConcurrentModification() throws Exception {
         ApiClient api = new ApiClient(rest);
         String loan = api.originate();
         assertThat(api.activate(loan).getStatusCode().value()).isEqualTo(200);
 
         BARRIER.set(new CyclicBarrier(2));
         String loserKey = UUID.randomUUID().toString();
-        var first = CompletableFuture.supplyAsync(() -> api.pay(loan, UUID.randomUUID().toString(), "50.00"));
-        var second = CompletableFuture.supplyAsync(() -> api.pay(loan, loserKey, "50.00"));
+        var first = CompletableFuture.supplyAsync(() -> api.runDelinquency(loan, UUID.randomUUID().toString()));
+        var second = CompletableFuture.supplyAsync(() -> api.runDelinquency(loan, loserKey));
         ResponseEntity<String> a = first.get(60, TimeUnit.SECONDS);
         ResponseEntity<String> b = second.get(60, TimeUnit.SECONDS);
         BARRIER.set(null);
 
         assertThat(java.util.List.of(a.getStatusCode().value(), b.getStatusCode().value()))
-                .containsExactlyInAnyOrder(200, 409);
+                .containsExactlyInAnyOrder(202, 409);
         ResponseEntity<String> conflict = a.getStatusCode().value() == 409 ? a : b;
         assertThat(api.body(conflict).get("code").asText()).isEqualTo("concurrent-modification");
         assertThat(api.body(conflict).get("type").asText()).isEqualTo("/problems/concurrent-modification");
 
-        // Only the winner's payment exists: 50.00 paid, one PaymentApplied event.
-        assertThat(api.body(api.get(loan)).get("outstanding").get("amount").asText()).isEqualTo("1156.00");
-        assertThat(jdbc.sql("SELECT count(*) FROM outbox WHERE aggregate_id = :id AND event_type = 'loan.PaymentApplied.v1'")
-                .param("id", ApiClient.idOf(loan)).query(Long.class).single()).isEqualTo(1);
+        // Only the winner's save happened: version 1 (origination) + 1 (activation) + 1 (the winning run).
+        assertThat(jdbc.sql("SELECT version FROM loans WHERE id = :id")
+                .param("id", ApiClient.idOf(loan)).query(Long.class).single()).isEqualTo(3);
     }
 
     @Test
@@ -116,16 +115,15 @@ class ConcurrentModificationHttpTest {
         BARRIER.set(new CyclicBarrier(2));
         String keyA = UUID.randomUUID().toString();
         String keyB = UUID.randomUUID().toString();
-        var first = CompletableFuture.supplyAsync(() -> api.pay(loan, keyA, "10.00"));
-        var second = CompletableFuture.supplyAsync(() -> api.pay(loan, keyB, "20.00"));
+        var first = CompletableFuture.supplyAsync(() -> api.runDelinquency(loan, keyA));
+        var second = CompletableFuture.supplyAsync(() -> api.runDelinquency(loan, keyB));
         ResponseEntity<String> a = first.get(60, TimeUnit.SECONDS);
         ResponseEntity<String> b = second.get(60, TimeUnit.SECONDS);
         BARRIER.set(null);
 
         String loserKey = a.getStatusCode().value() == 409 ? keyA : keyB;
-        String loserAmount = a.getStatusCode().value() == 409 ? "10.00" : "20.00";
-        ResponseEntity<String> retry = api.pay(loan, loserKey, loserAmount);
+        ResponseEntity<String> retry = api.runDelinquency(loan, loserKey);
 
-        assertThat(retry.getStatusCode().value()).isEqualTo(200);
+        assertThat(retry.getStatusCode().value()).isEqualTo(202);
     }
 }

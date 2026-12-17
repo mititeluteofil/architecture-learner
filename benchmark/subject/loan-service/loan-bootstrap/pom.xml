@@ -72,10 +72,54 @@
             <artifactId>archunit-junit5</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-verifier</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-stub-runner</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- The stubs the contract plugin converts from the Groovy contracts (ADR-0025). -->
+            <testResource>
+                <directory>${project.build.directory}/stubs</directory>
+            </testResource>
+        </testResources>
         <plugins>
+            <!-- Producer: the replies loan-service owns generate tests that run against the real application.
+                 Consumer: payments-service's command is converted to a stub too, which the Stub Runner plays into
+                 the real listener. Both sets end up in this module's stubs. -->
+            <plugin>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                <extensions>true</extensions>
+                <configuration>
+                    <testFramework>JUNIT5</testFramework>
+                    <contractsDirectory>${project.basedir}/../../contracts/scc/dev.architecturelearner.loanservicing/loan-service/messaging</contractsDirectory>
+                    <baseClassForTests>dev.architecturelearner.loanservicing.loan.bootstrap.contract.LoanMessagingContractBase</baseClassForTests>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>convert-consumed-contracts</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>convert</goal>
+                        </goals>
+                        <configuration>
+                            <contractsDirectory>${project.basedir}/../../contracts/scc/dev.architecturelearner.loanservicing/payments-service/messaging</contractsDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -87,6 +131,10 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- The plain jar stays a usable dependency (payments-bootstrap's system test runs this service). -->
+                    <classifier>exec</classifier>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

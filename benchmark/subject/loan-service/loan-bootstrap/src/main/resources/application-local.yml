@@ -1,5 +1,5 @@
 # Local run from the repository root against `docker compose -f infra/docker/compose.yaml up -d`:
-#   java -jar loan-service/loan-bootstrap/target/loan-bootstrap-0.1.0-SNAPSHOT.jar --spring.profiles.active=local
+#   java -jar loan-service/loan-bootstrap/target/loan-bootstrap-0.1.0-SNAPSHOT-exec.jar --spring.profiles.active=local
 # DATABASE_URL and KAFKA_BOOTSTRAP_SERVERS still win when set.
 spring:
   datasource:

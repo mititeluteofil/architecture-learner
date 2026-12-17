@@ -2,6 +2,11 @@ package dev.architecturelearner.loanservicing.loan.bootstrap;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
+import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
+import dev.architecturelearner.loanservicing.loan.domain.model.Money;
+import dev.architecturelearner.loanservicing.loan.domain.model.PaymentApplication;
+import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -9,7 +14,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.UUID;
 
 /** The loan API as the tests use it, over real HTTP. */
@@ -18,10 +25,17 @@ final class ApiClient {
     static final String BORROWER = "0190a1b2-0000-7000-8000-000000000001";
 
     private final TestRestTemplate http;
+    private final ApplyPayment applyPayment;
     private final ObjectMapper json = new ObjectMapper();
 
     ApiClient(TestRestTemplate http) {
+        this(http, null);
+    }
+
+    /** With an {@code ApplyPayment}, {@link #pay} can apply payments: there is no HTTP endpoint for it any more. */
+    ApiClient(TestRestTemplate http, ApplyPayment applyPayment) {
         this.http = http;
+        this.applyPayment = applyPayment;
     }
 
     ResponseEntity<String> send(HttpMethod method, String path, String key, String body) {
@@ -57,9 +71,21 @@ final class ApiClient {
         return send(HttpMethod.POST, loan + "/activation", null, null);
     }
 
-    ResponseEntity<String> pay(String loan, String key, String amount) {
-        return send(HttpMethod.POST, loan + "/payments", key, """
-                {"amount":{"amount":"%s","currency":"EUR"},"receivedOn":"%s"}""".formatted(amount, LocalDate.now()));
+    ResponseEntity<String> activate(String loan, String key) {
+        return send(HttpMethod.POST, loan + "/activation", key, null);
+    }
+
+    /**
+     * Applies a payment through the {@code ApplyPayment} use case, in-process: payments reach loan-service over Kafka
+     * (ADR-0023) and its HTTP endpoint answers 410.
+     */
+    PaymentApplication pay(String loan, String amount) {
+        return applyPayment.handle(new ApplyPayment.Command(new LoanId(idOf(loan)), new PaymentId(UUID.randomUUID()),
+                new Money(new BigDecimal(amount), Currency.getInstance("EUR")), LocalDate.now()));
+    }
+
+    ResponseEntity<String> runDelinquency(String loan, String key) {
+        return send(HttpMethod.POST, "/v1/delinquency-runs", key, "{\"loanId\":\"" + idOf(loan) + "\"}");
     }
 
     ResponseEntity<String> close(String loan) {

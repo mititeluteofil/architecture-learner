@@ -11,9 +11,15 @@ import java.util.UUID;
  */
 public interface Outbox {
 
-    /** A stored event; {@code payload} is the JSON of the envelope's {@code data}. */
+    /** A stored event or reply; {@code payload} is the JSON of the envelope's {@code data}, {@code topic} where it goes. */
     record Message(UUID id, String aggregateType, UUID aggregateId, String eventType, String payload,
-                   Instant occurredAt) {
+                   Instant occurredAt, String topic) {
+
+        /** A loan event: it goes to {@code loan.events.v1}. */
+        public Message(UUID id, String aggregateType, UUID aggregateId, String eventType, String payload,
+                       Instant occurredAt) {
+            this(id, aggregateType, aggregateId, eventType, payload, occurredAt, KafkaTopics.LOAN_EVENTS);
+        }
     }
 
     /**

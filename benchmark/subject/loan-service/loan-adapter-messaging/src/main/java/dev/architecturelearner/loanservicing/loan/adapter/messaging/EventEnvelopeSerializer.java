@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 public class EventEnvelopeSerializer {
 
     static final String SOURCE = "/loan-service";
-    static final String SCHEMA_BASE = "https://architecturelearner.dev/contracts/events/";
+    static final String SCHEMA_BASE = "https://architecturelearner.dev/contracts/";
 
     private final ObjectMapper json;
 
@@ -30,7 +30,7 @@ public class EventEnvelopeSerializer {
         envelope.put("source", SOURCE);
         envelope.put("subject", message.aggregateId().toString());
         envelope.put("time", DateTimeFormatter.ISO_INSTANT.format(message.occurredAt()));
-        envelope.put("dataschema", dataSchema(message.eventType()));
+        envelope.put("dataschema", dataSchema(message.eventType(), message.topic()));
         try {
             envelope.set("data", json.readTree(message.payload()));
             return json.writeValueAsString(envelope);
@@ -39,9 +39,14 @@ public class EventEnvelopeSerializer {
         }
     }
 
-    /** {@code loan.PaymentApplied.v1} is described by {@code events/loan/PaymentApplied.v1.json}. */
-    static String dataSchema(String eventType) {
+    /**
+     * {@code loan.PaymentApplied.v1} on {@code loan.events.v1} is described by
+     * {@code events/loan/PaymentApplied.v1.json}; the kind ({@code events}, {@code commands}, {@code replies})
+     * is the middle part of the topic name.
+     */
+    static String dataSchema(String eventType, String topic) {
         int dot = eventType.indexOf('.');
-        return SCHEMA_BASE + eventType.substring(0, dot) + "/" + eventType.substring(dot + 1) + ".json";
+        String kind = topic.split("\\.")[1];
+        return SCHEMA_BASE + kind + "/" + eventType.substring(0, dot) + "/" + eventType.substring(dot + 1) + ".json";
     }
 }

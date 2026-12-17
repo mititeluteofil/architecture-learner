@@ -49,7 +49,7 @@ final class PostgresFixture {
     }
 
     void clean() {
-        jdbc.sql("TRUNCATE outbox, idempotency_keys, installments, loans").update();
+        jdbc.sql("TRUNCATE outbox, inbox, idempotency_keys, installments, loans").update();
     }
 
     <T> T inTx(Supplier<T> action) {

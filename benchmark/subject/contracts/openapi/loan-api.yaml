@@ -102,31 +102,20 @@ paths:
     post:
       tags: [Payments]
       operationId: applyPayment
-      summary: Apply a payment to a loan
+      deprecated: true
+      summary: Moved to payments-service
+      description: |
+        Payments are taken by payments-service (`POST /v1/payments`, ADR-0022). This endpoint no longer applies
+        anything and always answers 410.
       parameters:
         - $ref: '#/components/parameters/LoanId'
-        - $ref: '#/components/parameters/IdempotencyKeyRequired'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PaymentRequest'
       responses:
-        '200':
-          description: Payment applied
+        '410':
+          description: Moved to payments-service (`code` = payments-moved)
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: '#/components/schemas/PaymentResponse'
-        '400':
-          $ref: '#/components/responses/Validation'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
+                $ref: '#/components/schemas/Problem'
   /v1/loans/{loanId}/closure:
     post:
       tags: [Loans]
@@ -261,15 +250,6 @@ components:
         firstDueDate:
           type: string
           format: date
-    PaymentRequest:
-      type: object
-      required: [amount, receivedOn]
-      properties:
-        amount:
-          $ref: '#/components/schemas/Money'
-        receivedOn:
-          type: string
-          format: date
     DelinquencyRunRequest:
       type: object
       required: [loanId]
@@ -328,31 +308,6 @@ components:
           $ref: '#/components/schemas/Money'
         settled:
           type: boolean
-    PaymentResponse:
-      type: object
-      required: [paymentId, applied, excess, allocations]
-      properties:
-        paymentId:
-          type: string
-          format: uuid
-        applied:
-          $ref: '#/components/schemas/Money'
-        excess:
-          $ref: '#/components/schemas/Money'
-        allocations:
-          type: array
-          items:
-            $ref: '#/components/schemas/AllocationResponse'
-    AllocationResponse:
-      type: object
-      required: [installmentNumber, interest, principal]
-      properties:
-        installmentNumber:
-          type: integer
-        interest:
-          $ref: '#/components/schemas/Money'
-        principal:
-          $ref: '#/components/schemas/Money'
     Problem:
       type: object
       description: RFC 9457 Problem Details

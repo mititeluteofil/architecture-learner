@@ -19,10 +19,13 @@ import java.util.UUID;
 public class OutboxWriter implements LoanEventPublisher {
 
     private static final String INSERT = """
-            INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
+            INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at, topic)
             VALUES (:id, :aggregateType, :aggregateId, :eventType, CAST(:payload AS jsonb), CAST(:headers AS jsonb),
-                    clock_timestamp())
+                    clock_timestamp(), :topic)
             """;
+
+    public static final String EVENTS_TOPIC = "loan.events.v1";
+    public static final String REPLIES_TOPIC = "loan.replies.v1";
 
     private final JdbcClient jdbc;
 
@@ -35,14 +38,28 @@ public class OutboxWriter implements LoanEventPublisher {
         Transactions.requireActive("Writing to the outbox");
         for (LoanEvent event : events) {
             OutboxEvents.Mapped mapped = OutboxEvents.map(event);
-            jdbc.sql(INSERT)
-                    .param("id", UUID.randomUUID())
-                    .param("aggregateType", OutboxEvents.AGGREGATE_TYPE)
-                    .param("aggregateId", event.loanId().value())
-                    .param("eventType", mapped.type())
-                    .param("payload", mapped.data().toString())
-                    .param("headers", "{}")
-                    .update();
+            insert(event.loanId().value(), mapped.type(), mapped.data().toString(), EVENTS_TOPIC);
         }
+    }
+
+    /**
+     * Writes a reply to {@code loan.replies.v1} (ADR-0024), in the caller's transaction like every outbox row.
+     * {@code eventType} is e.g. {@code loan.PaymentAppliedToLoan.v1}; {@code dataJson} is the envelope's data.
+     */
+    public void appendReply(UUID loanId, String eventType, String dataJson) {
+        Transactions.requireActive("Writing a reply to the outbox");
+        insert(loanId, eventType, dataJson, REPLIES_TOPIC);
+    }
+
+    private void insert(UUID loanId, String eventType, String dataJson, String topic) {
+        jdbc.sql(INSERT)
+                .param("id", UUID.randomUUID())
+                .param("aggregateType", OutboxEvents.AGGREGATE_TYPE)
+                .param("aggregateId", loanId)
+                .param("eventType", eventType)
+                .param("payload", dataJson)
+                .param("headers", "{}")
+                .param("topic", topic)
+                .update();
     }
 }

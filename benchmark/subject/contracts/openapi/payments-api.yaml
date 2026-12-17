@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: Payments API
+  version: 1.0.0
+  description: |
+    Payment intake of payments-service (ADR-0022). A payment is accepted (202) and then applied to the loan by an
+    asynchronous saga (ADR-0023); `GET /v1/payments/{paymentId}` shows where it stands.
+    Errors are RFC 9457 Problem Details (`application/problem+json`) with a stable `code` member.
+tags:
+  - name: Payments
+paths:
+  /v1/payments:
+    post:
+      tags: [Payments]
+      operationId: receivePayment
+      summary: Receive a payment for a loan
+      description: Incoming money is simulated by this call; there is no real payment provider.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '202':
+          description: Payment accepted; its allocation saga has started
+          headers:
+            Location:
+              description: URL of the payment
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Get a payment and the state of its allocation
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The payment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-chosen key; a replay with the same request returns the stored response. Kept 24 h.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+  responses:
+    Validation:
+      description: Malformed or invalid request (`code` = validation)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Payment not found (`code` = payment-not-found)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unprocessable:
+      description: |
+        Well-formed but rejected: `invalid-amount` (not positive, too many decimals) or `idempotency-conflict`
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Money:
+      type: object
+      description: Amount is a decimal string, never a JSON number. Scale and sign are checked by the domain.
+      required: [amount, currency]
+      properties:
+        amount:
+          type: string
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          example: '1250.00'
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: EUR
+    PaymentRequest:
+      type: object
+      required: [loanId, amount, receivedOn]
+      properties:
+        loanId:
+          type: string
+          format: uuid
+        amount:
+          $ref: '#/components/schemas/Money'
+        receivedOn:
+          type: string
+          format: date
+    PaymentResponse:
+      type: object
+      required: [paymentId, loanId, amount, receivedOn, status]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        loanId:
+          type: string
+          format: uuid
+        amount:
+          $ref: '#/components/schemas/Money'
+        receivedOn:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [RECEIVED, AWAITING_LOAN, APPLIED, REFUND_PENDING, COMPLETED, REFUNDED, FAILED]
+        applied:
+          $ref: '#/components/schemas/Money'
+        refunded:
+          $ref: '#/components/schemas/Money'
+        reason:
+          type: string
+          description: Why the loan rejected the payment (`LOAN_CLOSED`, `CURRENCY_MISMATCH`, `NOT_FOUND`), or why the saga failed
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          example: /problems/payment-not-found
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          example: payment-not-found

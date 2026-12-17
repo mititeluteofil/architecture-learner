@@ -11,6 +11,12 @@ spring:
   kafka:
     # infra/CONTRACT.md
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # ADR-0024: the command listener (group loan-service) starts from the beginning when it has no offset yet.
+      group-id: loan-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
       # ADR-0020: the relay waits for the ack of every send, and a retried send must not duplicate or reorder.
       acks: all

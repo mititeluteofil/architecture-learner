@@ -24,12 +24,12 @@ public class JdbcOutbox {
 
     /** An outbox row, with {@code payload} and {@code headers} as JSON text. */
     public record Row(UUID id, String aggregateType, UUID aggregateId, String eventType, String payload,
-                      String headers, Instant occurredAt) {
+                      String headers, Instant occurredAt, String topic) {
     }
 
     private static final String LOCK_BATCH = """
             SELECT id, aggregate_type, aggregate_id, event_type, CAST(payload AS text) AS payload,
-                   CAST(headers AS text) AS headers, occurred_at
+                   CAST(headers AS text) AS headers, occurred_at, topic
               FROM outbox
              WHERE published_at IS NULL
              ORDER BY occurred_at, id
@@ -66,7 +66,8 @@ public class JdbcOutbox {
                         rs.getString("event_type"),
                         rs.getString("payload"),
                         rs.getString("headers"),
-                        rs.getObject("occurred_at", OffsetDateTime.class).toInstant()))
+                        rs.getObject("occurred_at", OffsetDateTime.class).toInstant(),
+                        rs.getString("topic")))
                 .list();
         if (candidates.isEmpty()) {
             return candidates;

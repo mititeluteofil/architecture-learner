@@ -98,12 +98,11 @@ class AtomicityTest {
     void aReplayedRequestWritesItsEventsOnce() {
         ApiClient api = new ApiClient(rest);
         String loan = api.originate();
-        api.activate(loan);
         String key = UUID.randomUUID().toString();
 
-        api.pay(loan, key, "100.00");
-        api.pay(loan, key, "100.00");
+        api.activate(loan, key);
+        api.activate(loan, key);
 
-        assertThat(outboxRows(ApiClient.idOf(loan), "loan.PaymentApplied.v1")).isEqualTo(1);
+        assertThat(outboxRows(ApiClient.idOf(loan), "loan.LoanActivated.v1")).isEqualTo(1);
     }
 }

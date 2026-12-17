@@ -54,6 +54,13 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
                 "Concurrent modification", ex));
     }
 
+    @ExceptionHandler(PaymentsMoved.class)
+    ResponseEntity<ProblemDetail> handlePaymentsMoved(PaymentsMoved ex) {
+        ProblemDetail problem = problem(HttpStatus.GONE, PaymentsMoved.CODE, PaymentsMoved.CODE, "Payments moved", ex);
+        problem.setProperty("paymentsEndpoint", PaymentsMoved.PAYMENTS_ENDPOINT);
+        return respond(problem);
+    }
+
     @ExceptionHandler(IdempotencyConflict.class)
     ResponseEntity<ProblemDetail> handleIdempotencyConflict(IdempotencyConflict ex) {
         return respond(problem(HttpStatus.UNPROCESSABLE_ENTITY, IdempotencyConflict.CODE, IdempotencyConflict.CODE,

@@ -1,0 +1,16 @@
+# Local run from the repository root against `docker compose -f infra/docker/compose.yaml up -d`:
+#   java -jar payments-service/payments-bootstrap/target/payments-bootstrap-0.1.0-SNAPSHOT-exec.jar \
+#        --spring.config.name=payments --spring.profiles.active=local
+# DATABASE_URL and KAFKA_BOOTSTRAP_SERVERS still win when set. ADR-0022: payments has its own schema and DB user.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/loan_servicing?currentSchema=payments
+    username: loan_user
+    password: loan_pass
+  flyway:
+    enabled: true
+    schemas: payments
+    default-schema: payments
+    locations: filesystem:infra/docker/db/migrations/payments
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}

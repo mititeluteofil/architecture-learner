@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/payment/PaymentRefunded.v1.json",
+  "title": "payment.PaymentRefunded.v1",
+  "description": "The `data` of a payment.PaymentRefunded.v1 event: the whole payment was refunded because the loan rejected it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "paymentId",
+    "loanId",
+    "refunded",
+    "reason"
+  ],
+  "properties": {
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "refunded": {
+      "$ref": "#/$defs/money"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "LOAN_CLOSED",
+        "CURRENCY_MISMATCH",
+        "NOT_FOUND"
+      ]
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

@@ -93,7 +93,7 @@ public class OutboxRelay {
 
     private void send(Outbox.Message message) throws Exception {
         String envelope = serializer.serialize(message);
-        kafka.send(KafkaTopics.LOAN_EVENTS, message.aggregateId().toString(), envelope)
+        kafka.send(message.topic(), message.aggregateId().toString(), envelope)
                 .get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
