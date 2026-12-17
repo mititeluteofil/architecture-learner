@@ -24,12 +24,14 @@ export function prepareWorkspace({ arm, taskId, rep = 1, person = 'a', dir }) {
 
   const epoch = task.meta.epoch ?? 'empty';
   if (epoch !== 'empty') {
-    const tar = path.join(os.tmpdir(), `bench-${process.pid}-${Date.now()}.tar`);
+    // The archive lives inside the workspace and is extracted with relative paths from there: GNU tar
+    // (Git for Windows) reads an absolute "C:\..." argument as a remote host ("C:" = host).
+    const tarName = '.bench/epoch.tar';
     const subj = task.meta.subject_path ?? 'benchmark/subject';
-    const r = git(`archive --format=tar -o ${q(tar)} ${epoch}:${subj}`, ROOT);
+    const r = git(`archive --format=tar -o ${q(path.join(ws, tarName))} ${epoch}:${subj}`, ROOT);
     if (r.code) throw new Error(`cannot extract epoch "${epoch}" (${subj}): ${r.out.trim()}\nHas the subject been built and tagged? See benchmark/GUIDE.md.`);
-    const x = spawnSync('tar', ['-xf', tar, '-C', ws], { encoding: 'utf8' });
-    fs.rmSync(tar, { force: true });
+    const x = spawnSync('tar', ['-xf', tarName], { cwd: ws, encoding: 'utf8' });
+    fs.rmSync(path.join(ws, tarName), { force: true });
     if (x.status) throw new Error(`tar failed: ${x.stderr}`);
   }
   for (const spec of task.meta.include ?? []) { // "repo/path:dest/in/workspace"

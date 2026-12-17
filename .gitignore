@@ -17,6 +17,8 @@ target/
 .classpath
 .settings/
 out/
+# hexagonal outbound-port packages (port/out/) are source, not IDE output
+!**/port/out/
 bin/
 
 # OS

@@ -1,0 +1,112 @@
+{
+  "arm": "graphify",
+  "task": "B2",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__B2__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 356.544,
+    "turns": 17
+  },
+  "tokens": {
+    "input": 34,
+    "output": 1900,
+    "cache_write": 111779,
+    "cache_read": 856433
+  },
+  "context": {
+    "peak": 89624,
+    "per_turn": [
+      27374,
+      35007,
+      61516,
+      73782,
+      76226,
+      79089,
+      85488,
+      88947,
+      89624,
+      28130,
+      30327,
+      36500,
+      40587,
+      45510,
+      48403,
+      59320,
+      62416
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Read": 1,
+      "Bash": 16,
+      "Grep": 1,
+      "TaskStop": 1,
+      "Write": 1,
+      "Edit": 2
+    },
+    "bytes_returned": {
+      "Read": 3409,
+      "Bash": 147782,
+      "Grep": 3071,
+      "TaskStop": 1762,
+      "Write": 184,
+      "Edit": 388
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 0.6217267,
+    "cli_usd": 1.3297116999999998,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.4751358,
+      "impl": 0.1465909,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.168128,
+      "editing": 0.049406000000000005,
+      "verification": 0.226828,
+      "context_carry": 0.14040770000000002,
+      "other": 0.036957
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 1.835
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 25,
+      "lines": 999,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

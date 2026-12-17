@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/loan/LoanOriginated.v1.json",
+  "title": "loan.LoanOriginated.v1",
+  "description": "A draft loan was created.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["loanId", "borrowerId", "principal", "annualInterestRatePercent", "termMonths", "firstDueDate"],
+  "properties": {
+    "loanId": { "type": "string", "format": "uuid" },
+    "borrowerId": { "type": "string", "format": "uuid" },
+    "principal": { "$ref": "#/$defs/money" },
+    "annualInterestRatePercent": { "type": "string", "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$" },
+    "termMonths": { "type": "integer", "minimum": 1, "maximum": 360 },
+    "firstDueDate": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

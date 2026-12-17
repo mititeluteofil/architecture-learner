@@ -10,7 +10,12 @@ export function loadRuns(base = path.join(BENCH, 'runs')) {
     if (!fs.existsSync(d)) return;
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
-      if (e.isDirectory()) walk(p); else if (e.name.endsWith('.json')) out.push(readJson(p));
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.json')) {
+        // Run folders also hold index.json (setup cost, no arm/task); only real run records count.
+        const rec = readJson(p);
+        if (rec?.arm && rec?.task) out.push(rec);
+      }
     }
   };
   walk(base);

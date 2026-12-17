@@ -1,0 +1,52 @@
+# Runtime contract (ADR-0016): PORT, /health/live and /health/ready; DATABASE_URL is translated by
+# DatabaseUrlEnvironmentPostProcessor. This file is named payments-service.yml, not application.yml, and the main
+# class selects it with spring.config.name: loan-service has an application.yml, and the system test puts both
+# services on one classpath.
+server:
+  port: ${PORT:8081}
+
+spring:
+  jackson:
+    default-property-inclusion: non_null
+  application:
+    name: payments-service
+  mvc:
+    problemdetails:
+      enabled: true
+  # Local defaults match infra/docker/compose.yaml (the payments user, whose search_path is its own schema);
+  # DATABASE_URL overrides them.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/loans
+    username: payments
+    password: payments
+  # ADR-0018: local runs and tests read the shared migration files from the filesystem (from the workspace root);
+  # deployed environments run Flyway as a separate job and set spring.flyway.enabled=false.
+  flyway:
+    locations: filesystem:infra/docker/db/migrations/payments
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # a reply or event sent while no consumer group existed yet must still be read
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState
