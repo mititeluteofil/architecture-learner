@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, BENCH, WORK, loadTask, loadArm, loadModels, loadPricing, runDir, runFile } from './config.mjs';
 import { phaseMetrics, combine, assistantMessages } from './metrics.mjs';
+import { diffStats, applyDiffValidity } from './grade.mjs';
 import { readJsonl, readJson, writeJson, sh, git } from './util.mjs';
 
 const BASH = process.env.BENCH_BASH ?? 'bash';
@@ -73,6 +74,25 @@ export function runIndexScript(ws, script, { models }) {
 }
 
 // ---------------------------------------------------------------- one claude phase
+const PLANS_DIR = '.bench/plans';
+export const lastResult = file => [...readJsonl(fs.readFileSync(file, 'utf8'))].reverse().find(e => e.type === 'result');
+
+/**
+ * Saves the plan-mode plan as plan.md and the closing chat reply as plan-reply.md, and returns the plan.
+ * In plan mode Claude Code writes the full plan to a file and only summarises it in the reply.
+ */
+export function savePlan(ws, dir, reply) {
+  const src = path.join(ws, PLANS_DIR);
+  const files = (fs.existsSync(src) ? fs.readdirSync(src) : [])
+    .filter(f => f.endsWith('.md') && !/-agent-/.test(f)) // subagents get their own "-agent-<id>" plan files
+    .map(f => path.join(src, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  const fromFile = files.length ? fs.readFileSync(files[0], 'utf8') : '';
+  const plan = fromFile.trim() ? fromFile : reply;
+  fs.writeFileSync(path.join(dir, 'plan.md'), plan);
+  fs.writeFileSync(path.join(dir, 'plan-reply.md'), reply);
+  return { plan, source: fromFile.trim() ? 'plan-file' : 'reply' };
+}
+
 function killTree(child) {
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
   else child.kill('SIGKILL');
@@ -80,7 +100,9 @@ function killTree(child) {
 
 export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMin, outFile }) {
   const settings = path.join(ws, '.bench', 'settings.json');
-  writeJson(settings, { model });
+  // Plan files go into this workspace instead of ~/.claude/plans, where the next run could read them.
+  fs.mkdirSync(path.join(ws, PLANS_DIR), { recursive: true });
+  writeJson(settings, { model, plansDirectory: PLANS_DIR, permissions: { deny: ['Read(~/.claude/plans/**)', 'Edit(~/.claude/plans/**)'] } });
   const args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--permission-mode', mode,
     '--setting-sources', 'project,local', '--settings', q(settings), '--strict-mcp-config', '--no-session-persistence'];
   if (effort) args.push('--effort', effort);
@@ -117,7 +139,11 @@ export function computeMetrics(dir, rec, { models, pricing }) {
     const f = path.join(dir, `${ph}.jsonl`);
     if (!fs.existsSync(f)) continue;
     const exp = models[ph === 'fix' ? 'impl' : ph]?.model;
-    phases.push(phaseMetrics(fs.readFileSync(f, 'utf8'), { phase: ph, expectedModel: rec.human ? null : exp, pricing }));
+    const pm = phaseMetrics(fs.readFileSync(f, 'utf8'), { phase: ph, expectedModel: rec.human ? null : exp, pricing, requireResult: !rec.manual && !rec.env?.capped });
+    phases.push(pm);
+    const key = ph === 'fix' ? 'impl' : ph;
+    const was = rec.env?.phases?.[ph] ?? rec.env?.phases?.[key] ?? {};
+    rec.env = { ...rec.env, phases: { ...rec.env?.phases, [ph]: { model: was.model ?? exp, effort: was.effort ?? models[key]?.effort ?? null, context_window: pm.context.window } } };
   }
   const idxFile = path.join(dir, 'index.json');
   const index = fs.existsSync(idxFile) ? readJson(idxFile) : null;
@@ -126,6 +152,7 @@ export function computeMetrics(dir, rec, { models, pricing }) {
   rec.tokens = c.tokens; rec.context = c.context; rec.tools = c.tools; rec.cost = c.cost;
   rec.time = { ...rec.time, wall_s: c.time.wall_s, turns: c.time.turns };
   rec.overhead = { setup_usd: c.cost.by_phase.index, setup_s: index?.wall_s ?? 0 };
+  applyDiffValidity(rec, dir);
   return rec;
 }
 
@@ -148,25 +175,30 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
     phases: { plan: { model: models.plan.model, effort: models.plan.effort }, impl: { model: models.impl.model, effort: models.impl.effort } } },
     time: { human_min: null } };
 
-  let plan = '';
+  let plan = '', failed = false;
   if (phasesWanted.includes('plan')) {
     log('phase plan…');
     const out = path.join(dir, 'plan.jsonl');
     const r = await runClaude({ ws, outFile: out, model: models.plan.model, effort: models.plan.effort, mode: 'plan', maxTurns: caps.plan, timeCapMin: task.meta.time_cap_min,
       prompt: `${task.prompt}\n\nYou are in the PLAN phase. Do not edit files. Investigate the code, then reply with the complete answer or implementation plan (files to change, steps, tests to run).` });
     if (r.capped) rec.env.capped = `plan:${r.capped}`;
-    const result = [...readJsonl(fs.readFileSync(out, 'utf8'))].reverse().find(e => e.type === 'result');
-    plan = result?.result ?? '';
-    fs.writeFileSync(path.join(dir, 'plan.md'), plan);
+    const result = lastResult(out);
+    const saved = savePlan(ws, dir, result?.result ?? '');
+    plan = saved.plan; rec.env.plan_source = saved.source;
+    failed = !r.capped && (!result || result.is_error === true);
+    if (failed) log(`phase plan failed: ${result?.result ?? 'no result event'}; skipping impl`);
   }
   const verify = task.meta.verify_cmd;
-  if (phasesWanted.includes('impl') && !rec.env.capped) {
+  if (phasesWanted.includes('impl') && !rec.env.capped && !failed) {
     log('phase impl…');
     const r = await runClaude({ ws, outFile: path.join(dir, 'impl.jsonl'), model: models.impl.model, effort: models.impl.effort, mode: models.impl.permission_mode ?? 'bypassPermissions',
       maxTurns: caps.impl, timeCapMin: task.meta.time_cap_min,
       prompt: `${task.prompt}\n\nApply this plan:\n\n${plan}\n\n${verify ? `When done, run: ${verify}` : ''}` });
     if (r.capped) rec.env.capped = `impl:${r.capped}`;
-    if (verify && !rec.env.capped) {
+    const implResult = lastResult(path.join(dir, 'impl.jsonl'));
+    failed = !r.capped && (!implResult || implResult.is_error === true);
+    if (failed) log(`phase impl failed: ${implResult?.result ?? 'no result event'}; skipping verify and fix`);
+    if (verify && !rec.env.capped && !failed) {
       const v = sh(verify, { cwd: ws });
       if (v.code) {
         log('visible tests failed → one fix pass…');
@@ -177,6 +209,7 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
       }
     }
   }
+  if (!grade) { const d = diffStats(ws, meta); rec.quality = { diff: { files: d.files.length, lines: d.lines } }; }
   computeMetrics(dir, rec, { models, pricing });
   writeJson(runFile(arm, taskId, rep, person), rec);
   if (grade) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }

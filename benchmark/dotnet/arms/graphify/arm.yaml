@@ -1,0 +1,3 @@
+description: baseline plus a Graphify code map
+# Paths the arm generates that must not count as the agent's diff (plus .NET build output, the counterpart of target/):
+ignore: [graphify-out/**, .graphify/**, "**/bin/**", "**/obj/**", "**/TestResults/**"]

@@ -66,3 +66,32 @@ test('index usage is priced into the index bucket', () => {
   assert.ok(Math.abs(c.cost.by_bucket.index - 3) < 1e-9);
   assert.equal(c.time.wall_s, 15);
 });
+
+test('context window comes from the transcript', () => {
+  const t = transcript + '\n' + JSON.stringify({ type: 'result', modelUsage: { [M]: { contextWindow: 1_000_000 } } });
+  assert.equal(run(t).context.window, 1_000_000);
+  assert.equal(run().context.window, null);
+});
+
+test('a phase that ends with an API error invalidates the run', () => {
+  const t = transcript + '\n' + JSON.stringify({ type: 'result', is_error: true, subtype: 'success', api_error: 'usage_limit_reached', result: "You've hit your 5-hour limit" });
+  const c = combine([run(t)], null, pricing);
+  assert.equal(c.valid, false);
+  assert.match(c.problems.join(), /usage_limit_reached/);
+});
+
+test('a headless phase without a result event is invalid; a hand-made session is not', () => {
+  const t = jsonl([asst('m1', M, { input_tokens: 1, output_tokens: 1 }, [{ type: 'text', text: 'hi' }])]);
+  const p = o => phaseMetrics(t, { phase: 'impl', expectedModel: 'claude-test', pricing, ...o });
+  assert.equal(combine([p({ requireResult: true })], null, pricing).valid, false);
+  assert.equal(combine([p({})], null, pricing).valid, true);
+});
+
+test('touching ~/.claude/plans invalidates the run; workspace plan files do not', () => {
+  const t = input => jsonl([asst('m1', M, { input_tokens: 1, output_tokens: 1 }, [{ type: 'tool_use', id: 't', name: 'Read', input }])]);
+  const valid = input => combine([phaseMetrics(t(input), { phase: 'impl', expectedModel: 'claude-test', pricing })], null, pricing).valid;
+  assert.equal(valid({ file_path: 'C:\\Users\\x\\.claude\\plans\\old.md' }), false);
+  assert.equal(valid({ command: 'cat ~/.claude/plans/old.md' }), false);
+  assert.equal(valid({ file_path: 'C:\\ws\\.bench\\plans\\new.md' }), true);
+  assert.equal(valid({ file_path: 'notes.md', content: 'see ~/.claude/plans/old.md' }), true);
+});

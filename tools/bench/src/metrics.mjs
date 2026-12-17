@@ -4,7 +4,7 @@ import { readJsonl } from './util.mjs';
 import { priceFor, modelMatches } from './config.mjs';
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
-const VERIFY_RE = /\b(mvn|mvnw|gradle|gradlew|npm (run )?test|pytest|dotnet test|go test|cargo test|make test)\b/;
+const VERIFY_RE = /\b(mvn|mvnw|gradle|gradlew|npm (run )?test|pytest|dotnet (build|test)|go test|cargo test|make test)\b/;
 const USAGE_KEYS = ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens'];
 
 // Stream events repeat the same message id once per content block; merge them.
@@ -43,8 +43,15 @@ export function costOf(usage, rate) {
   };
 }
 
-/** Metrics for one phase transcript. `expectedModel` (from models.yaml) drives validity. */
-export function phaseMetrics(text, { phase, expectedModel, pricing }) {
+// An agent must not see another run's plan: plan files now live in the workspace (.bench/plans), so any
+// tool call that names the user-level folder is a leak.
+const PLANS_RE = /\.claude(\\\\|\\|\/)+plans\b/;
+
+/**
+ * Metrics for one phase transcript. `expectedModel` (from models.yaml) drives validity.
+ * `requireResult`: a headless phase must end with a result event; without one the process died.
+ */
+export function phaseMetrics(text, { phase, expectedModel, pricing, requireResult = false }) {
   const events = readJsonl(text);
   const msgs = assistantMessages(events);
   const tokens = { input: 0, output: 0, cache_write: 0, cache_read: 0 };
@@ -54,7 +61,7 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
   const readFiles = new Set(), touched = new Set();
   const wrongModels = new Set(), unpriced = new Set();
   const toolName = new Map();
-  let cost = 0, priced = true;
+  let cost = 0, priced = true, readsUserPlans = false;
 
   for (const m of msgs) {
     const u = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, ...m.usage };
@@ -69,6 +76,8 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
       if (b.type !== 'tool_use') continue;
       calls[b.name] = (calls[b.name] ?? 0) + 1;
       toolName.set(b.id, b.name);
+      const { content, new_string, old_string, ...target } = b.input ?? {}; // paths and commands, not file text
+      if (PLANS_RE.test(JSON.stringify(target))) readsUserPlans = true;
       const f = b.input?.file_path ?? b.input?.notebook_path;
       if (f && b.name === 'Read') readFiles.add(f);
       if (f && EDIT_TOOLS.has(b.name)) touched.add(f);
@@ -89,21 +98,29 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
 
   const compactions = events.filter(e => (e.type === 'system' && e.subtype === 'compact_boundary') || e.isCompactSummary).length;
   const result = [...events].reverse().find(e => e.type === 'result');
+  // Usage limit, outage, or a process that died: the phase did not finish its work.
+  const phaseError = result?.is_error ? `ended with an API error: ${String(result.api_error ?? result.subtype ?? '')} ${String(result.result ?? '').slice(0, 160)}`.trim()
+    : requireResult && !result ? 'ended without a result event' : null;
+  const usageKey = Object.keys(result?.modelUsage ?? {}).find(k => !expectedModel || modelMatches(k, expectedModel));
   const stamps = events.map(e => Date.parse(e.timestamp)).filter(Number.isFinite);
   const wall_s = result?.duration_ms != null ? result.duration_ms / 1000
     : stamps.length > 1 ? (Math.max(...stamps) - Math.min(...stamps)) / 1000 : 0;
 
   return {
     phase, tokens, turns: msgs.length, compactions, wall_s,
-    context: { peak: Math.max(0, ...perTurn), per_turn: perTurn },
+    context: { peak: Math.max(0, ...perTurn), per_turn: perTurn, window: usageKey ? result.modelUsage[usageKey].contextWindow ?? null : null },
     tools: { calls, bytes_returned: bytes, wasted_reads: wasted.length, wasted_files: wasted },
     cost: priced ? cost : null, cli_usd: result?.total_cost_usd ?? null, by_bucket: byBucket,
     models: [...new Set(msgs.map(m => m.model))],
     problems: [
       ...[...wrongModels].map(w => `phase ${phase}: message answered by "${w}", expected "${expectedModel}"`),
       ...[...unpriced].map(w => `no price for model "${w}" (fill benchmark/pricing.yaml)`),
+      ...(phaseError ? [`phase ${phase}: ${phaseError}`] : []),
+      ...(readsUserPlans ? [`phase ${phase}: a tool call touched ~/.claude/plans`] : []),
     ],
     wrong_model: wrongModels.size > 0,
+    failed: phaseError != null,
+    plan_leak: readsUserPlans,
     final_text: finalText,
   };
 }
@@ -141,6 +158,6 @@ export function combine(phases, index = null, pricing = null) {
     cost: { api_equiv_usd: priced ? api : null, cli_usd: anyCli ? cli : null, by_phase, by_bucket },
     time: { wall_s: wall + (index?.wall_s ?? 0), turns },
     problems,
-    valid: !phases.some(p => p.wrong_model),
+    valid: !phases.some(p => p.wrong_model || p.failed || p.plan_leak),
   };
 }
