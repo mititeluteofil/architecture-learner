@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "payment.RefundIssued.v1",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source",
+    "subject",
+    "time",
+    "dataschema",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "payment.RefundIssued.v1"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataschema": {
+      "const": "contracts/events/payment/RefundIssued.v1.json"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "paymentId",
+        "loanId",
+        "refundId",
+        "amount",
+        "cause",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "paymentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "loanId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "refundId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "cause": {
+          "enum": [
+            "EXCESS",
+            "REJECTED"
+          ]
+        },
+        "on": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

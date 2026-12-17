@@ -45,21 +45,15 @@ class LoanServiceEndToEndTest {
         assertThat(activated.getStatusCode().value()).isEqualTo(200);
         assertThat(activated.getBody()).containsEntry("state", "ACTIVE");
 
+        // Payments moved to payments-service (P6): the old endpoint answers 410 and points there.
         Map<String, Object> payment = Map.of("amount", Map.of("amount", "100.00", "currency", "EUR"));
-        ResponseEntity<Map<String, Object>> paid = send(HttpMethod.POST, "/v1/loans/" + id + "/payments", "pay-1", payment);
-        assertThat(paid.getStatusCode().value()).isEqualTo(200);
-        Map<String, Object> applied = (Map<String, Object>) paid.getBody().get("applied");
-        assertThat(applied).containsEntry("amount", "100.00");
+        ResponseEntity<Map<String, Object>> gone = send(HttpMethod.POST, "/v1/loans/" + id + "/payments", "pay-1", payment);
+        assertThat(gone.getStatusCode().value()).isEqualTo(410);
+        assertThat(gone.getBody()).containsEntry("alternate", "/v1/payments").containsEntry("code", "gone");
 
         ResponseEntity<Map<String, Object>> loan = send(HttpMethod.GET, "/v1/loans/" + id, null, null);
-        Map<String, Object> afterPayment = (Map<String, Object>) loan.getBody().get("outstandingBalance");
-
-        // Replaying the payment returns the stored response and does not apply it twice.
-        ResponseEntity<Map<String, Object>> replay = send(HttpMethod.POST, "/v1/loans/" + id + "/payments", "pay-1", payment);
-        assertThat(replay.getStatusCode().value()).isEqualTo(200);
-        assertThat(replay.getBody()).isEqualTo(paid.getBody());
-        ResponseEntity<Map<String, Object>> afterReplay = send(HttpMethod.GET, "/v1/loans/" + id, null, null);
-        assertThat(afterReplay.getBody().get("outstandingBalance")).isEqualTo(afterPayment);
+        Map<String, Object> balance = (Map<String, Object>) loan.getBody().get("outstandingBalance");
+        assertThat(balance).containsEntry("currency", "EUR");
 
         ResponseEntity<Map<String, Object>> schedule = send(HttpMethod.GET, "/v1/loans/" + id + "/schedule", null, null);
         assertThat(schedule.getStatusCode().value()).isEqualTo(200);

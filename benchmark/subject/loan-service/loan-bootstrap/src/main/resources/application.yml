@@ -12,10 +12,14 @@ spring:
     url: jdbc:postgresql://localhost:5432/loan
     username: loan
     password: loan
+    hikari:
+      # The loan tables live in their own schema; payments-service has its own (ADR-0022).
+      schema: loan
   flyway:
     # Local runs and tests read the shared migrations; deployed environments run Flyway as a job (ADR-0018).
     enabled: true
     locations: filesystem:infra/docker/db/migrations/loan
+    schemas: loan
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
@@ -25,8 +29,16 @@ spring:
       properties:
         enable.idempotence: true
         max.in.flight.requests.per.connection: 1
+    consumer:
+      group-id: loan-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 loan:
+  consumer:
+    enabled: true
   outbox:
     relay:
       enabled: true

@@ -85,6 +85,10 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- The plain jar stays the main artifact so system-tests can depend on it. -->
+          <classifier>exec</classifier>
+        </configuration>
         <executions>
           <execution>
             <goals>

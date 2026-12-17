@@ -22,7 +22,6 @@ import java.util.UUID;
 
 import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.draftLoan;
 import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.originateJson;
-import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.paymentJson;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
@@ -113,10 +112,10 @@ class ProblemDetailsAdviceTest {
 
     @Test
     void currencyMismatchIs422() throws Exception {
-        when(applyPayment.apply(any())).thenThrow(new CurrencyMismatch("EUR", "USD"));
+        when(originate.originate(any())).thenThrow(new CurrencyMismatch("EUR", "USD"));
 
-        mvc.perform(post("/v1/loans/" + draftLoan().id() + "/payments").header("Idempotency-Key", "k")
-                .contentType(MediaType.APPLICATION_JSON).content(paymentJson("10.00")))
+        mvc.perform(post("/v1/loans").header("Idempotency-Key", "k")
+                .contentType(MediaType.APPLICATION_JSON).content(originateJson("10.00")))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.type").value("/problems/unprocessable-amount"))
             .andExpect(jsonPath("$.code").value("currency-mismatch"));
@@ -124,10 +123,10 @@ class ProblemDetailsAdviceTest {
 
     @Test
     void invalidAmountIs422() throws Exception {
-        when(applyPayment.apply(any())).thenThrow(new InvalidAmount("too many decimals"));
+        when(originate.originate(any())).thenThrow(new InvalidAmount("too many decimals"));
 
-        mvc.perform(post("/v1/loans/" + draftLoan().id() + "/payments").header("Idempotency-Key", "k")
-                .contentType(MediaType.APPLICATION_JSON).content(paymentJson("10.00")))
+        mvc.perform(post("/v1/loans").header("Idempotency-Key", "k")
+                .contentType(MediaType.APPLICATION_JSON).content(originateJson("10.00")))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.type").value("/problems/unprocessable-amount"))
             .andExpect(jsonPath("$.code").value("invalid-amount"));

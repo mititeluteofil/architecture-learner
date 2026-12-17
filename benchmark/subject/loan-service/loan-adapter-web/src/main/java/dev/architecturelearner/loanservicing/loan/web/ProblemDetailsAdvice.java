@@ -49,6 +49,15 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
         return respond(problem);
     }
 
+    /** The removed payments endpoint: 410, with a pointer to where payments go now. */
+    @ExceptionHandler(PaymentEndpointGone.class)
+    ResponseEntity<Object> handleGone(PaymentEndpointGone ex) {
+        ProblemDetail problem = problem(HttpStatus.GONE, "gone", "Endpoint removed", ex);
+        problem.setProperty("code", "gone");
+        problem.setProperty("alternate", PaymentEndpointGone.ALTERNATE);
+        return respond(problem);
+    }
+
     /** Bad UUID version, term or rate out of range, unknown currency, malformed amount. */
     @ExceptionHandler({IllegalArgumentException.class, ConstraintViolationException.class})
     ResponseEntity<Object> handleValidation(RuntimeException ex) {

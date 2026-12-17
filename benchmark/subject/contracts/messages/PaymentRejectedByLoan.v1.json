@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "loan.PaymentRejectedByLoan.v1",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source",
+    "subject",
+    "time",
+    "dataschema",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "loan.PaymentRejectedByLoan.v1"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataschema": {
+      "const": "contracts/messages/PaymentRejectedByLoan.v1.json"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "sagaId",
+        "commandId",
+        "paymentId",
+        "loanId",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sagaId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "commandId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "paymentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "loanId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "enum": [
+            "LOAN_CLOSED",
+            "CURRENCY_MISMATCH",
+            "NOT_FOUND"
+          ]
+        }
+      }
+    }
+  }
+}

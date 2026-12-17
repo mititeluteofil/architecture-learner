@@ -73,6 +73,27 @@ public final class JdbcOutboxStore {
         return published == null ? 0 : published;
     }
 
+    /**
+     * Inserts one row in the caller's transaction. Used for messages that are not domain events (the replies to
+     * commands), so they are as reliable as events are (ADR-0020).
+     */
+    public void append(UUID id, String aggregateType, UUID aggregateId, String eventType, String payloadJson,
+                       String headersJson, Instant occurredAt) {
+        jdbc.sql("""
+                INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
+                VALUES (:id, :type, :aggregate, :eventType, CAST(:payload AS jsonb), CAST(:headers AS jsonb),
+                        :occurredAt)
+                """)
+            .param("id", id)
+            .param("type", aggregateType)
+            .param("aggregate", aggregateId)
+            .param("eventType", eventType)
+            .param("payload", payloadJson)
+            .param("headers", headersJson)
+            .param("occurredAt", OffsetDateTime.ofInstant(occurredAt, ZoneOffset.UTC))
+            .update();
+    }
+
     /** Deletes rows published before the cutoff; unpublished rows are never touched. */
     public int deletePublishedBefore(Instant cutoff) {
         return jdbc.sql("DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < :cutoff")

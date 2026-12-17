@@ -16,6 +16,8 @@
     <archunit.version>1.3.0</archunit.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <json-schema-validator.version>1.5.2</json-schema-validator.version>
+    <spring-cloud.version>2023.0.5</spring-cloud.version>
+    <spring-cloud-contract.version>4.1.5</spring-cloud-contract.version>
   </properties>
 
   <modules>
@@ -25,6 +27,13 @@
     <module>loan-service/loan-adapter-persistence</module>
     <module>loan-service/loan-adapter-messaging</module>
     <module>loan-service/loan-bootstrap</module>
+    <module>payments-service/payments-domain</module>
+    <module>payments-service/payments-application</module>
+    <module>payments-service/payments-adapter-web</module>
+    <module>payments-service/payments-adapter-persistence</module>
+    <module>payments-service/payments-adapter-messaging</module>
+    <module>payments-service/payments-bootstrap</module>
+    <module>system-tests</module>
   </modules>
 
   <dependencyManagement>
@@ -64,6 +73,13 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -99,6 +115,11 @@
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-maven-plugin</artifactId>
           <version>3.3.5</version>
+        </plugin>
+        <plugin>
+          <groupId>org.springframework.cloud</groupId>
+          <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+          <version>${spring-cloud-contract.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>

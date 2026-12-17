@@ -26,6 +26,11 @@ public class PersistenceConfiguration {
     }
 
     @Bean
+    JdbcInbox jdbcInbox(JdbcClient jdbc, Clock clock) {
+        return new JdbcInbox(jdbc, clock);
+    }
+
+    @Bean
     JdbcIdempotencyStore jdbcIdempotencyStore(JdbcClient jdbc, Clock clock) {
         return new JdbcIdempotencyStore(jdbc, clock);
     }

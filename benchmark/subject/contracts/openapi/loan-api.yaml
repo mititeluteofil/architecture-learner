@@ -104,31 +104,25 @@ paths:
     post:
       tags: [loans]
       operationId: applyPayment
-      summary: Apply a payment to a loan
+      deprecated: true
+      summary: Apply a payment to a loan (removed, use payments-service)
+      description: >
+        Gone since P6. Payments are received by payments-service (`POST /v1/payments`), which applies them to the
+        loan through a saga. This operation always answers 410 with a Problem Details body that points there.
       parameters:
         - $ref: '#/components/parameters/LoanId'
-        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ApplyPaymentRequest'
       responses:
-        '200':
-          description: How the payment was applied
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaymentResult'
         '400':
           $ref: '#/components/responses/Validation'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
+        '410':
+          $ref: '#/components/responses/Gone'
   /v1/loans/{loanId}/closure:
     post:
       tags: [loans]
@@ -221,6 +215,12 @@ components:
             $ref: '#/components/schemas/ProblemDetail'
     Conflict:
       description: Illegal state transition
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Gone:
+      description: The endpoint was removed; the `alternate` member says where it went
       content:
         application/problem+json:
           schema:
@@ -375,3 +375,7 @@ components:
         code:
           type: string
           example: loan-not-found
+        alternate:
+          type: string
+          description: Only on 410 responses. Where the removed operation lives now.
+          example: /v1/payments

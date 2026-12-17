@@ -89,9 +89,15 @@ public final class EventEnvelopeSerializer {
         }
     }
 
-    /** {@code loan.PaymentApplied.v1} to {@code contracts/events/loan/PaymentApplied.v1.json}. */
+    /**
+     * {@code loan.PaymentApplied.v1} to {@code contracts/events/loan/PaymentApplied.v1.json}. Replies are not events,
+     * so theirs sit in {@code contracts/messages/}.
+     */
     static String dataSchema(String type) {
         String[] parts = type.split("\\.");
+        if (LoanReplies.isReply(type)) {
+            return "contracts/messages/" + parts[1] + "." + parts[2] + ".json";
+        }
         return "contracts/events/" + parts[0] + "/" + parts[1] + "." + parts[2] + ".json";
     }
 

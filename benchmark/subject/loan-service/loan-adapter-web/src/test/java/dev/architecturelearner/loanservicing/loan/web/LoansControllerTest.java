@@ -6,9 +6,6 @@ import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
 import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
 import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
-import dev.architecturelearner.loanservicing.loan.domain.model.Money;
-import dev.architecturelearner.loanservicing.loan.domain.model.PaymentApplication;
-import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -17,20 +14,18 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.UUID;
 
-import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.EUR;
 import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.draftLoan;
 import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.originateJson;
 import static dev.architecturelearner.loanservicing.loan.web.WebTestSupport.paymentJson;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -120,17 +115,17 @@ class LoansControllerTest {
     }
 
     @Test
-    void paymentReturnsAllocation() throws Exception {
+    void paymentEndpointIsGoneAndPointsToPaymentsService() throws Exception {
         Loan loan = draftLoan();
-        Money applied = new Money(new BigDecimal("100"), EUR);
-        when(applyPayment.apply(any())).thenReturn(new PaymentApplication(
-            new PaymentId(UUID.randomUUID()), applied, Money.zero(EUR), List.of()));
 
         mvc.perform(post("/v1/loans/" + loan.id() + "/payments").header("Idempotency-Key", "pay-1")
                 .contentType(MediaType.APPLICATION_JSON).content(paymentJson("100.00")))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.applied.amount").value("100.00"))
-            .andExpect(jsonPath("$.excess.amount").value("0.00"));
+            .andExpect(status().isGone())
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+            .andExpect(jsonPath("$.type").value("/problems/gone"))
+            .andExpect(jsonPath("$.code").value("gone"))
+            .andExpect(jsonPath("$.alternate").value("/v1/payments"));
+        verifyNoInteractions(applyPayment);
     }
 
     @Test

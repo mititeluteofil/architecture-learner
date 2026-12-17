@@ -1,4 +1,4 @@
-# Local dependencies for the loan service: PostgreSQL 16 and Kafka 3.8 (KRaft, single node).
+# Local dependencies for the loan and payments services: PostgreSQL 16 and Kafka 3.8 (KRaft, single node).
 services:
   postgres:
     image: postgres:16
@@ -8,6 +8,9 @@ services:
       POSTGRES_PASSWORD: loan
     ports:
       - "5432:5432"
+    volumes:
+      # Creates payments-service's role and schema on a fresh data directory (ADR-0022).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U loan -d loan"]
       interval: 5s
