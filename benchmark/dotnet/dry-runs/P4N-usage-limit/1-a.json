@@ -1,0 +1,83 @@
+{
+  "arm": "graphify",
+  "task": "P4N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P4N__1-a",
+  "env": {
+    "cli": "2.1.351 (Claude Code)",
+    "subject_epoch": "dotnet-p3",
+    "valid": false,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "plan_source": "reply",
+    "problems": [
+      "phase plan: ended with an API error: usage_limit_reached You've hit your 5-hour limit · resets 8:30pm (Europe/Bucharest)"
+    ]
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 2016.184,
+    "turns": 5
+  },
+  "tokens": {
+    "input": 10,
+    "output": 73,
+    "cache_write": 127721,
+    "cache_read": 290489
+  },
+  "context": {
+    "peak": 145756,
+    "per_turn": [
+      28357,
+      40046,
+      83819,
+      120242,
+      145756
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "PowerShell": 27,
+      "Read": 1
+    },
+    "bytes_returned": {
+      "PowerShell": 310979,
+      "Read": 3245
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 0.6982028,
+    "cli_usd": 2.2029366,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.6982028,
+      "impl": 0,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.051818,
+      "editing": 0,
+      "verification": 0,
+      "context_carry": 0.058097800000000005,
+      "other": 0.588287
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 4.105
+  }
+}
