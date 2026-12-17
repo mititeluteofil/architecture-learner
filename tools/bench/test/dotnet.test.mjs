@@ -26,3 +26,10 @@ test('failed architecture tests are counted from .NET TRX results', () => {
   assert.equal(archViolations(ws), 1);
   fs.rmSync(ws, { recursive: true, force: true });
 });
+
+test('subagent messages do not count toward the turn cap', async () => {
+  const { isMainTurn } = await import('../src/runner.mjs');
+  assert.equal(isMainTurn({ type: 'assistant', message: { id: 'm1' } }), true);
+  assert.equal(isMainTurn({ type: 'assistant', message: { id: 'm2' }, parent_tool_use_id: 'toolu_1' }), false);
+  assert.equal(isMainTurn({ type: 'user', message: { id: 'm3' } }), false);
+});

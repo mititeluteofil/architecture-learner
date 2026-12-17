@@ -1,0 +1,157 @@
+{
+  "arm": "baseline",
+  "task": "P6N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__P6N__1-a",
+  "env": {
+    "cli": "2.1.351 (Claude Code)",
+    "subject_epoch": "dotnet-p5",
+    "valid": false,
+    "capped": "plan:turns",
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": null,
+        "peak_context": 134040
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "plan_source": "final-answer",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 122.825,
+    "turns": 61
+  },
+  "tokens": {
+    "input": 122,
+    "output": 632,
+    "cache_write": 400459,
+    "cache_read": 3788582
+  },
+  "context": {
+    "peak": 134040,
+    "per_turn": [
+      27585,
+      28617,
+      32147,
+      53734,
+      57124,
+      57974,
+      58487,
+      62574,
+      69682,
+      76390,
+      15498,
+      15152,
+      15371,
+      81463,
+      18335,
+      20021,
+      17219,
+      87498,
+      33871,
+      28110,
+      94948,
+      22219,
+      34696,
+      37402,
+      37394,
+      54004,
+      98991,
+      39637,
+      38515,
+      64959,
+      52036,
+      75695,
+      48116,
+      82218,
+      53181,
+      66062,
+      91801,
+      50550,
+      71190,
+      92918,
+      113779,
+      54470,
+      61507,
+      100254,
+      125617,
+      102867,
+      71068,
+      130739,
+      103938,
+      76126,
+      132699,
+      105064,
+      83026,
+      132932,
+      111630,
+      87151,
+      112091,
+      89821,
+      95515,
+      134040,
+      101445
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "PowerShell": 16,
+      "Read": 13,
+      "Agent": 3,
+      "Bash": 37,
+      "Grep": 2
+    },
+    "bytes_returned": {
+      "PowerShell": 135908,
+      "Read": 312237,
+      "Agent": 3201,
+      "Bash": 349488,
+      "Grep": 11966
+    },
+    "wasted_reads": 12
+  },
+  "cost": {
+    "api_equiv_usd": 3.0545094000000006,
+    "cli_usd": null,
+    "by_phase": {
+      "index": 0,
+      "plan": 3.0545094000000006,
+      "impl": 0,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.659229,
+      "editing": 0,
+      "verification": 0,
+      "context_carry": 0.7577164000000001,
+      "other": 0.6375639999999999
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 0,
+      "lines": 0,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

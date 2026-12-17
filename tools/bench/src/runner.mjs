@@ -86,6 +86,9 @@ export function runIndexScript(ws, script, { models }) {
 }
 
 // ---------------------------------------------------------------- one claude phase
+/** A turn of the session itself. Subagent messages (parent_tool_use_id set) are priced, but do not use up the turn cap. */
+export const isMainTurn = e => e.type === 'assistant' && !!e.message?.id && !e.parent_tool_use_id;
+
 function killTree(child) {
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
   else child.kill('SIGKILL');
@@ -113,7 +116,7 @@ export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMi
       for (const l of lines) {
         try {
           const e = JSON.parse(l);
-          if (e.type === 'assistant' && e.message?.id) seen.add(e.message.id);
+          if (isMainTurn(e)) seen.add(e.message.id);
           if (maxTurns && seen.size > maxTurns) stop('turns');
         } catch { /* partial or non-JSON line */ }
       }
@@ -218,7 +221,9 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
   }
   computeMetrics(dir, rec, { models, pricing });
   writeJson(runFile(arm, taskId, rep, person), rec);
-  if (grade) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }
+  // A capped run did not finish its work: grading the half-done (or untouched) workspace would report a meaningless pass.
+  if (grade && !rec.env.capped) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }
+  else if (rec.env.capped) log(`not graded: run capped (${rec.env.capped})`);
   log(`done: ${runFile(arm, taskId, rep, person)}`);
 }
 

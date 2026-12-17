@@ -11,3 +11,8 @@ from the workspace. The tag and the B4-B6 tasks were fixed and the run was repea
 `baseline/B6/1-a`: first B6 attempt. The plan session hit the subscription's 5-hour usage limit after 26 turns, and the implement
 session was refused at once, so nothing was built. The harness still graded it as passing (P5's tests, untouched). It now marks a
 session that ends in an API error as invalid and stops the run there.
+
+`baseline/P6N/1-a`: first P6N attempt ($3.05). The planner ran three Explore subagents in parallel, and the harness counted their
+messages toward the plan phase's 60-turn cap, so the plan was cut off after 2 minutes, before it had a plan; nothing was built.
+It was then graded as passing on the untouched P5 workspace. The cap now counts only the session's own turns (subagent tokens
+are still priced), a capped run is no longer graded, and the run was repeated.
