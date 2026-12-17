@@ -170,6 +170,8 @@ paths:
           $ref: '#/components/responses/Validation'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
 components:
@@ -213,7 +215,9 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Conflict:
-      description: Illegal state transition (`code` = illegal-transition)
+      description: |
+        Illegal state transition (`code` = illegal-transition), or the loan was changed by a concurrent request
+        (`code` = concurrent-modification, safe to retry)
       content:
         application/problem+json:
           schema:

@@ -12,9 +12,15 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="NetArchTest.Rules" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Kafka" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LoanService.Bootstrap\LoanService.Bootstrap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The real migrations, applied to the test database by the application itself (ADR-0018). -->
+    <None Include="..\..\infra\docker\db\migrations\loan\*.sql" Link="migrations\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

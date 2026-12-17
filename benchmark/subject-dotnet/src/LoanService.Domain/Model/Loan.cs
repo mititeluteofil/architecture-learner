@@ -37,7 +37,9 @@ public sealed class Loan : IEquatable<Loan>
     /// <summary>Optimistic-locking version (ADR-0019); 0 for a new loan.</summary>
     public long Version { get; }
 
-    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule)
+    private Loan(
+        LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule,
+        LoanState state, long version)
     {
         Id = id;
         Borrower = borrower;
@@ -45,8 +47,8 @@ public sealed class Loan : IEquatable<Loan>
         Rate = rate;
         Term = term;
         Schedule = schedule;
-        State = new Draft();
-        Version = 0;
+        State = state;
+        Version = version;
     }
 
     public static Loan Originate(
@@ -62,9 +64,40 @@ public sealed class Loan : IEquatable<Loan>
             throw new InvalidAmount($"Principal must be positive but was {principal}");
         }
 
-        var loan = new Loan(id, borrower, principal, rate, term, RepaymentSchedule.Annuity(principal, rate, term, firstDue));
+        var loan = new Loan(
+            id, borrower, principal, rate, term, RepaymentSchedule.Annuity(principal, rate, term, firstDue), new Draft(), 0);
         loan._events.Add(new LoanOriginated(id, borrower, principal, rate, term));
         return loan;
+    }
+
+    /// <summary>
+    /// Rebuilds a stored loan (ADR-0017). Records no events and applies no command rules; the state is taken as
+    /// stored. <paramref name="version"/> is the stored version (ADR-0019); 0 means never saved.
+    /// </summary>
+    public static Loan Reconstitute(
+        LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+        RepaymentSchedule schedule, LoanState state, long version)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(borrower);
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(term);
+        ArgumentNullException.ThrowIfNull(schedule);
+        ArgumentNullException.ThrowIfNull(state);
+        if (version < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(version), version, $"Version must not be negative but was {version}");
+        }
+
+        if (!schedule.Currency.Equals(principal.Currency))
+        {
+            throw new ArgumentException(
+                $"Schedule currency {schedule.Currency} differs from principal currency {principal.Currency}", nameof(schedule));
+        }
+
+        return new Loan(id, borrower, principal, rate, term, schedule, state, version);
     }
 
     /// <summary>Returns the events recorded since the last pull and clears them.</summary>

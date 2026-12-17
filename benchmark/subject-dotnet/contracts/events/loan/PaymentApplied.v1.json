@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/loan/PaymentApplied.v1.json",
+  "title": "loan.PaymentApplied.v1",
+  "description": "The `data` of a loan.PaymentApplied.v1 event. `applied` plus `excess` is the amount received. Amounts are decimal strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loanId",
+    "paymentId",
+    "applied",
+    "excess",
+    "on"
+  ],
+  "properties": {
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "applied": {
+      "$ref": "#/$defs/money"
+    },
+    "excess": {
+      "$ref": "#/$defs/money"
+    },
+    "on": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LoanServicing.LoanService.Application.Error;
 using LoanServicing.LoanService.Domain.Error;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,8 @@ public sealed class ProblemDetailsAdvice(ILogger<ProblemDetailsAdvice> logger) :
             DomainException e => Map(e, path),
             IdempotencyConflict e => Problem(
                 StatusCodes.Status422UnprocessableEntity, IdempotencyConflict.ErrorCode, e.Code, "Idempotency key reused", e.Message, path),
+            ConcurrentModification e => Problem(
+                StatusCodes.Status409Conflict, ConcurrentModification.ErrorCode, e.Code, "Concurrent modification", e.Message, path),
             // The domain throws this for client mistakes (non-v7 id, payment before activation, rate out of range).
             // Logged at WARN, so a genuine bug that surfaces as a 400 stays visible.
             ArgumentException e => Rejected(e, path),

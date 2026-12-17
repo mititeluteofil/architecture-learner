@@ -3,6 +3,8 @@
     <Project Path="src/LoanService.Domain/LoanService.Domain.csproj" />
     <Project Path="src/LoanService.Application/LoanService.Application.csproj" />
     <Project Path="src/LoanService.Adapter.Web/LoanService.Adapter.Web.csproj" />
+    <Project Path="src/LoanService.Adapter.Persistence/LoanService.Adapter.Persistence.csproj" />
+    <Project Path="src/LoanService.Adapter.Messaging/LoanService.Adapter.Messaging.csproj" />
     <Project Path="src/LoanService.Bootstrap/LoanService.Bootstrap.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -10,6 +12,8 @@
     <Project Path="tests/LoanService.Application.Testing/LoanService.Application.Testing.csproj" />
     <Project Path="tests/LoanService.Application.Tests/LoanService.Application.Tests.csproj" />
     <Project Path="tests/LoanService.Adapter.Web.Tests/LoanService.Adapter.Web.Tests.csproj" />
+    <Project Path="tests/LoanService.Adapter.Persistence.Tests/LoanService.Adapter.Persistence.Tests.csproj" />
+    <Project Path="tests/LoanService.Adapter.Messaging.Tests/LoanService.Adapter.Messaging.Tests.csproj" />
     <Project Path="tests/LoanService.Bootstrap.Tests/LoanService.Bootstrap.Tests.csproj" />
   </Folder>
 </Solution>

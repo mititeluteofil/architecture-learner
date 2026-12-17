@@ -1,3 +1,5 @@
+using LoanServicing.LoanService.Adapter.Messaging;
+using LoanServicing.LoanService.Adapter.Persistence;
 using LoanServicing.LoanService.Adapter.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -13,11 +15,21 @@ public static class LoanServiceApplication
         var builder = WebApplication.CreateBuilder(args);
         // infra/CONTRACT.md: the port comes from PORT.
         builder.WebHost.UseUrls($"http://+:{HttpPort(builder.Configuration)}");
-        builder.Services.AddLoanService();
+        builder.Services.AddLoanService(builder.Configuration);
+        builder.Services.AddLoanMessaging(builder.Configuration);
         builder.Services.AddLoanWebAdapter();
         builder.Services.AddLoanHealthChecks();
 
         var app = builder.Build();
+        // ADR-0018: deployed environments migrate with a one-off container or Job; only the Local profile turns this on.
+        if (app.Configuration.GetValue<bool>("Loan:Migrations:Enabled"))
+        {
+            LoanMigrations.Apply(
+                DatabaseUrl.ConnectionString(app.Configuration),
+                app.Configuration["Loan:Migrations:Location"]
+                    ?? throw new InvalidOperationException("Loan:Migrations:Location is not set"));
+        }
+
         app.MapLoanWebAdapter();
         app.MapLoanHealthEndpoints();
         return app;

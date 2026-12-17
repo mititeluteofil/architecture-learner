@@ -5,8 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LoanService.Adapter.Web\LoanService.Adapter.Web.csproj" />
+    <ProjectReference Include="..\LoanService.Adapter.Persistence\LoanService.Adapter.Persistence.csproj" />
+    <ProjectReference Include="..\LoanService.Adapter.Messaging\LoanService.Adapter.Messaging.csproj" />
     <ProjectReference Include="..\LoanService.Application\LoanService.Application.csproj" />
-    <!-- In-memory adapters until P5 brings persistence, as the Java bootstrap uses the P3 test-jar. -->
-    <ProjectReference Include="..\..\tests\LoanService.Application.Testing\LoanService.Application.Testing.csproj" />
+    <InternalsVisibleTo Include="LoanService.Bootstrap.Tests" />
   </ItemGroup>
 </Project>
