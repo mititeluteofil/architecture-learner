@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LoanServicing.LoanBootstrap</RootNamespace>
+    <AssemblyName>LoanServicing.LoanBootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LoanServicing.LoanBootstrap.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+  </ItemGroup>
+</Project>

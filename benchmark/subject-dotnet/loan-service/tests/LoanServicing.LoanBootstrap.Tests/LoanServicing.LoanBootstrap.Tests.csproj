@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

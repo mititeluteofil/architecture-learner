@@ -13,4 +13,10 @@ public sealed class IllegalTransition : DomainException
     public string To { get; }
 
     public override string Code => "illegal-transition";
+
+    public override T Match<T>(
+        Func<LoanNotFound, T> loanNotFound,
+        Func<IllegalTransition, T> illegalTransition,
+        Func<CurrencyMismatch, T> currencyMismatch,
+        Func<InvalidAmount, T> invalidAmount) => illegalTransition(this);
 }

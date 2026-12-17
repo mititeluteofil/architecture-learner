@@ -1,0 +1,31 @@
+{
+  "runtime": "Net100",
+  "defaultVariables": null,
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "../../../contracts/openapi/loan-api.yaml",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpController": {
+      "controllerBaseClass": "Microsoft.AspNetCore.Mvc.ControllerBase",
+      "controllerStyle": "Abstract",
+      "controllerTarget": "AspNetCore",
+      "useActionResultType": true,
+      "generateModelValidationAttributes": true,
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "jsonLibrary": "SystemTextJson",
+      "dateType": "System.DateOnly",
+      "generateNullableReferenceTypes": true,
+      "generateOptionalPropertiesAsNullable": true,
+      "generateJsonMethods": false,
+      "generateResponseClasses": false,
+      "namespace": "LoanServicing.LoanAdapterWeb.Generated",
+      "className": "{controller}",
+      "templateDirectory": "CodeGen",
+      "newLineBehavior": "LF",
+      "output": "obj/Generated/LoanApi.g.cs"
+    }
+  }
+}

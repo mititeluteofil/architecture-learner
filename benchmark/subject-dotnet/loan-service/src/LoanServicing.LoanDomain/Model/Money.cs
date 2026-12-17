@@ -1,4 +1,3 @@
-using System.Globalization;
 using LoanServicing.LoanDomain.Error;
 
 namespace LoanServicing.LoanDomain.Model;
@@ -86,7 +85,7 @@ public sealed record Money : IComparable<Money>
 
     public override string ToString() => "Money[amount=" + Text(Amount) + ", currency=" + Currency + "]";
 
-    internal static string Text(decimal value) => value.ToString(CultureInfo.InvariantCulture);
+    internal static string Text(decimal value) => DecimalText.Format(value);
 
     private static int DigitsOf(Currency currency) => Math.Max(currency.DefaultFractionDigits, 0);
 
