@@ -1,22 +1,34 @@
 using LoanServicing.LoanDomain.Error;
+using LoanServicing.LoanDomain.Event;
+using LoanServicing.LoanDomain.Service;
 
 namespace LoanServicing.LoanDomain.Model;
 
-/// <summary>Loan aggregate. Immutable: every command returns a new instance (ADR-0005, ADR-0003, ADR-0006).</summary>
+/// <summary>
+/// Loan aggregate root. Mutable: commands change state and record events (ADR-0009, ADR-0011).
+/// Every command validates before it mutates, so a rejected command leaves the loan untouched.
+/// </summary>
 public sealed class Loan : IEquatable<Loan>
 {
-    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstanding, LoanState state)
+    private readonly List<LoanEvent> _events = [];
+
+    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(borrower);
         ArgumentNullException.ThrowIfNull(principal);
-        ArgumentNullException.ThrowIfNull(outstanding);
+        ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(term);
+        ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(state);
         Id = id;
         Borrower = borrower;
         Principal = principal;
-        Outstanding = outstanding;
+        Rate = rate;
+        Term = term;
+        Schedule = schedule;
         State = state;
+        Version = version;
     }
 
     public LoanId Id { get; }
@@ -25,89 +37,174 @@ public sealed class Loan : IEquatable<Loan>
 
     public Money Principal { get; }
 
-    public Money Outstanding { get; }
+    public InterestRate Rate { get; }
 
-    public LoanState State { get; }
+    public Term Term { get; }
 
-    public static Loan Draft(LoanId id, BorrowerId borrower, Money principal)
+    public RepaymentSchedule Schedule { get; private set; }
+
+    public LoanState State { get; private set; }
+
+    /// <summary>Number of state changes so far; repositories use it for optimistic locking (ADR-0019).</summary>
+    public long Version { get; private set; }
+
+    /// <summary>Principal not yet paid: principal minus principal paid.</summary>
+    public Money Outstanding => Schedule.OutstandingPrincipal();
+
+    public static Loan Originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, DateOnly firstDue)
     {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(borrower);
         ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(term);
         if (!principal.IsPositive())
         {
             throw new InvalidAmount("Principal must be positive");
         }
 
-        return new Loan(id, borrower, principal, principal, new Draft());
+        RepaymentSchedule schedule = RepaymentSchedule.Annuity(principal, rate, term, firstDue);
+        var loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0);
+        loan.Record(new LoanOriginated(id, borrower, principal, rate, term, firstDue));
+        return loan;
     }
 
-    public Loan Activate(DateOnly on) => State.Match(
-        draft: _ => With(Outstanding, new Active(on)),
-        active: _ => Refuse("ACTIVE"),
-        delinquent: _ => Refuse("ACTIVE"),
-        paidInFull: _ => Refuse("ACTIVE"),
-        closed: _ => Refuse("ACTIVE"));
+    /// <summary>Rebuilds a stored loan. Records no events; used by repositories (in-memory now, SQL in P5).</summary>
+    public static Loan Restore(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version) =>
+        new(id, borrower, principal, rate, term, schedule, state, version);
 
-    public Loan ApplyPayment(Money amount, DateOnly on)
+    public void Activate(DateOnly on)
     {
-        ArgumentNullException.ThrowIfNull(amount);
-        return State.Match(
-            draft: _ => Refuse("PAYMENT"),
-            active: a =>
-            {
-                RequireNotBefore(on, a.Since);
-                Money rest = RemainingAfter(amount);
-                return rest.IsZero() ? With(rest, new PaidInFull(on)) : With(rest, new Active(a.Since));
-            },
-            delinquent: d =>
-            {
-                RequireNotBefore(on, d.Since);
-                Money rest = RemainingAfter(amount);
-                return rest.IsZero() ? With(rest, new PaidInFull(on)) : With(rest, d);
-            },
-            paidInFull: _ => Refuse("PAYMENT"),
-            closed: _ => Refuse("PAYMENT"));
-    }
-
-    public Loan MarkDelinquent(DateOnly on, int daysPastDue)
-    {
-        if (daysPastDue < 1)
+        if (State is not Draft)
         {
-            throw new ArgumentException("daysPastDue must be at least 1");
+            throw Refuse("ACTIVE");
         }
 
-        return State.Match(
-            draft: _ => Refuse("DELINQUENT"),
-            active: a =>
-            {
-                RequireNotBefore(on, a.Since);
-                return With(Outstanding, new Delinquent(on, daysPastDue));
-            },
-            delinquent: _ => Refuse("DELINQUENT"),
-            paidInFull: _ => Refuse("DELINQUENT"),
-            closed: _ => Refuse("DELINQUENT"));
+        State = new Active(on);
+        Record(new LoanActivated(Id, on));
     }
 
-    public Loan Cure(DateOnly on) => State.Match(
-        draft: _ => Refuse("ACTIVE"),
-        active: _ => Refuse("ACTIVE"),
-        delinquent: d =>
+    /// <summary>
+    /// Applies a payment: for the oldest unsettled installment first, interest then principal (ADR-0026).
+    /// Whatever is left once the loan is settled is returned as <c>Excess</c>.
+    /// </summary>
+    public PaymentApplication ApplyPayment(PaymentId paymentId, Money amount, DateOnly on)
+    {
+        ArgumentNullException.ThrowIfNull(paymentId);
+        ArgumentNullException.ThrowIfNull(amount);
+        DateOnly since = State.Match<DateOnly>(
+            draft: _ => throw Refuse("PAYMENT"),
+            active: a => a.Since,
+            delinquent: d => d.Since,
+            paidInFull: _ => throw Refuse("PAYMENT"),
+            closed: _ => throw Refuse("PAYMENT"));
+        RequireNotBefore(on, since);
+        if (!amount.Currency.Equals(Principal.Currency))
         {
-            RequireNotBefore(on, d.Since);
-            return With(Outstanding, new Active(on));
-        },
-        paidInFull: _ => Refuse("ACTIVE"),
-        closed: _ => Refuse("ACTIVE"));
+            throw new CurrencyMismatch(amount.Currency.CurrencyCode + " vs " + Principal.Currency.CurrencyCode);
+        }
 
-    public Loan Close(DateOnly on) => State.Match(
-        draft: _ => Refuse("CLOSED"),
-        active: _ => Refuse("CLOSED"),
-        delinquent: _ => Refuse("CLOSED"),
-        paidInFull: p =>
+        if (!amount.IsPositive())
         {
-            RequireNotBefore(on, p.On);
-            return With(Outstanding, new Closed(on));
-        },
-        closed: _ => Refuse("CLOSED"));
+            throw new InvalidAmount("Payment must be positive");
+        }
+
+        Money remaining = amount;
+        var updated = new List<Installment>(Schedule.Installments);
+        var lines = new List<InstallmentAllocation>();
+        for (int idx = 0; idx < updated.Count && !remaining.IsZero(); idx++)
+        {
+            Installment installment = updated[idx];
+            if (installment.IsSettled())
+            {
+                continue;
+            }
+
+            Money interest = Smaller(remaining, installment.InterestOutstanding());
+            remaining = remaining.Minus(interest);
+            Money principalPart = Smaller(remaining, installment.PrincipalOutstanding());
+            remaining = remaining.Minus(principalPart);
+            updated[idx] = installment.Pay(interest, principalPart);
+            lines.Add(new InstallmentAllocation(installment.Number, interest, principalPart));
+        }
+
+        // Nothing below can fail, so state is only changed once the whole payment is valid.
+        var result = new PaymentApplication(paymentId, amount.Minus(remaining), remaining, lines);
+        Schedule = new RepaymentSchedule(updated);
+        Record(new PaymentApplied(Id, paymentId, result.Applied, result.Excess, on));
+        if (Schedule.IsSettled())
+        {
+            State = new PaidInFull(on);
+            Record(new LoanPaidInFull(Id, on));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Marks the loan delinquent when its oldest unsettled installment is past due by the policy threshold,
+    /// and cures it when that is no longer the case. Does nothing on draft, paid or closed loans.
+    /// </summary>
+    public void EvaluateDelinquency(DateOnly today, DelinquencyPolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        DateOnly? since = State.Match<DateOnly?>(
+            draft: _ => null,
+            active: a => a.Since,
+            delinquent: d => d.Since,
+            paidInFull: _ => null,
+            closed: _ => null);
+        if (since is null)
+        {
+            return;
+        }
+
+        RequireNotBefore(today, since.Value);
+        Installment? oldest = Schedule.OldestUnsettled();
+        int daysPastDue = oldest is null ? 0 : Math.Max(0, today.DayNumber - oldest.DueDate.DayNumber);
+        bool delinquent = policy.IsDelinquent(daysPastDue);
+        switch (State)
+        {
+            case Active when delinquent:
+                State = new Delinquent(today, daysPastDue);
+                Record(new LoanDelinquent(Id, today, daysPastDue));
+                break;
+            case Delinquent d when delinquent:
+                if (d.DaysPastDue != daysPastDue)
+                {
+                    State = new Delinquent(d.Since, daysPastDue);
+                    Version++;
+                }
+
+                break;
+            case Delinquent:
+                State = new Active(today);
+                Record(new LoanCured(Id, today));
+                break;
+            default:
+                break;
+        }
+    }
+
+    public void Close(DateOnly on)
+    {
+        if (State is not PaidInFull paid)
+        {
+            throw Refuse("CLOSED");
+        }
+
+        RequireNotBefore(on, paid.On);
+        State = new Closed(on);
+        Record(new LoanClosed(Id, on));
+    }
+
+    /// <summary>Returns the events recorded since the last call and forgets them (ADR-0011).</summary>
+    public IReadOnlyList<LoanEvent> PullEvents()
+    {
+        IReadOnlyList<LoanEvent> pulled = Array.AsReadOnly(_events.ToArray());
+        _events.Clear();
+        return pulled;
+    }
 
     public bool Equals(Loan? other) => ReferenceEquals(this, other) || (other is not null && Id.Equals(other.Id));
 
@@ -117,6 +214,8 @@ public sealed class Loan : IEquatable<Loan>
 
     public override string ToString() => "Loan[" + Id + ", " + State + "]";
 
+    private static Money Smaller(Money a, Money b) => a.CompareTo(b) <= 0 ? a : b;
+
     private static void RequireNotBefore(DateOnly on, DateOnly since)
     {
         if (on < since)
@@ -125,22 +224,11 @@ public sealed class Loan : IEquatable<Loan>
         }
     }
 
-    private Money RemainingAfter(Money payment)
+    private void Record(LoanEvent loanEvent)
     {
-        if (!payment.IsPositive())
-        {
-            throw new InvalidAmount("Payment must be positive");
-        }
-
-        if (payment.CompareTo(Outstanding) > 0)
-        {
-            throw new InvalidAmount("Payment " + Money.Text(payment.Amount) + " exceeds outstanding " + Money.Text(Outstanding.Amount));
-        }
-
-        return Outstanding.Minus(payment);
+        _events.Add(loanEvent);
+        Version++;
     }
 
-    private Loan With(Money newOutstanding, LoanState newState) => new(Id, Borrower, Principal, newOutstanding, newState);
-
-    private Loan Refuse(string to) => throw new IllegalTransition(State.Name, to);
+    private IllegalTransition Refuse(string to) => new(State.Name, to);
 }

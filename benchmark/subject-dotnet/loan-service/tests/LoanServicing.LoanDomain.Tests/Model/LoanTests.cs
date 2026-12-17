@@ -2,6 +2,7 @@ using System.Globalization;
 using FluentAssertions;
 using LoanServicing.LoanDomain.Error;
 using LoanServicing.LoanDomain.Model;
+using LoanServicing.LoanDomain.Service;
 
 namespace LoanServicing.LoanDomain.Tests.Model;
 
@@ -10,127 +11,254 @@ public class LoanTests
     private static readonly Currency EUR = Currency.GetInstance("EUR");
     private static readonly DateOnly D1 = new(2025, 1, 10);
     private static readonly DateOnly D2 = new(2025, 2, 10);
+    private static readonly InterestRate RATE = InterestRate.OfPercent("12");
+    private static readonly Term TERM = new(3);
+    private static readonly DelinquencyPolicy POLICY = DelinquencyPolicy.Standard();
 
     private static Money Eur(string v) => new(decimal.Parse(v, NumberStyles.Float, CultureInfo.InvariantCulture), EUR);
 
-    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("100.00"));
+    /// <summary>1000.00 at 12% over 3 months, first due on D1: installments of 340.02 / 340.02 / 340.03.</summary>
+    private static Loan NewDraft() => Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("1000.00"), RATE, TERM, D1);
+
+    private static Loan NewActive()
+    {
+        Loan loan = NewDraft();
+        loan.Activate(D1);
+        return loan;
+    }
+
+    private static Money TotalDue(Loan loan) => loan.Schedule.TotalOutstanding();
+
+    private static PaymentApplication Pay(Loan loan, Money amount, DateOnly on) => loan.ApplyPayment(PaymentId.NewId(), amount, on);
 
     [Fact]
-    public void draft_holds_mandatory_fields()
+    public void originate_holds_mandatory_fields_and_schedule()
     {
         LoanId id = LoanId.NewId();
         var b = new BorrowerId(Guid.NewGuid());
-        Loan loan = Loan.Draft(id, b, Eur("100"));
+        Loan loan = Loan.Originate(id, b, Eur("1000"), RATE, TERM, D1);
         loan.Id.Should().Be(id);
         loan.Borrower.Should().Be(b);
-        loan.Principal.Should().Be(Eur("100.00"));
-        loan.Outstanding.Should().Be(Eur("100.00"));
+        loan.Principal.Should().Be(Eur("1000.00"));
+        loan.Outstanding.Should().Be(Eur("1000.00"));
+        loan.Rate.Should().Be(RATE);
+        loan.Term.Should().Be(TERM);
+        loan.Schedule.Installments.Should().HaveCount(3);
         loan.State.Should().Be(new Draft());
     }
 
     [Fact]
-    public void draft_rejects_missing_fields_and_zero_principal()
+    public void originate_rejects_missing_fields_and_zero_principal()
     {
+        // A null firstDue cannot be expressed: DateOnly is a value type.
         var b = new BorrowerId(Guid.NewGuid());
-        Action noId = () => Loan.Draft(null!, b, Eur("1"));
-        Action noBorrower = () => Loan.Draft(LoanId.NewId(), null!, Eur("1"));
-        Action noPrincipal = () => Loan.Draft(LoanId.NewId(), b, null!);
-        Action zero = () => Loan.Draft(LoanId.NewId(), b, Money.Zero(EUR));
+        LoanId id = LoanId.NewId();
+        Action noId = () => Loan.Originate(null!, b, Eur("1"), RATE, TERM, D1);
+        Action noBorrower = () => Loan.Originate(id, null!, Eur("1"), RATE, TERM, D1);
+        Action noPrincipal = () => Loan.Originate(id, b, null!, RATE, TERM, D1);
+        Action noRate = () => Loan.Originate(id, b, Eur("1"), null!, TERM, D1);
+        Action noTerm = () => Loan.Originate(id, b, Eur("1"), RATE, null!, D1);
+        Action zero = () => Loan.Originate(id, b, Money.Zero(EUR), RATE, TERM, D1);
         noId.Should().Throw<ArgumentNullException>();
         noBorrower.Should().Throw<ArgumentNullException>();
         noPrincipal.Should().Throw<ArgumentNullException>();
+        noRate.Should().Throw<ArgumentNullException>();
+        noTerm.Should().Throw<ArgumentNullException>();
         zero.Should().Throw<InvalidAmount>();
     }
 
     [Fact]
-    public void commands_return_new_instances_and_leave_original_untouched()
+    public void commands_mutate_the_same_instance()
     {
-        Loan draft = NewDraft();
-        Loan active = draft.Activate(D1);
-        active.Should().NotBeSameAs(draft);
-        draft.State.Should().Be(new Draft());
-        active.State.Should().Be(new Active(D1));
+        Loan loan = NewDraft();
+        loan.Activate(D1);
+        loan.State.Should().Be(new Active(D1));
     }
 
     [Fact]
     public void equality_is_by_id()
     {
-        Loan draft = NewDraft();
-        draft.Activate(D1).Should().Be(draft);
-        draft.Activate(D1).GetHashCode().Should().Be(draft.GetHashCode());
-        NewDraft().Should().NotBe(draft);
+        Loan loan = NewDraft();
+        Loan same = Loan.Restore(loan.Id, loan.Borrower, loan.Principal, loan.Rate, loan.Term, loan.Schedule, new Active(D1), 5);
+        same.Should().Be(loan);
+        same.GetHashCode().Should().Be(loan.GetHashCode());
+        NewDraft().Should().NotBe(loan);
     }
 
     [Fact]
-    public void part_payment_keeps_active()
+    public void part_payment_keeps_active_and_pays_interest_first()
     {
-        Loan loan = NewDraft().Activate(D1).ApplyPayment(Eur("40.00"), D2);
+        Loan loan = NewActive();
+        PaymentApplication result = Pay(loan, Eur("100.00"), D2);
         loan.State.Should().Be(new Active(D1));
-        loan.Outstanding.Should().Be(Eur("60.00"));
+        result.Applied.Should().Be(Eur("100.00"));
+        result.Excess.Should().Be(Eur("0.00"));
+        result.Lines.Should().Equal(new InstallmentAllocation(1, Eur("10.00"), Eur("90.00")));
+        loan.Outstanding.Should().Be(Eur("910.00"));
+    }
+
+    [Fact]
+    public void small_payment_goes_to_interest_only()
+    {
+        Loan loan = NewActive();
+        PaymentApplication result = Pay(loan, Eur("4.00"), D2);
+        result.Lines.Should().Equal(new InstallmentAllocation(1, Eur("4.00"), Eur("0.00")));
+        loan.Outstanding.Should().Be(Eur("1000.00"));
+    }
+
+    [Fact]
+    public void payment_spans_installments_oldest_first()
+    {
+        Loan loan = NewActive();
+        PaymentApplication result = Pay(loan, Eur("400.00"), D2);
+        result.Lines.Should().Equal(
+            new InstallmentAllocation(1, Eur("10.00"), Eur("330.02")),
+            new InstallmentAllocation(2, Eur("6.70"), Eur("53.28")));
+        loan.Schedule.Installments[0].IsSettled().Should().BeTrue();
+        loan.Schedule.OldestUnsettled()!.Number.Should().Be(2);
     }
 
     [Fact]
     public void full_payment_moves_to_paid_in_full()
     {
-        Loan loan = NewDraft().Activate(D1).ApplyPayment(Eur("100.00"), D2);
+        Loan loan = NewActive();
+        PaymentApplication result = Pay(loan, TotalDue(loan), D2);
         loan.State.Should().Be(new PaidInFull(D2));
         loan.Outstanding.IsZero().Should().BeTrue();
+        result.Excess.IsZero().Should().BeTrue();
+    }
+
+    [Fact]
+    public void overpayment_returns_excess()
+    {
+        Loan loan = NewActive();
+        Money due = TotalDue(loan);
+        PaymentApplication result = Pay(loan, due.Plus(Eur("25.50")), D2);
+        loan.State.Should().Be(new PaidInFull(D2));
+        result.Applied.Should().Be(due);
+        result.Excess.Should().Be(Eur("25.50"));
     }
 
     [Fact]
     public void payments_accumulate()
     {
-        Loan loan = NewDraft().Activate(D1).ApplyPayment(Eur("40"), D1).ApplyPayment(Eur("60"), D2);
+        Loan loan = NewActive();
+        Money due = TotalDue(loan);
+        Money first = Eur("500.00");
+        Pay(loan, first, D1);
+        Pay(loan, due.Minus(first), D2);
         loan.State.Should().Be(new PaidInFull(D2));
     }
 
     [Fact]
-    public void zero_and_over_payments_are_invalid_amount()
+    public void zero_payment_is_invalid_amount_and_changes_nothing()
     {
-        Loan active = NewDraft().Activate(D1);
-        Action zero = () => active.ApplyPayment(Money.Zero(EUR), D2);
-        Action over = () => active.ApplyPayment(Eur("100.01"), D2);
-        zero.Should().Throw<InvalidAmount>().WithMessage("Payment must be positive");
-        over.Should().Throw<InvalidAmount>().WithMessage("Payment 100.01 exceeds outstanding 100.00");
+        Loan loan = NewActive();
+        long version = loan.Version;
+        Action act = () => Pay(loan, Money.Zero(EUR), D2);
+        act.Should().Throw<InvalidAmount>();
+        loan.Version.Should().Be(version);
+        loan.Outstanding.Should().Be(Eur("1000.00"));
     }
 
     [Fact]
-    public void payment_in_other_currency_is_currency_mismatch()
+    public void payment_in_other_currency_is_currency_mismatch_and_changes_nothing()
     {
-        Loan active = NewDraft().Activate(D1);
+        Loan loan = NewActive();
+        loan.PullEvents();
         var usd = new Money(1m, Currency.GetInstance("USD"));
-        Action act = () => active.ApplyPayment(usd, D2);
+        Action act = () => Pay(loan, usd, D2);
         act.Should().Throw<CurrencyMismatch>();
+        loan.PullEvents().Should().BeEmpty();
+        loan.Outstanding.Should().Be(Eur("1000.00"));
     }
 
     [Fact]
-    public void part_payment_on_delinquent_stays_delinquent_until_cured()
+    public void payment_on_draft_paid_or_closed_loan_is_illegal()
     {
-        Loan delinquent = NewDraft().Activate(D1).MarkDelinquent(D2, 5);
-        Loan paid = delinquent.ApplyPayment(Eur("10"), D2);
-        paid.State.Should().Be(new Delinquent(D2, 5));
-        paid.Cure(D2).State.Should().Be(new Active(D2));
+        Action onDraft = () => Pay(NewDraft(), Eur("1"), D1);
+        onDraft.Should().Throw<IllegalTransition>();
+        Loan paid = NewActive();
+        Pay(paid, TotalDue(paid), D1);
+        Action onPaid = () => Pay(paid, Eur("1"), D2);
+        onPaid.Should().Throw<IllegalTransition>();
+        paid.Close(D2);
+        Action onClosed = () => Pay(paid, Eur("1"), D2);
+        onClosed.Should().Throw<IllegalTransition>();
+    }
+
+    [Fact]
+    public void part_payment_on_delinquent_stays_delinquent_until_evaluated()
+    {
+        Loan loan = NewActive();
+        loan.EvaluateDelinquency(D1.AddDays(30), POLICY);
+        loan.State.Should().BeOfType<Delinquent>();
+        Pay(loan, Eur("10"), D2);
+        loan.State.Should().BeOfType<Delinquent>();
+        Pay(loan, Eur("330.02"), D2);
+        loan.State.Should().BeOfType<Delinquent>();
+        loan.EvaluateDelinquency(D2, POLICY);
+        loan.State.Should().Be(new Active(D2));
     }
 
     [Fact]
     public void full_payment_on_delinquent_moves_to_paid_in_full()
     {
-        Loan loan = NewDraft().Activate(D1).MarkDelinquent(D2, 5).ApplyPayment(Eur("100"), D2);
+        Loan loan = NewActive();
+        loan.EvaluateDelinquency(D1.AddDays(30), POLICY);
+        Pay(loan, TotalDue(loan), D2);
         loan.State.Should().Be(new PaidInFull(D2));
     }
 
     [Fact]
-    public void paid_in_full_cannot_become_delinquent()
+    public void thirty_days_past_due_is_delinquent_twenty_nine_is_not()
     {
-        Loan paid = NewDraft().Activate(D1).ApplyPayment(Eur("100"), D2);
-        Action act = () => paid.MarkDelinquent(D2, 1);
-        act.Should().Throw<IllegalTransition>();
+        Loan loan = NewActive();
+        loan.EvaluateDelinquency(D1.AddDays(29), POLICY);
+        loan.State.Should().Be(new Active(D1));
+        loan.EvaluateDelinquency(D1.AddDays(30), POLICY);
+        loan.State.Should().Be(new Delinquent(D1.AddDays(30), 30));
+    }
+
+    [Fact]
+    public void nothing_is_overdue_on_the_first_due_date()
+    {
+        Loan loan = NewActive();
+        loan.EvaluateDelinquency(D1, POLICY);
+        loan.State.Should().Be(new Active(D1));
+    }
+
+    [Fact]
+    public void delinquent_days_grow_without_new_event_and_keep_since()
+    {
+        Loan loan = NewActive();
+        loan.EvaluateDelinquency(D1.AddDays(30), POLICY);
+        loan.PullEvents();
+        loan.EvaluateDelinquency(D1.AddDays(35), POLICY);
+        loan.State.Should().Be(new Delinquent(D1.AddDays(30), 35));
+        loan.PullEvents().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void evaluation_does_nothing_on_draft_paid_and_closed()
+    {
+        Loan draft = NewDraft();
+        draft.EvaluateDelinquency(D1.AddDays(90), POLICY);
+        draft.State.Should().Be(new Draft());
+        Loan paid = NewActive();
+        Pay(paid, TotalDue(paid), D1);
+        paid.EvaluateDelinquency(D1.AddDays(90), POLICY);
+        paid.State.Should().Be(new PaidInFull(D1));
+        paid.Close(D2);
+        paid.EvaluateDelinquency(D2.AddDays(90), POLICY);
+        paid.State.Should().Be(new Closed(D2));
     }
 
     [Fact]
     public void delinquent_cannot_close_directly()
     {
-        Loan delinquent = NewDraft().Activate(D1).MarkDelinquent(D2, 1);
+        Loan delinquent = NewActive();
+        delinquent.EvaluateDelinquency(D1.AddDays(30), POLICY);
         Action act = () => delinquent.Close(D2);
         act.Should().Throw<IllegalTransition>();
     }
@@ -138,9 +266,11 @@ public class LoanTests
     [Fact]
     public void close_from_paid_in_full()
     {
-        Loan closed = NewDraft().Activate(D1).ApplyPayment(Eur("100"), D1).Close(D2);
-        closed.State.Should().Be(new Closed(D2));
-        Action act = () => closed.Activate(D2);
+        Loan loan = NewActive();
+        Pay(loan, TotalDue(loan), D1);
+        loan.Close(D2);
+        loan.State.Should().Be(new Closed(D2));
+        Action act = () => loan.Activate(D2);
         act.Should().Throw<IllegalTransition>();
     }
 
@@ -154,32 +284,27 @@ public class LoanTests
     }
 
     [Fact]
-    public void invalid_arguments_throw_illegal_argument()
+    public void dates_before_the_state_date_are_rejected()
     {
-        Loan active = NewDraft().Activate(D2);
-        Action zeroDays = () => active.MarkDelinquent(D2, 0);
-        Action earlyDelinquent = () => active.MarkDelinquent(D1, 1);
-        Action earlyPayment = () => active.ApplyPayment(Eur("1"), D1);
-        zeroDays.Should().Throw<ArgumentException>().WithMessage("daysPastDue must be at least 1");
-        earlyDelinquent.Should().Throw<ArgumentException>().WithMessage("Date 2025-01-10 is before 2025-02-10");
-        earlyPayment.Should().Throw<ArgumentException>();
-        Loan delinquent = active.MarkDelinquent(D2, 3);
-        Action earlyCure = () => delinquent.Cure(D1);
-        earlyCure.Should().Throw<ArgumentException>();
-        Loan paid = active.ApplyPayment(Eur("100"), D2);
-        Action earlyClose = () => paid.Close(D1);
-        earlyClose.Should().Throw<ArgumentException>();
+        Loan active = NewDraft();
+        active.Activate(D2);
+        Action evaluate = () => active.EvaluateDelinquency(D1, POLICY);
+        Action pay = () => Pay(active, Eur("1"), D1);
+        evaluate.Should().Throw<ArgumentException>();
+        pay.Should().Throw<ArgumentException>();
+        Loan paid = NewActive();
+        Pay(paid, TotalDue(paid), D2);
+        Action close = () => paid.Close(D1);
+        close.Should().Throw<ArgumentException>();
     }
 
     [Fact]
-    public void text_forms_follow_the_java_records()
+    public void restore_records_no_events_and_keeps_version()
     {
-        new Draft().ToString().Should().Be("Draft[]");
-        new Active(D1).ToString().Should().Be("Active[since=2025-01-10]");
-        new Delinquent(D1, 2).ToString().Should().Be("Delinquent[since=2025-01-10, daysPastDue=2]");
-        new PaidInFull(D1).ToString().Should().Be("PaidInFull[on=2025-01-10]");
-        new Closed(D1).ToString().Should().Be("Closed[on=2025-01-10]");
-        Loan loan = NewDraft();
-        loan.ToString().Should().Be("Loan[" + loan.Id + ", Draft[]]");
+        Loan loan = NewActive();
+        Loan copy = Loan.Restore(loan.Id, loan.Borrower, loan.Principal, loan.Rate, loan.Term, loan.Schedule, loan.State, loan.Version);
+        copy.PullEvents().Should().BeEmpty();
+        copy.Version.Should().Be(loan.Version);
+        copy.Schedule.Should().Be(loan.Schedule);
     }
 }

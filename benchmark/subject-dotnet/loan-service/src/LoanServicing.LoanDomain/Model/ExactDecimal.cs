@@ -81,7 +81,7 @@ internal static class ExactDecimal
         return Compose(sum, scale);
     }
 
-    private static BigInteger Rescale(BigInteger unscaled, int current, int target, RoundingMode mode)
+    internal static BigInteger Rescale(BigInteger unscaled, int current, int target, RoundingMode mode)
     {
         if (target >= current)
         {

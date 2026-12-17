@@ -15,6 +15,13 @@ public sealed record Money : IComparable<Money>
         }
 
         int digits = DigitsOf(currency);
+        if (amount.Scale == digits)
+        {
+            Amount = amount;
+            Currency = currency;
+            return;
+        }
+
         if (ExactDecimal.StrippedScale(amount) > digits)
         {
             throw new InvalidAmount("Amount " + Text(amount) + " has more than " + digits
@@ -46,6 +53,25 @@ public sealed record Money : IComparable<Money>
     public Money Times(decimal factor, RoundingMode mode)
     {
         return new Money(ExactDecimal.Times(Amount, factor, DigitsOf(Currency), mode), Currency);
+    }
+
+    /// <summary>Converts at <paramref name="rate"/> (target units per source unit), rounding to the target's minor unit (ADR-0001).</summary>
+    public Money ConvertTo(Currency target, decimal rate, RoundingMode mode)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (rate <= 0m)
+        {
+            throw new InvalidAmount("Exchange rate must be positive: " + Text(rate));
+        }
+
+        return new Money(ExactDecimal.Times(Amount, rate, DigitsOf(target), mode), target);
+    }
+
+    /// <summary>Like <see cref="Times(decimal, RoundingMode)"/> with a factor that has more digits than a decimal holds.</summary>
+    internal Money Times(BigDecimal factor, RoundingMode mode)
+    {
+        BigDecimal product = BigDecimal.FromDecimal(Amount).Multiply(factor);
+        return new Money(product.SetScale(DigitsOf(Currency), mode).ToDecimal(), Currency);
     }
 
     public bool IsZero() => Amount == 0m;
