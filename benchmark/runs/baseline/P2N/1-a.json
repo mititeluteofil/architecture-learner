@@ -1,0 +1,124 @@
+{
+  "arm": "baseline",
+  "task": "P2N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__P2N__1-a",
+  "env": {
+    "cli": "2.1.351 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 99653
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 85601
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 482.528,
+    "turns": 28
+  },
+  "tokens": {
+    "input": 56,
+    "output": 59470,
+    "cache_write": 148652,
+    "cache_read": 1685906
+  },
+  "context": {
+    "peak": 99653,
+    "per_turn": [
+      27592,
+      30402,
+      38677,
+      39891,
+      65073,
+      73391,
+      73918,
+      74620,
+      75351,
+      93412,
+      99653,
+      32544,
+      34209,
+      39808,
+      48045,
+      52631,
+      57467,
+      64396,
+      72871,
+      79201,
+      80236,
+      80501,
+      81138,
+      82114,
+      82814,
+      84245,
+      84813,
+      85601
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "PowerShell": 1,
+      "Read": 7,
+      "Bash": 23,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "PowerShell": 5485,
+      "Read": 76135,
+      "Bash": 81136,
+      "Write": 231
+    },
+    "wasted_reads": 6
+  },
+  "cost": {
+    "api_equiv_usd": 2.0330831999999996,
+    "cli_usd": 2.0330832,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.3501451999999998,
+      "impl": 0.6829379999999997,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.1948464298169261,
+      "editing": 0.23755567783269269,
+      "verification": 0.1731625399967206,
+      "context_carry": 0.2296512,
+      "other": 0.1978673523536606
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 33,
+      "lines": 1423,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

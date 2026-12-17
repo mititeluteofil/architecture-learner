@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.LoanService.Domain</RootNamespace>
+    <AssemblyName>LoanService.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>
