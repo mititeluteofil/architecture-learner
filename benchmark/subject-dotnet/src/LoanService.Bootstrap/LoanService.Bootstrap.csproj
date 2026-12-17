@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.LoanService.Bootstrap</RootNamespace>
+    <AssemblyName>LoanService.Bootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LoanService.Adapter.Web\LoanService.Adapter.Web.csproj" />
+    <ProjectReference Include="..\LoanService.Application\LoanService.Application.csproj" />
+    <!-- In-memory adapters until P5 brings persistence, as the Java bootstrap uses the P3 test-jar. -->
+    <ProjectReference Include="..\..\tests\LoanService.Application.Testing\LoanService.Application.Testing.csproj" />
+  </ItemGroup>
+</Project>
