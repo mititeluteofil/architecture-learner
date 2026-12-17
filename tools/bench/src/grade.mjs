@@ -12,10 +12,18 @@ export function* walk(dir) {
   }
 }
 
-/** Surefire XML → failures+errors in suites whose name contains "Arch" (ArchUnit rule classes). */
+/** Failed architecture tests: Surefire XML suites whose name contains "Arch" (ArchUnit), or .NET TRX results
+ *  (dotnet test --logger trx) whose test name contains "Arch" (NetArchTest / ArchUnitNET). */
 export function archViolations(ws) {
   let n = 0;
   for (const f of walk(ws)) {
+    if (f.endsWith('.trx')) {
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/<UnitTestResult\b[^>]*>/g)) {
+        const name = m[0].match(/\btestName="([^"]*)"/)?.[1] ?? '';
+        if (/arch/i.test(name) && /\boutcome="Failed"/.test(m[0])) n++;
+      }
+      continue;
+    }
     if (!/TEST-.*Arch.*\.xml$/.test(f) || !f.includes('surefire-reports')) continue;
     const m = fs.readFileSync(f, 'utf8').match(/<testsuite\b[^>]*>/);
     if (!m) continue;

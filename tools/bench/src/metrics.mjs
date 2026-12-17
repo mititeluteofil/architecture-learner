@@ -143,6 +143,8 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
       ...(result?.is_error ? [`phase ${phase}: session ended with an API error (${result.api_error ?? result.api_error_type ?? result.terminal_reason ?? 'unknown'})`] : []),
     ],
     errored: !!result?.is_error,
+    // Context window the CLI ran each model with (e.g. 1000000), from the result event.
+    context_window: Object.fromEntries(Object.entries(result?.modelUsage ?? {}).filter(([, u]) => u?.contextWindow).map(([m, u]) => [m, u.contextWindow])),
     wrong_model: wrongModels.size > 0,
     final_text: finalText,
   };

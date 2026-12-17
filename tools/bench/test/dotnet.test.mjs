@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { phaseMetrics } from '../src/metrics.mjs';
+import { archViolations } from '../src/grade.mjs';
+
+test('context window per model comes from the result event', () => {
+  const t = [
+    { type: 'assistant', message: { id: 'm1', model: 'claude-test', usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: 'text', text: 'hi' }] } },
+    { type: 'result', duration_ms: 1, modelUsage: { 'claude-test': { inputTokens: 1, outputTokens: 1, contextWindow: 1000000 } } },
+  ].map(e => JSON.stringify(e)).join('\n');
+  const m = phaseMetrics(t, { phase: 'plan', expectedModel: 'claude-test', pricing: { models: {} } });
+  assert.deepEqual(m.context_window, { 'claude-test': 1000000 });
+});
+
+test('failed architecture tests are counted from .NET TRX results', () => {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'trx-'));
+  fs.mkdirSync(path.join(ws, '.bench', 'trx'), { recursive: true });
+  fs.writeFileSync(path.join(ws, '.bench', 'trx', 'r.trx'), `<TestRun><Results>
+    <UnitTestResult testId="1" testName="Loan.Tests.ArchitectureTests.domain_has_no_infra_refs" outcome="Failed" />
+    <UnitTestResult testId="2" testName="Loan.Tests.ArchitectureTests.adapters_depend_inward" outcome="Passed" />
+    <UnitTestResult testId="3" testName="Loan.Tests.MoneyTests.rounds" outcome="Failed" />
+  </Results></TestRun>`);
+  assert.equal(archViolations(ws), 1);
+  fs.rmSync(ws, { recursive: true, force: true });
+});

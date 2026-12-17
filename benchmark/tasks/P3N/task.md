@@ -1,0 +1,13 @@
+Port project P3 (p3-loan-domain-hex) of this repository from Java to .NET 10 / C# 14 (target framework net10.0, ASP.NET Core 10).
+
+The behaviour to keep is the Java implementation in spec/java/: the full Java code at the end of P3, including its tests. The spec it was built from is spec/p3-loan-domain-hex/PLAN.md, with the decisions in spec/adr/. Do not re-decide them. The plans name Java tools; use the .NET equivalents from the stack pack in spec/stack/ (stack.yaml, idioms.md), whose version numbers are superseded by .NET 10 here.
+
+The workspace root already holds the .NET port of P2. Build on it and keep it compiling and its tests green.
+
+Keep the behaviour the same as the Java code: the same domain rules and error cases, the same rounding results (curriculum/vectors), the same HTTP API (paths, payloads, status codes, OpenAPI), the same event schemas and topics, and the same SQL migrations. Port the Java tests as well: every Java test should have a .NET test that checks the same behaviour. Enforce the hexagonal layering with an architecture test whose class name contains "Architecture" (NetArchTest or ArchUnitNET).
+
+Layout: one solution file at the workspace root, so that `dotnet build` and `dotnet test` work from there. Do not create a nested benchmark/subject-dotnet/. spec/ and curriculum/ are read-only input and are not part of the build. Keep nuget.config at the root: it is the only package source on this machine.
+
+Environment: Docker is Rancher Desktop (moby engine). Testcontainers for .NET 4.x works with it.
+
+If some Java behaviour cannot be kept in .NET, keep the closest equivalent and say what differs and why in your final summary.

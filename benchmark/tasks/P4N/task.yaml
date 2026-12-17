@@ -1,0 +1,14 @@
+# Port task: port project P4 from the Java subject (tag subject-p4) to .NET 10. Compare with build task B4.
+category: port
+epoch: dotnet-p3
+subject_path: benchmark/subject-dotnet
+claude_md: shared/CLAUDE.dotnet.md
+include: [subject-p4@benchmark/subject:spec/java, curriculum/plans:spec, curriculum/vectors:curriculum/vectors, infra/CONTRACT.md:spec/infra/CONTRACT.md, stacks/dotnet:spec/stack, benchmark/shared/dotnet/nuget.config:nuget.config]
+phases: [plan, impl]
+verify_cmd: dotnet build --nologo && dotnet test --nologo --no-build
+time_cap_min: 180
+max_turns_plan: 60
+max_turns_impl: 300
+grade:
+  acceptance: dotnet build --nologo && dotnet test --nologo --no-build --logger trx --results-directory .bench/trx
+  regression: dotnet test --nologo --logger trx --results-directory .bench/trx-regression
