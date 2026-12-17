@@ -1,137 +1,209 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using LoanServicing.LoanService.Domain.Error;
-using DraftState = LoanServicing.LoanService.Domain.Model.Draft;
+using LoanServicing.LoanService.Domain.Event;
+using LoanServicing.LoanService.Domain.Service;
 
 namespace LoanServicing.LoanService.Domain.Model;
 
 /// <summary>
-/// Loan aggregate: immutable, equal by id only (ADR-0005). Every command is one switch
-/// expression over <see cref="LoanState"/> (ADR-0006), following the ADR-0003 table plus cure
-/// (Delinquent to Active). C# cannot prove the switch exhaustive, hence the final discard arm.
+/// Loan aggregate root (ADR-0009): mutable, equal by id only, owns its repayment schedule. Commands
+/// change the loan and record events for the application to pull (ADR-0011). Every state-dependent
+/// command is one <c>switch</c> over <see cref="LoanState"/> (ADR-0006); C# cannot prove it
+/// exhaustive, hence the <c>default</c> arm. A rejected command leaves the loan and its events untouched.
 /// </summary>
 public sealed class Loan : IEquatable<Loan>
 {
+    private readonly List<LoanEvent> _events = [];
+
     public LoanId Id { get; }
 
     public BorrowerId Borrower { get; }
 
     public Money Principal { get; }
 
-    public Money Outstanding { get; }
+    public InterestRate Rate { get; }
 
-    public LoanState State { get; }
+    public Term Term { get; }
 
-    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstanding, LoanState state)
+    public RepaymentSchedule Schedule { get; private set; }
+
+    /// <summary>Principal still to be repaid, derived from the schedule.</summary>
+    public Money Outstanding => Schedule.OutstandingPrincipal;
+
+    public LoanState State { get; private set; }
+
+    /// <summary>Optimistic-locking version (ADR-0019); 0 for a new loan.</summary>
+    public long Version { get; }
+
+    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule)
     {
         Id = id;
         Borrower = borrower;
         Principal = principal;
-        Outstanding = outstanding;
-        State = state;
+        Rate = rate;
+        Term = term;
+        Schedule = schedule;
+        State = new Draft();
+        Version = 0;
     }
 
-    public static Loan Draft(LoanId id, BorrowerId borrower, Money principal)
+    public static Loan Originate(
+        LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, DateOnly firstDue)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(borrower);
         ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(term);
         if (!principal.IsPositive)
         {
             throw new InvalidAmount($"Principal must be positive but was {principal}");
         }
 
-        return new Loan(id, borrower, principal, principal, new DraftState());
+        var loan = new Loan(id, borrower, principal, rate, term, RepaymentSchedule.Annuity(principal, rate, term, firstDue));
+        loan._events.Add(new LoanOriginated(id, borrower, principal, rate, term));
+        return loan;
     }
 
-    public Loan Activate(DateOnly on) => State switch
+    /// <summary>Returns the events recorded since the last pull and clears them.</summary>
+    public IReadOnlyList<LoanEvent> PullEvents()
     {
-        DraftState => WithState(new Active(on)),
-        Active => throw Illegal("Active"),
-        Delinquent => throw Illegal("Active"),
-        PaidInFull => throw Illegal("Active"),
-        Closed => throw Illegal("Active"),
-        _ => throw new UnreachableException(),
-    };
+        var pulled = new ReadOnlyCollection<LoanEvent>(_events.ToArray());
+        _events.Clear();
+        return pulled;
+    }
 
-    public Loan ApplyPayment(Money amount, DateOnly on)
+    public void Activate(DateOnly on)
     {
+        switch (State)
+        {
+            case Draft:
+                State = new Active(on);
+                _events.Add(new LoanActivated(Id, on));
+                break;
+            case Active:
+            case Delinquent:
+            case PaidInFull:
+            case Closed:
+                throw Illegal("Active");
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    /// <summary>Waterfall of ADR-0026: interest then principal, oldest installment first; the surplus is returned as excess.</summary>
+    public PaymentApplication ApplyPayment(PaymentId paymentId, Money amount, DateOnly on)
+    {
+        ArgumentNullException.ThrowIfNull(paymentId);
         ArgumentNullException.ThrowIfNull(amount);
         if (!amount.IsPositive)
         {
             throw new InvalidAmount($"Payment must be positive but was {amount}");
         }
 
-        return State switch
+        switch (State)
         {
-            DraftState => throw Illegal("PaidInFull"),
-            Active a => ReduceBalance(amount, on, a.Since),
-            Delinquent d => ReduceBalance(amount, on, d.Since),
-            PaidInFull => throw Illegal("PaidInFull"),
-            Closed => throw Illegal("PaidInFull"),
-            _ => throw new UnreachableException(),
-        };
+            case Draft:
+            case PaidInFull:
+            case Closed:
+                throw Illegal("PaidInFull");
+            case Active a:
+                RequireNotBefore(on, a.Since);
+                return Allocate(paymentId, amount, on);
+            case Delinquent d:
+                RequireNotBefore(on, d.Since);
+                return Allocate(paymentId, amount, on);
+            default:
+                throw new UnreachableException();
+        }
     }
 
-    public Loan MarkDelinquent(DateOnly on, int daysPastDue)
+    /// <summary>
+    /// Marks an active loan delinquent when the policy says so, and cures a delinquent one once it no
+    /// longer does. Does nothing for a draft, paid-in-full or closed loan.
+    /// </summary>
+    public void EvaluateDelinquency(DateOnly today, DelinquencyPolicy policy)
     {
-        if (daysPastDue < 1)
+        ArgumentNullException.ThrowIfNull(policy);
+        switch (State)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(daysPastDue), daysPastDue, $"daysPastDue must be at least 1 but was {daysPastDue}");
+            case Draft:
+            case PaidInFull:
+            case Closed:
+                break;
+            case Active a:
+            {
+                RequireNotBefore(today, a.Since);
+                var days = Schedule.DaysPastDue(today);
+                if (policy.IsDelinquent(days))
+                {
+                    State = new Delinquent(today, days);
+                    _events.Add(new LoanDelinquent(Id, days, today));
+                }
+
+                break;
+            }
+
+            case Delinquent d:
+            {
+                RequireNotBefore(today, d.Since);
+                var days = Schedule.DaysPastDue(today);
+                if (policy.IsDelinquent(days))
+                {
+                    State = new Delinquent(d.Since, days);
+                }
+                else
+                {
+                    State = new Active(today);
+                    _events.Add(new LoanCured(Id, today));
+                }
+
+                break;
+            }
+
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    public void Close(DateOnly on)
+    {
+        switch (State)
+        {
+            case Draft:
+            case Active:
+            case Delinquent:
+            case Closed:
+                throw Illegal("Closed");
+            case PaidInFull p:
+                RequireNotBefore(on, p.On);
+                State = new Closed(on);
+                _events.Add(new LoanClosed(Id, on));
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    private PaymentApplication Allocate(PaymentId paymentId, Money amount, DateOnly on)
+    {
+        // Everything is computed before any field is assigned, so a rejection changes nothing.
+        var result = Schedule.Allocate(amount);
+        var applied = amount.Minus(result.Excess);
+        var application = new PaymentApplication(paymentId, applied, result.Excess, result.Lines);
+        var cleared = result.Schedule.OutstandingPrincipal.IsZero;
+        Schedule = result.Schedule;
+        _events.Add(new PaymentApplied(Id, paymentId, applied, result.Excess, on));
+        if (cleared)
+        {
+            State = new PaidInFull(on);
+            _events.Add(new LoanPaidInFull(Id, on));
         }
 
-        return State switch
-        {
-            DraftState => throw Illegal("Delinquent"),
-            Active a => NotBefore(on, a.Since).WithState(new Delinquent(on, daysPastDue)),
-            Delinquent => throw Illegal("Delinquent"),
-            PaidInFull => throw Illegal("Delinquent"),
-            Closed => throw Illegal("Delinquent"),
-            _ => throw new UnreachableException(),
-        };
+        return application;
     }
-
-    public Loan Cure(DateOnly on) => State switch
-    {
-        DraftState => throw Illegal("Active"),
-        Active => throw Illegal("Active"),
-        Delinquent d => NotBefore(on, d.Since).WithState(new Active(on)),
-        PaidInFull => throw Illegal("Active"),
-        Closed => throw Illegal("Active"),
-        _ => throw new UnreachableException(),
-    };
-
-    public Loan Close(DateOnly on) => State switch
-    {
-        DraftState => throw Illegal("Closed"),
-        Active => throw Illegal("Closed"),
-        Delinquent => throw Illegal("Closed"),
-        PaidInFull p => NotBefore(on, p.On).WithState(new Closed(on)),
-        Closed => throw Illegal("Closed"),
-        _ => throw new UnreachableException(),
-    };
-
-    private Loan ReduceBalance(Money amount, DateOnly on, DateOnly since)
-    {
-        RequireNotBefore(on, since);
-        if (amount.CompareTo(Outstanding) > 0) // also rejects a different currency
-        {
-            throw new InvalidAmount($"Payment {amount} exceeds outstanding {Outstanding}");
-        }
-
-        var remaining = Outstanding.Minus(amount);
-        LoanState next = remaining.IsZero ? new PaidInFull(on) : State;
-        return new Loan(Id, Borrower, Principal, remaining, next);
-    }
-
-    private Loan NotBefore(DateOnly on, DateOnly since)
-    {
-        RequireNotBefore(on, since);
-        return this;
-    }
-
-    private Loan WithState(LoanState next) => new(Id, Borrower, Principal, Outstanding, next);
 
     private IllegalTransition Illegal(string to) => new(State.StateName, to);
 

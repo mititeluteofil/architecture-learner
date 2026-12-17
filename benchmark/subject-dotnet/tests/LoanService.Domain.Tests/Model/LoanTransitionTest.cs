@@ -1,6 +1,7 @@
 using FluentAssertions;
 using LoanServicing.LoanService.Domain.Error;
 using LoanServicing.LoanService.Domain.Model;
+using LoanServicing.LoanService.Domain.Service;
 
 namespace LoanServicing.LoanService.Domain.Tests.Model;
 
@@ -14,21 +15,44 @@ public class LoanTransitionTest
     private static readonly Currency Eur = Currency.Of("EUR");
     private static readonly DateOnly D1 = new(2025, 1, 10);
     private static readonly DateOnly D2 = new(2025, 2, 10);
+    private static readonly DateOnly Far = new(2030, 1, 1);
+    private static readonly DelinquencyPolicy Strict = DelinquencyPolicy.Standard();
+    private static readonly DelinquencyPolicy Lenient = new(100_000);
 
     public enum S { Draft, Active, Delinquent, PaidInFull, Closed }
 
+    private static Money EurAmount(string amount) =>
+        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Eur);
+
     private static Loan LoanIn(S s)
     {
-        var draft = Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), new Money(100.00m, Eur));
-        return s switch
+        var loan = Loan.Originate(
+            LoanId.NewId(), new BorrowerId(Guid.NewGuid()), EurAmount("100.00"), new InterestRate(12m), new Term(12), D1.AddMonths(1));
+        switch (s)
         {
-            S.Draft => draft,
-            S.Active => draft.Activate(D1),
-            S.Delinquent => draft.Activate(D1).MarkDelinquent(D1, 10),
-            S.PaidInFull => draft.Activate(D1).ApplyPayment(draft.Principal, D1),
-            S.Closed => draft.Activate(D1).ApplyPayment(draft.Principal, D1).Close(D1),
-            _ => throw new ArgumentOutOfRangeException(nameof(s)),
-        };
+            case S.Draft:
+                break;
+            case S.Active:
+                loan.Activate(D1);
+                break;
+            case S.Delinquent:
+                loan.Activate(D1);
+                loan.EvaluateDelinquency(D1.AddMonths(3), Strict);
+                break;
+            case S.PaidInFull:
+                loan.Activate(D1);
+                loan.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), D1);
+                break;
+            case S.Closed:
+                loan.Activate(D1);
+                loan.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), D1);
+                loan.Close(D1);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(s));
+        }
+
+        return loan;
     }
 
     private static S Classify(LoanState state) => state switch
@@ -65,13 +89,13 @@ public class LoanTransitionTest
         return rows;
     }
 
-    private static readonly Func<Loan, Loan>[] Commands =
+    private static readonly Action<Loan>[] Commands =
     [
         l => l.Activate(D2),
-        l => l.ApplyPayment(l.Principal, D2),
-        l => l.MarkDelinquent(D2, 10),
-        l => l.Cure(D2),
-        l => l.Close(D2),
+        l => l.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), Far),
+        l => l.EvaluateDelinquency(Far, Strict),
+        l => l.EvaluateDelinquency(Far, Lenient),
+        l => l.Close(Far),
     ];
 
     [Fact]
@@ -90,8 +114,8 @@ public class LoanTransitionTest
             var loan = LoanIn(from);
             try
             {
-                var result = command(loan);
-                if (Classify(result.State) == to && from != to)
+                command(loan);
+                if (Classify(loan.State) == to && from != to)
                 {
                     reached++;
                 }

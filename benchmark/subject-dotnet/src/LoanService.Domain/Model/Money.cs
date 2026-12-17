@@ -53,6 +53,8 @@ public sealed record Money : IComparable<Money>
 
     public bool IsZero => Amount == 0m;
 
+    public bool IsNegative => Amount < 0m;
+
     public int CompareTo(Money? other)
     {
         RequireSameCurrency(other);

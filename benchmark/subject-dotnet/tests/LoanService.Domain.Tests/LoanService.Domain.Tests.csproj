@@ -11,6 +11,8 @@
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="FsCheck" />
+    <PackageReference Include="FsCheck.Xunit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LoanService.Domain\LoanService.Domain.csproj" />
