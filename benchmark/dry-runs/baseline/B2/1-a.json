@@ -28,7 +28,7 @@
   },
   "tokens": {
     "input": 36,
-    "output": 1201,
+    "output": 41705,
     "cache_write": 121807,
     "cache_read": 722673
   },
@@ -70,21 +70,21 @@
     "wasted_reads": 0
   },
   "cost": {
-    "api_equiv_usd": 0.5980737999999999,
+    "api_equiv_usd": 1.4676342999999998,
     "cli_usd": 1.4676342999999998,
     "by_phase": {
       "index": 0,
-      "plan": 0.41841399999999995,
-      "impl": 0.1449297,
-      "fix": 0.0347301
+      "plan": 0.982034,
+      "impl": 0.43362220000000007,
+      "fix": 0.051978100000000006
     },
     "by_bucket": {
       "index": 0,
-      "navigation": 0.20909500000000003,
-      "editing": 0.052753,
-      "verification": 0.19011099999999997,
+      "navigation": 0.6506155618721093,
+      "editing": 0.1505977792017576,
+      "verification": 0.43817310294089773,
       "context_carry": 0.10808630000000001,
-      "other": 0.0380285
+      "other": 0.12016155598523533
     }
   },
   "overhead": {
