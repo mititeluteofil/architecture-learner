@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" />
+</Solution>

@@ -1,0 +1,126 @@
+{
+  "arm": "graphify",
+  "task": "P2N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P2N__1-a",
+  "env": {
+    "cli": "2.1.351 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 510.74399999999997,
+    "turns": 26
+  },
+  "tokens": {
+    "input": 52,
+    "output": 368,
+    "cache_write": 157415,
+    "cache_read": 1668835
+  },
+  "context": {
+    "peak": 103232,
+    "per_turn": [
+      28310,
+      44069,
+      62235,
+      73925,
+      80845,
+      91999,
+      92401,
+      92907,
+      93940,
+      95549,
+      97095,
+      103232,
+      30561,
+      32123,
+      38584,
+      43552,
+      48652,
+      49051,
+      62428,
+      68692,
+      71194,
+      78619,
+      84691,
+      85066,
+      86328,
+      90254
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "PowerShell": 2,
+      "Bash": 29,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "PowerShell": 18543,
+      "Bash": 149051,
+      "Write": 223
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 0.8660841,
+    "cli_usd": 2.0659421,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.6037582,
+      "impl": 0.2623259,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.5096670000000001,
+      "editing": 0.007818,
+      "verification": 0.053985,
+      "context_carry": 0.2540121,
+      "other": 0.040602
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 2.306
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 35,
+      "lines": 1611,
+      "out_of_scope": 0
+    },
+    "blind": [],
+    "tests": {
+      "total": 139,
+      "passed": 139,
+      "failed": 0,
+      "skipped": 0,
+      "arch_total": 2,
+      "arch_failed": 0
+    }
+  }
+}
