@@ -1,0 +1,155 @@
+{
+  "arm": "graphify",
+  "task": "P5N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P5N__1-a",
+  "env": {
+    "cli": "2.1.352 (Claude Code)",
+    "subject_epoch": "dotnet-p4",
+    "valid": false,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": [
+      "phase impl: ended with an API error: usage_limit_reached You've hit your 5-hour limit · resets 1:30am (Europe/Bucharest)"
+    ]
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 1085.796,
+    "turns": 53
+  },
+  "tokens": {
+    "input": 106,
+    "output": 554,
+    "cache_write": 513935,
+    "cache_read": 7937069
+  },
+  "context": {
+    "peak": 305162,
+    "per_turn": [
+      28352,
+      44636,
+      70292,
+      111970,
+      162310,
+      223041,
+      244374,
+      256592,
+      298632,
+      305162,
+      31119,
+      32463,
+      45312,
+      48561,
+      59319,
+      63774,
+      72031,
+      84928,
+      92815,
+      100286,
+      109402,
+      121609,
+      127320,
+      131780,
+      139432,
+      141786,
+      143231,
+      147660,
+      149204,
+      151735,
+      153620,
+      162099,
+      164115,
+      167882,
+      173345,
+      177801,
+      183254,
+      183971,
+      193551,
+      198324,
+      198648,
+      206290,
+      215123,
+      219589,
+      223049,
+      225153,
+      227615,
+      228671,
+      229982,
+      239215,
+      245143,
+      246458,
+      249084
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 67,
+      "Read": 7,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "Bash": 528190,
+      "Read": 326320,
+      "Write": 232
+    },
+    "wasted_reads": 7
+  },
+  "cost": {
+    "api_equiv_usd": 2.9435601,
+    "cli_usd": 5.9177485999999995,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.7185274,
+      "impl": 1.2250327000000003,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.630796,
+      "editing": 0.210248,
+      "verification": 0.1300075,
+      "context_carry": 0.9397506000000001,
+      "other": 0.032758
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 4.689
+  },
+  "quality": {
+    "acceptance": false,
+    "regression": false,
+    "arch_violations": 1,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 74,
+      "lines": 3762,
+      "out_of_scope": 1
+    },
+    "blind": [],
+    "tests": {
+      "total": 356,
+      "passed": 355,
+      "failed": 1,
+      "skipped": 0,
+      "arch_total": 11,
+      "arch_failed": 1
+    }
+  }
+}
