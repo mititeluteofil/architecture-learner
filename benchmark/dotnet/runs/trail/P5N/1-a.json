@@ -1,0 +1,167 @@
+{
+  "arm": "trail",
+  "task": "P5N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trail__P5N__1-a",
+  "env": {
+    "cli": "2.1.305 (Claude Code)",
+    "subject_epoch": "dotnet-p4",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 173325
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 226445
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 2445.421,
+    "turns": 73
+  },
+  "tokens": {
+    "input": 148,
+    "output": 124406,
+    "cache_write": 366449,
+    "cache_read": 9385794
+  },
+  "context": {
+    "peak": 226445,
+    "per_turn": [
+      26141,
+      32653,
+      35411,
+      39506,
+      51105,
+      57986,
+      65056,
+      72802,
+      75621,
+      77661,
+      88507,
+      91070,
+      101659,
+      110858,
+      118484,
+      131146,
+      141862,
+      144953,
+      149529,
+      150044,
+      164872,
+      173325,
+      29963,
+      35425,
+      41041,
+      49145,
+      56015,
+      64550,
+      70306,
+      76549,
+      81575,
+      90925,
+      99112,
+      103553,
+      108368,
+      114015,
+      117464,
+      118470,
+      120266,
+      120553,
+      121964,
+      123077,
+      136061,
+      147898,
+      154455,
+      159787,
+      166270,
+      167569,
+      172171,
+      172803,
+      179053,
+      179700,
+      180675,
+      182395,
+      183004,
+      183844,
+      184451,
+      185307,
+      186634,
+      188015,
+      198224,
+      199561,
+      208217,
+      209117,
+      211318,
+      212501,
+      219352,
+      221284,
+      222216,
+      222474,
+      224238,
+      224765,
+      226445
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 1,
+      "Bash": 69,
+      "Write": 41
+    },
+    "bytes_returned": {
+      "Skill": 22,
+      "Bash": 490204,
+      "Write": 9820
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 4.7924992,
+    "cli_usd": 4.792499199999999,
+    "by_phase": {
+      "index": 0,
+      "plan": 2.2875356,
+      "impl": 2.5049635999999995,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 2.097893920263024,
+      "editing": 1.2490590838648965,
+      "verification": 0.10323318238900242,
+      "context_carry": 1.1329272000000004,
+      "other": 0.20938581348307672
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 8.64
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 70,
+      "lines": 4393,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

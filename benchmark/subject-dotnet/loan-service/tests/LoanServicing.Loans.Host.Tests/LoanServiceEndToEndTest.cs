@@ -47,7 +47,8 @@ public sealed class LoanServiceEndToEndTest : IClassFixture<LoanServiceFactory>
         // Replaying the payment returns the stored response and does not apply it twice.
         var replay = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
         replay.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await Body(replay)).ToJsonString().Should().Be(paidBody.ToJsonString());
+        // The stored body comes back from a jsonb column, which reorders keys, so compare structure, not text.
+        JsonNode.DeepEquals(await Body(replay), paidBody).Should().BeTrue();
 
         var afterReplay = await Body(await Send(HttpMethod.Get, $"/v1/loans/{id}", null, null));
         afterReplay["outstandingBalance"]!.ToJsonString().Should().Be(afterPayment);

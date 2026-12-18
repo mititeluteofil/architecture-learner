@@ -43,8 +43,16 @@ public sealed class Loan
 
     public LoanState State { get; private set; }
 
-    /// <summary>Optimistic-lock version, managed by persistence from P5 (ADR-0019).</summary>
-    public long Version { get; } = 0L;
+    /// <summary>Optimistic-lock version (ADR-0019): 0 until first saved, then the stored version.</summary>
+    public long Version { get; private set; }
+
+    /// <summary>Rebuilds a stored loan without recording events; used by persistence only (ADR-0017).</summary>
+    public static Loan Rehydrate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+        RepaymentSchedule schedule, LoanState state, long version) =>
+        new(id, borrower, principal, rate, term, schedule, state) { Version = version };
+
+    /// <summary>Called by persistence after a successful save with the version now stored (ADR-0019).</summary>
+    public void MarkPersisted(long storedVersion) => Version = storedVersion;
 
     public static Loan Originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
         DateOnly firstDue)

@@ -157,7 +157,7 @@ public sealed class ProblemDetailsAdviceTest : IDisposable
     private static DomainException CreateInstance(Type type)
     {
         var constructor = type.GetConstructors().Single();
-        var args = constructor.GetParameters().Select(_ => (object)"x").ToArray();
+        var args = constructor.GetParameters().Select(p => p.ParameterType == typeof(long) ? (object)1L : "x").ToArray();
         return (DomainException)constructor.Invoke(args);
     }
 }

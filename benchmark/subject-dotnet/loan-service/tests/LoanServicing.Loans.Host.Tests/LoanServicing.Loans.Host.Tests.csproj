@@ -10,11 +10,15 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="NetArchTest.Rules" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Kafka" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
     <ProjectReference Include="../../src/LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
     <ProjectReference Include="../../src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Loans.Adapter.Persistence/LoanServicing.Loans.Adapter.Persistence.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Loans.Adapter.Messaging/LoanServicing.Loans.Adapter.Messaging.csproj" />
     <ProjectReference Include="../../src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj" />
   </ItemGroup>
   <ItemGroup>

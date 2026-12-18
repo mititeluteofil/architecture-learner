@@ -38,6 +38,8 @@ public sealed class ProblemDetailsExceptionHandler(IProblemDetailsService proble
                 var problem = ex switch
                 {
                     LoanNotFound => Problem(StatusCodes.Status404NotFound, "loan-not-found", "Loan not found", ex),
+                    ConcurrentModification => Problem(StatusCodes.Status409Conflict, "concurrent-modification",
+                        "Concurrent modification", ex),
                     IllegalTransition => Problem(StatusCodes.Status409Conflict, "illegal-transition",
                         "Illegal transition", ex),
                     CurrencyMismatch => Problem(StatusCodes.Status422UnprocessableEntity, "unprocessable-amount",

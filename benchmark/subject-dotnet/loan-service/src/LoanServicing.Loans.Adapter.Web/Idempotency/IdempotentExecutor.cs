@@ -16,12 +16,15 @@ public sealed class IdempotentExecutor
     private const int MaxKeyLength = 255;
 
     private readonly IIdempotencyStore _store;
+    private readonly ITransactionWrapper _transaction;
     private readonly JsonSerializerOptions _hashOptions;
     private readonly Lock[] _locks = new Lock[Stripes];
 
-    public IdempotentExecutor(IIdempotencyStore store, IOptions<JsonOptions> jsonOptions)
+    public IdempotentExecutor(IIdempotencyStore store, IOptions<JsonOptions> jsonOptions,
+        ITransactionWrapper transaction)
     {
         _store = store;
+        _transaction = transaction;
         // Jackson ignores unknown fields, so the generated AdditionalProperties must not change the hash.
         _hashOptions = new JsonSerializerOptions(jsonOptions.Value.JsonSerializerOptions)
         {
@@ -52,25 +55,29 @@ public sealed class IdempotentExecutor
         var hash = Hash(operation, request);
         lock (_locks[(uint)key.GetHashCode() % Stripes])
         {
-            var existing = _store.Find(key);
-            if (existing is not null)
+            // The lock stays outside the transaction so a replay waits for the first request's commit.
+            return _transaction.InTransaction(() =>
             {
-                if (existing.RequestHash != hash)
+                var existing = _store.Find(key);
+                if (existing is not null)
                 {
-                    throw new IdempotencyConflict(key);
+                    if (existing.RequestHash != hash)
+                    {
+                        throw new IdempotencyConflict(key);
+                    }
+
+                    return (ActionResult<T>)(ActionResult)existing.Response;
                 }
 
-                return (ActionResult)existing.Response;
-            }
+                var response = action();
+                var result = response.Result ?? new OkObjectResult(response.Value);
+                if (result is IStatusCodeActionResult { StatusCode: >= 200 and < 300 })
+                {
+                    _store.Save(key, new IIdempotencyStore.Entry(hash, result));
+                }
 
-            var response = action();
-            var result = response.Result ?? new OkObjectResult(response.Value);
-            if (result is IStatusCodeActionResult { StatusCode: >= 200 and < 300 })
-            {
-                _store.Save(key, new IIdempotencyStore.Entry(hash, result));
-            }
-
-            return response;
+                return response;
+            });
         }
     }
 

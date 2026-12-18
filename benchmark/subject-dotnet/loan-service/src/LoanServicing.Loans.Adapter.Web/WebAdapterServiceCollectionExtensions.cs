@@ -2,6 +2,7 @@ using LoanServicing.Loans.Adapter.Web.Idempotency;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LoanServicing.Loans.Adapter.Web;
 
@@ -31,6 +32,7 @@ public static class WebAdapterServiceCollectionExtensions
         services.AddScoped<Api.ILoansApiController, LoansController>();
         services.AddScoped<Api.IDelinquencyRunsApiController, DelinquencyRunsController>();
         services.AddSingleton<LoanWebMapper>();
+        services.TryAddSingleton<ITransactionWrapper>(TransactionWrapper.None);
         services.AddSingleton<IdempotentExecutor>();
 
         // Every 400 raised by the framework gets the validation type and code; traceId is not part of the contract.

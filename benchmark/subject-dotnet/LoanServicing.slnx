@@ -6,11 +6,15 @@
   <Folder Name="/loan-service/src/">
     <Project Path="loan-service/src/LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
     <Project Path="loan-service/src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
+    <Project Path="loan-service/src/LoanServicing.Loans.Adapter.Persistence/LoanServicing.Loans.Adapter.Persistence.csproj" />
+    <Project Path="loan-service/src/LoanServicing.Loans.Adapter.Messaging/LoanServicing.Loans.Adapter.Messaging.csproj" />
     <Project Path="loan-service/src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj" />
   </Folder>
   <Folder Name="/loan-service/tests/">
     <Project Path="loan-service/tests/LoanServicing.Loans.Application.Tests/LoanServicing.Loans.Application.Tests.csproj" />
     <Project Path="loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoanServicing.Loans.Adapter.Web.Tests.csproj" />
+    <Project Path="loan-service/tests/LoanServicing.Loans.Adapter.Persistence.Tests/LoanServicing.Loans.Adapter.Persistence.Tests.csproj" />
+    <Project Path="loan-service/tests/LoanServicing.Loans.Adapter.Messaging.Tests/LoanServicing.Loans.Adapter.Messaging.Tests.csproj" />
     <Project Path="loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj" />
   </Folder>
 </Solution>
