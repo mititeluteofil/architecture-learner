@@ -97,11 +97,11 @@
     },
     "by_bucket": {
       "index": 0,
-      "navigation": 1.1948464298169261,
-      "editing": 0.23755567783269269,
-      "verification": 0.1731625399967206,
+      "navigation": 1.036032027021006,
+      "editing": 0.6478846855860834,
+      "verification": 0.004844196692511302,
       "context_carry": 0.2296512,
-      "other": 0.1978673523536606
+      "other": 0.11467109070039962
     }
   },
   "overhead": {

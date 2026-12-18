@@ -103,9 +103,9 @@
     },
     "by_bucket": {
       "index": 0,
-      "navigation": 2.3647962394027275,
-      "editing": 0.23669761419542049,
-      "verification": 0.1467994403838685,
+      "navigation": 1.7878758237623416,
+      "editing": 0.937109761052685,
+      "verification": 0.023307709166990317,
       "context_carry": 0.4309313,
       "other": 0.168246706017983
     }

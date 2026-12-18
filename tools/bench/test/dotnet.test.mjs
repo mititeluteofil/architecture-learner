@@ -33,3 +33,14 @@ test('subagent messages do not count toward the turn cap', async () => {
   assert.equal(isMainTurn({ type: 'assistant', message: { id: 'm2' }, parent_tool_use_id: 'toolu_1' }), false);
   assert.equal(isMainTurn({ type: 'user', message: { id: 'm3' } }), false);
 });
+
+test('shell writes count as editing, dotnet build/test as verification, PowerShell like Bash', async () => {
+  const { classifyTurn } = await import('../src/metrics.mjs');
+  const turn = (name, command) => ({ content: [{ type: 'tool_use', name, input: { command } }] });
+  assert.equal(classifyTurn(turn('Bash', "cat > src/A.cs <<'EOF'\nclass A {}\nEOF")), 'editing');
+  assert.equal(classifyTurn(turn('PowerShell', 'Set-Content -Path a.json -Value x')), 'editing');
+  assert.equal(classifyTurn(turn('Bash', 'dotnet build --nologo 2>&1 | tail -5')), 'verification');
+  assert.equal(classifyTurn(turn('PowerShell', 'dotnet test --nologo')), 'verification');
+  assert.equal(classifyTurn(turn('PowerShell', 'Get-ChildItem src')), 'navigation');
+  assert.equal(classifyTurn(turn('Bash', 'ls src > /dev/null')), 'navigation');
+});

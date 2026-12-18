@@ -12,11 +12,15 @@
     "phases": {
       "plan": {
         "model": "claude-opus-5-5",
-        "effort": "high"
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 233135
       },
       "impl": {
         "model": "claude-sonnet-5-5",
-        "effort": "medium"
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 364281
       }
     },
     "problems": []
@@ -246,9 +250,9 @@
     },
     "by_bucket": {
       "index": 0,
-      "navigation": 5.887923007686867,
-      "editing": 0.2726140287530863,
-      "verification": 1.434750079687912,
+      "navigation": 4.025414171733761,
+      "editing": 3.053106726460409,
+      "verification": 0.5167662179336937,
       "context_carry": 3.205599,
       "other": 0.19322988387213513
     }
