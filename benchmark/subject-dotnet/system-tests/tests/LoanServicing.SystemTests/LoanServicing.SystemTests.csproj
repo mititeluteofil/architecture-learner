@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <!-- Both services in one process, each in its own host, against one Postgres (two schemas, two users) and one Kafka
+       broker (ADR-0022, ADR-0024). Only tests live here; the services come in as project references. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Kafka" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
+    <ProjectReference Include="../../../payments-service/src/LoanServicing.PaymentsBootstrap/LoanServicing.PaymentsBootstrap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <None Include="../../../contracts/pact/payments-client-payments-service.json" Link="contracts/pact/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../infra/docker/db/init/01-schemas.sql" Link="init/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../infra/docker/db/migrations/loan/*.sql" Link="migrations/loan/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../infra/docker/db/migrations/payments/*.sql" Link="migrations/payments/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -35,6 +35,8 @@ public sealed class ProblemDetailsAdvice : IExceptionFilter
             currencyMismatch: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message),
             invalidAmount: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message)),
         IdempotencyConflict conflict => Problem.Of(422, "idempotency-conflict", "idempotency-conflict", conflict.Message),
+        PaymentsMoved moved => Problem.Of(410, "payments-moved", "payments-moved", moved.Message)
+            .With("replacement", "POST /v1/payments"),
         ConcurrentModification c => Problem.Of(409, "concurrent-modification", "concurrent-modification", c.Message),
         // A missing argument is a bug (a NullPointerException in Java), not bad input.
         ArgumentNullException => Unexpected(e),

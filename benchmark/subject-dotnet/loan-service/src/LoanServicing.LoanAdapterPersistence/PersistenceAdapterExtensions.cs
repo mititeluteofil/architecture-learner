@@ -19,6 +19,8 @@ public static class PersistenceAdapterExtensions
         services.AddSingleton<ILoanRepository, JdbcLoanRepository>();
         services.AddSingleton<ILoanEventPublisher, OutboxWriter>();
         services.AddSingleton<IOutboxStore, JdbcOutboxStore>();
+        services.AddSingleton<IInbox, JdbcInbox>();
+        services.AddSingleton<ILoanReplyPublisher, ReplyOutboxWriter>();
         services.AddSingleton<IIdempotencyStore>(provider => new JdbcIdempotencyStore(
             provider.GetRequiredService<JdbcClient>(),
             provider.GetRequiredService<TransactionTemplate>(),

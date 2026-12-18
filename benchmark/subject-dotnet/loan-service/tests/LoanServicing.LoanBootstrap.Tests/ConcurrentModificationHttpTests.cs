@@ -3,13 +3,15 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
+using LoanServicing.LoanApplication.Error;
+using LoanServicing.LoanApplication.Port.In;
 using LoanServicing.LoanApplication.Port.Out;
 using LoanServicing.LoanDomain.Model;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LoanServicing.LoanBootstrap.Tests;
 
-/// <summary>ADR-0019 over HTTP: a lost race is a 409 Problem Details, and retried parallel payments lose nothing.</summary>
+/// <summary>ADR-0019 against the real database: a lost race is a <see cref="ConcurrentModification"/> and changes nothing, and retried parallel payments lose nothing.</summary>
 public sealed class ConcurrentModificationHttpTests : IDisposable
 {
     /// <summary>
@@ -65,6 +67,17 @@ public sealed class ConcurrentModificationHttpTests : IDisposable
         return request;
     }
 
+    private static readonly Currency Eur = Currency.GetInstance("EUR");
+    private static readonly Currency Usd = Currency.GetInstance("USD");
+
+    /// <summary>Payments no longer come in over HTTP since P6: they go through the use case the command handler runs.</summary>
+    private void Pay(string location, string amount, Currency currency)
+    {
+        var id = new LoanId(Guid.Parse(location[(location.LastIndexOf('/') + 1)..]));
+        _factory.Services.GetRequiredService<IApplyPayment>().Execute(new IApplyPayment.Command(
+            id, PaymentId.NewId(), new Money(decimal.Parse(amount, CultureInfo.InvariantCulture), currency)));
+    }
+
     private static string Payment(string amount, string currency) => "{\"amount\":{\"amount\":\"" + amount + "\",\"currency\":\"" + currency + "\"}}";
 
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
@@ -96,44 +109,58 @@ public sealed class ConcurrentModificationHttpTests : IDisposable
     }
 
     [Fact]
-    public async Task a_lost_race_is_409_problem_details_and_changes_nothing()
+    public async Task the_old_payment_route_is_410_and_changes_nothing()
     {
         string location = await ActiveLoan();
+
+        HttpResponseMessage gone = await _client.SendAsync(Request(location + "/payments", "gone-" + Guid.NewGuid(), Payment("100.00", "EUR")));
+
+        gone.StatusCode.Should().Be(HttpStatusCode.Gone);
+        Json(await gone.Content.ReadAsStringAsync()).GetProperty("type").GetString().Should().Be("/problems/payments-moved");
+        (await TotalPaid(location)).Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task a_lost_race_is_a_concurrent_modification_and_changes_nothing()
+    {
+        string location = await ActiveLoan();
+        // Another thread, so the winner has its own transaction like a concurrent request would. The execution
+        // context does not flow into it: otherwise it would join the ambient transaction of the outer payment.
         _rates.Set(() =>
         {
-            using HttpResponseMessage inner = _blocking.Send(Request(location + "/payments", "inner-" + Guid.NewGuid(), Payment("100.00", "EUR")));
-            inner.StatusCode.Should().Be(HttpStatusCode.OK);
+            Task winner;
+            using (ExecutionContext.SuppressFlow())
+            {
+                winner = Task.Run(() => Pay(location, "100.00", Eur));
+            }
+
+            winner.GetAwaiter().GetResult();
         });
 
-        HttpResponseMessage lost = await _client.SendAsync(Request(location + "/payments", "outer-" + Guid.NewGuid(), Payment("10.00", "USD")));
+        FluentActions.Invoking(() => Pay(location, "10.00", Usd)).Should().Throw<ConcurrentModification>();
 
-        lost.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        lost.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
-        JsonElement problem = Json(await lost.Content.ReadAsStringAsync());
-        problem.GetProperty("type").GetString().Should().Be("/problems/concurrent-modification");
-        problem.GetProperty("status").GetInt32().Should().Be(409);
-        problem.GetProperty("code").GetString().Should().Be("concurrent-modification");
         // Only the winner's 100.00 is stored.
         (await TotalPaid(location)).Should().Be(100.00m);
     }
 
     [Fact]
-    public async Task parallel_payments_retried_on_409_leave_the_right_balance()
+    public async Task parallel_payments_retried_on_conflict_leave_the_right_balance()
     {
         string location = await ActiveLoan();
         const int payers = 6;
-        Task[] tasks = Enumerable.Range(0, payers).Select(_ => Task.Run(async () =>
+        Task[] tasks = Enumerable.Range(0, payers).Select(_ => Task.Run(() =>
         {
-            string key = "parallel-" + Guid.NewGuid();
             for (int attempt = 0; attempt < 100; attempt++)
             {
-                HttpStatusCode status = (await _client.SendAsync(Request(location + "/payments", key, Payment("20.00", "EUR")))).StatusCode;
-                if (status == HttpStatusCode.OK)
+                try
                 {
+                    Pay(location, "20.00", Eur);
                     return;
                 }
-
-                status.Should().Be(HttpStatusCode.Conflict);
+                catch (ConcurrentModification)
+                {
+                    // Lost the race: try again.
+                }
             }
 
             throw new InvalidOperationException("payment never went through");

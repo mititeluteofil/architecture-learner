@@ -5,6 +5,9 @@ using System.Text.Json.Nodes;
 using Confluent.Kafka;
 using FluentAssertions;
 using Json.Schema;
+using LoanServicing.LoanApplication.Port.In;
+using LoanServicing.LoanDomain.Model;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LoanServicing.LoanBootstrap.Tests;
 
@@ -62,10 +65,14 @@ public sealed class OutboxRelayKafkaTests : IDisposable
         HttpResponseMessage created = await Post("/v1/loans", Guid.NewGuid().ToString(), originate);
         string location = created.Headers.Location!.OriginalString;
         await Post(location + "/activation", null, null);
-        const string payment = "{\"amount\":{\"amount\":\"100.00\",\"currency\":\"EUR\"}}";
-        await Post(location + "/payments", Guid.NewGuid().ToString(), payment);
-        await Post(location + "/payments", Guid.NewGuid().ToString(), payment);
-        return JsonNode.Parse(await created.Content.ReadAsStringAsync())!["id"]!.GetValue<string>();
+        // P6: payments no longer come in over HTTP; the use case is what the command handler runs.
+        string loanId = JsonNode.Parse(await created.Content.ReadAsStringAsync())!["id"]!.GetValue<string>();
+        var id = new LoanId(Guid.Parse(loanId));
+        var hundred = new Money(100.00m, Currency.GetInstance("EUR"));
+        var applyPayment = _factory.Services.GetRequiredService<IApplyPayment>();
+        applyPayment.Execute(new IApplyPayment.Command(id, PaymentId.NewId(), hundred));
+        applyPayment.Execute(new IApplyPayment.Command(id, PaymentId.NewId(), hundred));
+        return loanId;
     }
 
     [Fact]

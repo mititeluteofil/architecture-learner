@@ -1,29 +1,15 @@
-using LoanServicing.LoanApplication.Port.In;
-using LoanServicing.LoanDomain.Model;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Dto = LoanServicing.LoanAdapterWeb.Generated;
 
 namespace LoanServicing.LoanAdapterWeb;
 
+/// <summary>
+/// Payment intake moved to payments-service in P6 (ADR-0022). The route stays so old clients get a clear 410 with a
+/// Problem Details body, whatever they send.
+/// </summary>
 public sealed class PaymentsController : Dto.PaymentsControllerBase
 {
-    private readonly IApplyPayment _applyPayment;
-    private readonly IdempotentExecution _idempotent;
-
-    public PaymentsController(IApplyPayment applyPayment, IdempotentExecution idempotent)
-    {
-        _applyPayment = applyPayment;
-        _idempotent = idempotent;
-    }
-
-    public override Task<ActionResult<Dto.PaymentResult>> ApplyPayment(Guid loanId, string idempotency_Key, Dto.PaymentRequest body)
-    {
-        LoanId id = LoanMapper.LoanId(loanId);
-        Money amount = LoanMapper.ToMoney(body.Amount!);
-        return Task.FromResult<ActionResult<Dto.PaymentResult>>(_idempotent.Run("payment:" + id, idempotency_Key, body, () =>
-            new Reply(
-                StatusCodes.Status200OK,
-                LoanMapper.ToDto(_applyPayment.Execute(new IApplyPayment.Command(id, PaymentId.NewId(), amount))))));
-    }
+    // NSwag marks the deprecated operation [Obsolete]; the override has to carry it, as warnings are errors.
+    [Obsolete("Removed in P6; payments are taken by payments-service")]
+    public override Task<IActionResult> ApplyPayment(Guid loanId, string? idempotency_Key) => throw new PaymentsMoved();
 }

@@ -124,7 +124,7 @@ public class LoanServiceArchitectureTests
 
         PortNamespaces
             .SelectMany(ns => Types.InAssemblies(All).That().ResideInNamespace(ns).And().AreNotNested().GetTypes())
-            .Should().HaveCount(11);
+            .Should().HaveCount(14);
     }
 
     [Fact]

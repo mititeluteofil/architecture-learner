@@ -1,0 +1,96 @@
+{
+  "consumer": {
+    "name": "loan-service"
+  },
+  "provider": {
+    "name": "payments-service"
+  },
+  "interactions": [
+    {
+      "type": "Asynchronous/Messages",
+      "key": "apply_payment_to_loan",
+      "description": "apply_payment_to_loan",
+      "contents": {
+        "content": {
+          "id": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a10",
+          "type": "payments.ApplyPaymentToLoan.v1",
+          "source": "/payments-service",
+          "subject": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+          "time": "2030-01-10T10:00:00Z",
+          "dataschema": "https://schemas.loan-servicing.example/events/payments/ApplyPaymentToLoan.v1.json",
+          "data": {
+            "sagaId": "0190a1b2-c3d4-4e5f-8a9b-0c1d2e3f4a11",
+            "commandId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a12",
+            "paymentId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c",
+            "loanId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "amount": {
+              "amount": "400.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2030-01-10"
+          }
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "topic": "loan.commands.v1"
+      },
+      "matchingRules": {
+        "body": {
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z"
+              }
+            ]
+          },
+          "$.data.sagaId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.commandId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.paymentId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  }
+}

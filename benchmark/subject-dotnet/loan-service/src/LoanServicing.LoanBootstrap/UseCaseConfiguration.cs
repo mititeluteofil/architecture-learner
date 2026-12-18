@@ -39,6 +39,14 @@ public static class UseCaseConfiguration
         services.AddSingleton<IApplyPayment>(p => new Apply(p.GetRequiredService<TransactionBoundary>(), new ApplyPaymentService(
             p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
             p.GetRequiredService<IExchangeRates>(), p.GetRequiredService<TimeProvider>())));
+        // One transaction for inbox, loan, events and reply, around the plain service: if IApplyPayment were its own
+        // transactional wrapper here, a refused payment would still be a rollback of the shared work (ADR-0024).
+        services.AddSingleton<IHandleApplyPaymentCommand>(p => new HandleApplyPayment(p.GetRequiredService<TransactionBoundary>(),
+            new HandleApplyPaymentCommandService(
+                p.GetRequiredService<IInbox>(),
+                new ApplyPaymentService(p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
+                    p.GetRequiredService<IExchangeRates>(), p.GetRequiredService<TimeProvider>()),
+                p.GetRequiredService<ILoanReplyPublisher>())));
         services.AddSingleton<IEvaluateDelinquency>(p => new Evaluate(p.GetRequiredService<TransactionBoundary>(), new EvaluateDelinquencyService(
             p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
             p.GetRequiredService<TimeProvider>(), p.GetRequiredService<DelinquencyPolicy>())));
@@ -69,6 +77,15 @@ public static class UseCaseConfiguration
     private sealed class Apply(TransactionBoundary tx, IApplyPayment service) : IApplyPayment
     {
         public PaymentApplication Execute(IApplyPayment.Command command) => tx.Required(() => service.Execute(command));
+    }
+
+    private sealed class HandleApplyPayment(TransactionBoundary tx, IHandleApplyPaymentCommand service) : IHandleApplyPaymentCommand
+    {
+        public void Handle(IHandleApplyPaymentCommand.Command command) => tx.Required<object?>(() =>
+        {
+            service.Handle(command);
+            return null;
+        });
     }
 
     private sealed class Evaluate(TransactionBoundary tx, IEvaluateDelinquency service) : IEvaluateDelinquency

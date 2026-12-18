@@ -198,7 +198,7 @@ public sealed class WebAdapterContractTests : IDisposable
     [Fact]
     public async Task an_unknown_currency_problem_has_no_detail()
     {
-        string text = await (await _web.Post($"/v1/loans/{LoanText}/payments", "{\"amount\":{\"amount\":\"1.00\",\"currency\":\"ZZZ\"}}", _web.Key)).Content.ReadAsStringAsync();
+        string text = await (await _web.Post("/v1/loans", Originate.Replace("EUR", "ZZZ"), _web.Key)).Content.ReadAsStringAsync();
 
         text.Should().NotContain("detail").And.Contain("\"code\":\"validation\"");
     }

@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "dgSpecHash": "1gR4P0nH1aI=",
+  "success": true,
+  "projectFilePath": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanBootstrap\\LoanServicing.LoanBootstrap.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mtoma\\.nuget\\packages\\confluent.kafka\\2.16.0\\confluent.kafka.2.16.0.nupkg.sha512",
+    "C:\\Users\\mtoma\\.nuget\\packages\\dbup-core\\6.1.1\\dbup-core.6.1.1.nupkg.sha512",
+    "C:\\Users\\mtoma\\.nuget\\packages\\dbup-postgresql\\7.0.1\\dbup-postgresql.7.0.1.nupkg.sha512",
+    "C:\\Users\\mtoma\\.nuget\\packages\\librdkafka.redist\\2.16.0\\librdkafka.redist.2.16.0.nupkg.sha512",
+    "C:\\Users\\mtoma\\.nuget\\packages\\npgsql\\10.0.4\\npgsql.10.0.4.nupkg.sha512"
+  ],
+  "logs": []
+}

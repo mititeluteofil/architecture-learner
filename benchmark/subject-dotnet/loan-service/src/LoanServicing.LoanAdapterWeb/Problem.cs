@@ -20,10 +20,16 @@ internal sealed record Problem(int Status, string Type, string? Detail, string? 
         [405] = "Method Not Allowed",
         [406] = "Not Acceptable",
         [409] = "Conflict",
+        [410] = "Gone",
         [415] = "Unsupported Media Type",
         [422] = "Unprocessable Entity",
         [500] = "Internal Server Error",
     };
+
+    /// <summary>Extension members written after <c>code</c>, in order.</summary>
+    internal IReadOnlyList<KeyValuePair<string, string>> Extras { get; init; } = [];
+
+    internal Problem With(string name, string value) => this with { Extras = [.. Extras, new(name, value)] };
 
     internal const string Blank = "about:blank";
 
@@ -57,6 +63,11 @@ internal sealed record Problem(int Status, string Type, string? Detail, string? 
             if (Code is not null)
             {
                 writer.WriteString("code", Code);
+            }
+
+            foreach ((string name, string value) in Extras)
+            {
+                writer.WriteString(name, value);
             }
 
             writer.WriteEndObject();

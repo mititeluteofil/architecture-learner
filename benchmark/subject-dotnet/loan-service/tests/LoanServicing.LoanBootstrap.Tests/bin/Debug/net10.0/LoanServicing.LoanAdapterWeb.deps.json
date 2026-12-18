@@ -1,0 +1,55 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "LoanServicing.LoanAdapterWeb/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanApplication": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanAdapterWeb.dll": {}
+        }
+      },
+      "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanDomain": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanApplication.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+        "runtime": {
+          "LoanServicing.LoanDomain.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "LoanServicing.LoanAdapterWeb/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

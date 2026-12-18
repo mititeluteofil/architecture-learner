@@ -1,0 +1,71 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "LoanServicing.LoanAdapterPersistence/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanApplication": "0.2.0-SNAPSHOT",
+          "Npgsql": "10.0.4"
+        },
+        "runtime": {
+          "LoanServicing.LoanAdapterPersistence.dll": {}
+        }
+      },
+      "Npgsql/10.0.4": {
+        "runtime": {
+          "lib/net10.0/Npgsql.dll": {
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
+          }
+        }
+      },
+      "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanDomain": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanApplication.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+        "runtime": {
+          "LoanServicing.LoanDomain.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "LoanServicing.LoanAdapterPersistence/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Npgsql/10.0.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+      "path": "npgsql/10.0.4",
+      "hashPath": "npgsql.10.0.4.nupkg.sha512"
+    },
+    "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

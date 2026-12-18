@@ -1,0 +1,31 @@
+{
+  "runtime": "Net100",
+  "defaultVariables": null,
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "../../../contracts/openapi/payments-api.yaml",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpController": {
+      "controllerBaseClass": "Microsoft.AspNetCore.Mvc.ControllerBase",
+      "controllerStyle": "Abstract",
+      "controllerTarget": "AspNetCore",
+      "useActionResultType": true,
+      "generateModelValidationAttributes": true,
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "jsonLibrary": "SystemTextJson",
+      "dateType": "System.DateOnly",
+      "generateNullableReferenceTypes": true,
+      "generateOptionalPropertiesAsNullable": true,
+      "generateJsonMethods": false,
+      "generateResponseClasses": false,
+      "namespace": "LoanServicing.PaymentsAdapterWeb.Generated",
+      "className": "{controller}",
+      "templateDirectory": "CodeGen",
+      "newLineBehavior": "LF",
+      "output": "obj/Generated/PaymentsApi.g.cs"
+    }
+  }
+}

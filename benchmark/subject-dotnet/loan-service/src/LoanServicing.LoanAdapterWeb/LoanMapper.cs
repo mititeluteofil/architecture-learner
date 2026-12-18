@@ -61,19 +61,6 @@ internal static class LoanMapper
         Installments = loan.Schedule.Installments.Select(ToDto).ToList(),
     };
 
-    internal static Dto.PaymentResult ToDto(PaymentApplication payment) => new()
-    {
-        PaymentId = payment.PaymentId.Value,
-        Applied = ToDto(payment.Applied),
-        Excess = ToDto(payment.Excess),
-        Lines = payment.Lines.Select(line => new Dto.InstallmentAllocation
-        {
-            InstallmentNumber = line.InstallmentNumber,
-            Interest = ToDto(line.Interest),
-            Principal = ToDto(line.Principal),
-        }).ToList(),
-    };
-
     private static Dto.Installment ToDto(Installment i) => new()
     {
         Number = i.Number,

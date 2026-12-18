@@ -1,4 +1,5 @@
 using Confluent.Kafka;
+using LoanServicing.LoanApplication.Port.In;
 using LoanServicing.LoanApplication.Port.Out;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace LoanServicing.LoanAdapterMessaging;
 
 /// <summary>
-/// Entry point for the host: <c>AddLoanMessagingAdapter</c> gives it the relay and the janitor. Both services return at
+/// Entry point for the host: <c>AddLoanMessagingAdapter</c> gives it the relay, the janitor and the command listener. The host must also register <see cref="IHandleApplyPaymentCommand"/>. Both services return at
 /// once when <see cref="MessagingSettings.Enabled"/> is false, for tests and tools that run without a broker. The host
 /// must register <see cref="IOutboxStore"/> and a <see cref="TimeProvider"/>.
 /// </summary>
@@ -33,10 +34,13 @@ public static class MessagingAdapterExtensions
             provider.GetRequiredService<IOutboxStore>(),
             provider.GetRequiredService<IEventSender>(),
             provider.GetRequiredService<EventEnvelopeSerializer>(),
-            KafkaTopics.LoanEvents,
+            (Func<IOutboxStore.OutboxMessage, string>)KafkaTopics.TopicFor,
             provider.GetRequiredService<ILogger<OutboxRelay>>()));
         services.AddSingleton<OutboxJanitor>();
+        // The host registers IHandleApplyPaymentCommand; the listener is built on first use.
+        services.AddSingleton<LoanCommandsListener>();
         services.AddHostedService<OutboxRelayService>();
+        services.AddHostedService<LoanCommandsListenerService>();
         services.AddHostedService<OutboxJanitorService>();
         return services;
     }

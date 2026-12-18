@@ -34,7 +34,11 @@ internal static class KafkaSupport
     }
 
     /// <summary>Reads <c>loan.events.v1</c> from the start until <paramref name="done"/> accepts what was read, or the time is up.</summary>
-    internal static List<ConsumeResult<string, string>> Consume(Func<List<ConsumeResult<string, string>>, bool> done, TimeSpan timeout)
+    internal static List<ConsumeResult<string, string>> Consume(Func<List<ConsumeResult<string, string>>, bool> done, TimeSpan timeout) =>
+        Consume(Topic, done, timeout);
+
+    /// <summary>Reads <paramref name="topic"/> from the start until <paramref name="done"/> accepts what was read, or the time is up.</summary>
+    internal static List<ConsumeResult<string, string>> Consume(string topic, Func<List<ConsumeResult<string, string>>, bool> done, TimeSpan timeout)
     {
         var records = new List<ConsumeResult<string, string>>();
         var config = new ConsumerConfig
@@ -45,7 +49,7 @@ internal static class KafkaSupport
             EnableAutoCommit = false,
         };
         using IConsumer<string, string> consumer = new ConsumerBuilder<string, string>(config).Build();
-        consumer.Subscribe(Topic);
+        consumer.Subscribe(topic);
         DateTime deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline && !done(records))
         {
@@ -68,6 +72,14 @@ internal static class KafkaSupport
         }
 
         return records;
+    }
+
+    /// <summary>Sends one record and waits for the broker's ack.</summary>
+    internal static void Send(string topic, string key, string value)
+    {
+        var config = new ProducerConfig { BootstrapServers = BootstrapServers };
+        using IProducer<string, string> producer = new ProducerBuilder<string, string>(config).Build();
+        producer.ProduceAsync(topic, new Message<string, string> { Key = key, Value = value }).GetAwaiter().GetResult();
     }
 
     internal static JsonNode Envelope(ConsumeResult<string, string> record) => JsonNode.Parse(record.Message.Value)!;

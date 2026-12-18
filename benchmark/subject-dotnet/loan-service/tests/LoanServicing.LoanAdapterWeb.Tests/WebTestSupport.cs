@@ -36,7 +36,6 @@ internal sealed class WebTestSupport : IDisposable
                     services.AddSingleton(GetLoan);
                     services.AddSingleton(ActivateLoan);
                     services.AddSingleton(CloseLoan);
-                    services.AddSingleton(ApplyPayment);
                     services.AddSingleton(EvaluateDelinquency);
                     services.AddSingleton<IIdempotencyStore>(new MapBackedStore());
                 })
@@ -54,8 +53,6 @@ internal sealed class WebTestSupport : IDisposable
     internal IActivateLoan ActivateLoan { get; } = Substitute.For<IActivateLoan>();
 
     internal ICloseLoan CloseLoan { get; } = Substitute.For<ICloseLoan>();
-
-    internal IApplyPayment ApplyPayment { get; } = Substitute.For<IApplyPayment>();
 
     internal IEvaluateDelinquency EvaluateDelinquency { get; } = Substitute.For<IEvaluateDelinquency>();
 

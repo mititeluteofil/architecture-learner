@@ -107,30 +107,16 @@ paths:
     post:
       tags: [payments]
       operationId: applyPayment
-      summary: Apply a payment to a loan
+      deprecated: true
+      summary: Removed in P6; payments are taken by payments-service
+      description: |
+        Always answers 410 Gone with the problem type `/problems/payments-moved`. Use `POST /v1/payments`
+        on payments-service (contracts/openapi/payments-api.yaml). Header and body are ignored.
       parameters:
         - $ref: '#/components/parameters/LoanId'
-        - $ref: '#/components/parameters/IdempotencyKeyRequired'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PaymentRequest'
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
-        '200':
-          description: How the payment was applied
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaymentResult'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '404':
-          $ref: '#/components/responses/Problem'
-        '409':
-          $ref: '#/components/responses/Problem'
-        '422':
+        '410':
           $ref: '#/components/responses/Problem'
   /v1/loans/{loanId}/closure:
     post:
@@ -314,38 +300,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Installment'
-    PaymentRequest:
-      type: object
-      required: [amount]
-      properties:
-        amount:
-          $ref: '#/components/schemas/Money'
-    InstallmentAllocation:
-      type: object
-      required: [installmentNumber, interest, principal]
-      properties:
-        installmentNumber:
-          type: integer
-          format: int32
-        interest:
-          $ref: '#/components/schemas/Money'
-        principal:
-          $ref: '#/components/schemas/Money'
-    PaymentResult:
-      type: object
-      required: [paymentId, applied, excess, lines]
-      properties:
-        paymentId:
-          type: string
-          format: uuid
-        applied:
-          $ref: '#/components/schemas/Money'
-        excess:
-          $ref: '#/components/schemas/Money'
-        lines:
-          type: array
-          items:
-            $ref: '#/components/schemas/InstallmentAllocation'
     DelinquencyRunRequest:
       type: object
       required: [loanId]

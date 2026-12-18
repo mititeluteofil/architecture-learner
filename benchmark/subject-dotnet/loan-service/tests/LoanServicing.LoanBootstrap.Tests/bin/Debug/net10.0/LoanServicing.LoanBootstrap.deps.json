@@ -1,0 +1,316 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "LoanServicing.LoanBootstrap/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanAdapterMessaging": "0.2.0-SNAPSHOT",
+          "LoanServicing.LoanAdapterPersistence": "0.2.0-SNAPSHOT",
+          "LoanServicing.LoanAdapterWeb": "0.2.0-SNAPSHOT",
+          "dbup-postgresql": "7.0.1"
+        },
+        "runtime": {
+          "LoanServicing.LoanBootstrap.dll": {}
+        }
+      },
+      "Confluent.Kafka/2.16.0": {
+        "dependencies": {
+          "librdkafka.redist": "2.16.0"
+        },
+        "runtime": {
+          "lib/net10.0/Confluent.Kafka.dll": {
+            "assemblyVersion": "2.16.0.0",
+            "fileVersion": "2.16.0.0"
+          }
+        }
+      },
+      "dbup-core/6.1.1": {
+        "runtime": {
+          "lib/netstandard2.0/dbup-core.dll": {
+            "assemblyVersion": "6.1.1.0",
+            "fileVersion": "6.1.1.0"
+          }
+        }
+      },
+      "dbup-postgresql/7.0.1": {
+        "dependencies": {
+          "Npgsql": "10.0.4",
+          "dbup-core": "6.1.1"
+        },
+        "runtime": {
+          "lib/net8.0/dbup-postgresql.dll": {
+            "assemblyVersion": "7.0.1.0",
+            "fileVersion": "7.0.1.0"
+          }
+        }
+      },
+      "librdkafka.redist/2.16.0": {
+        "runtimeTargets": {
+          "runtimes/linux-arm64/native/alpine-librdkafka.so": {
+            "rid": "linux-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-arm64/native/librdkafka.so": {
+            "rid": "linux-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-s390x/native/librdkafka.so": {
+            "rid": "linux-s390x",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-x64/native/alpine-librdkafka.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-x64/native/centos8-librdkafka.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-x64/native/librdkafka.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-arm64/native/librdkafka.dylib": {
+            "rid": "osx-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/librdkafka.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/libcrypto-3-x64.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "3.6.3.0"
+          },
+          "runtimes/win-x64/native/libcurl.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "8.21.0.0"
+          },
+          "runtimes/win-x64/native/librdkafka.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/librdkafkacpp.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/libssl-3-x64.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "3.6.3.0"
+          },
+          "runtimes/win-x64/native/msvcp140.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "14.40.33816.0"
+          },
+          "runtimes/win-x64/native/vcruntime140.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "14.40.33816.0"
+          },
+          "runtimes/win-x64/native/z.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "1.3.2.0"
+          },
+          "runtimes/win-x64/native/zstd.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "1.5.7.0"
+          },
+          "runtimes/win-x86/native/libcrypto-3.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "3.6.3.0"
+          },
+          "runtimes/win-x86/native/libcurl.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "8.21.0.0"
+          },
+          "runtimes/win-x86/native/librdkafka.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/librdkafkacpp.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/libssl-3.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "3.6.3.0"
+          },
+          "runtimes/win-x86/native/msvcp140.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "14.40.33816.0"
+          },
+          "runtimes/win-x86/native/vcruntime140.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "14.40.33816.0"
+          },
+          "runtimes/win-x86/native/z.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "1.3.2.0"
+          },
+          "runtimes/win-x86/native/zstd.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "1.5.7.0"
+          }
+        }
+      },
+      "Npgsql/10.0.4": {
+        "runtime": {
+          "lib/net10.0/Npgsql.dll": {
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
+          }
+        }
+      },
+      "LoanServicing.LoanAdapterMessaging/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "Confluent.Kafka": "2.16.0",
+          "LoanServicing.LoanApplication": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanAdapterMessaging.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanAdapterPersistence/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanApplication": "0.2.0-SNAPSHOT",
+          "Npgsql": "10.0.4"
+        },
+        "runtime": {
+          "LoanServicing.LoanAdapterPersistence.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanAdapterWeb/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanApplication": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanAdapterWeb.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+        "dependencies": {
+          "LoanServicing.LoanDomain": "0.2.0-SNAPSHOT"
+        },
+        "runtime": {
+          "LoanServicing.LoanApplication.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      },
+      "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+        "runtime": {
+          "LoanServicing.LoanDomain.dll": {
+            "assemblyVersion": "0.2.0.0",
+            "fileVersion": "0.2.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "LoanServicing.LoanBootstrap/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Confluent.Kafka/2.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-BREXaSYr9BrXpaJ7S4TTSIhI6q5amIjxoxJGbvKLQjAG/08hs223UDt60j42JdCgtD+aFYuduG/oP/tHqNJt8w==",
+      "path": "confluent.kafka/2.16.0",
+      "hashPath": "confluent.kafka.2.16.0.nupkg.sha512"
+    },
+    "dbup-core/6.1.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-kgpuyJVEFJHoIj/slnc994Go88aoeZqNDfGHDBr4sh7CsEWwJhOTCt/FJqO4ziUImL5L0NEY0kxxOiNgPKI2Fw==",
+      "path": "dbup-core/6.1.1",
+      "hashPath": "dbup-core.6.1.1.nupkg.sha512"
+    },
+    "dbup-postgresql/7.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mRnmENWWPuuMZ538gOd1mZnzucx6FQk0anmw3EABjGfcbp24FDb9QdGepYrDiaM8K9s5/gd49+5cmBOlniH/lg==",
+      "path": "dbup-postgresql/7.0.1",
+      "hashPath": "dbup-postgresql.7.0.1.nupkg.sha512"
+    },
+    "librdkafka.redist/2.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-cr/wX7+G/rqOwN88Imxxco+OMGG6XslgSFh9xMb3utHY7/iWfssD2AY9MF7rsGdGm+mGuRw+1IQ+Zslris9IoQ==",
+      "path": "librdkafka.redist/2.16.0",
+      "hashPath": "librdkafka.redist.2.16.0.nupkg.sha512"
+    },
+    "Npgsql/10.0.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+      "path": "npgsql/10.0.4",
+      "hashPath": "npgsql.10.0.4.nupkg.sha512"
+    },
+    "LoanServicing.LoanAdapterMessaging/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanAdapterPersistence/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanAdapterWeb/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanApplication/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "LoanServicing.LoanDomain/0.2.0-SNAPSHOT": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

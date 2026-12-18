@@ -2,6 +2,9 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
+using LoanServicing.LoanApplication.Port.In;
+using LoanServicing.LoanDomain.Model;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LoanServicing.LoanBootstrap.Tests;
 
@@ -65,18 +68,20 @@ public sealed class LoanServiceEndToEndTests : IDisposable
         activated.StatusCode.Should().Be(HttpStatusCode.OK);
         Json(activatedBody).GetProperty("state").GetString().Should().Be("ACTIVE");
 
+        // P6: the HTTP route is gone (410); payments reach the loan through the command handler's use case.
         const string payment = "{\"amount\":{\"amount\":\"400.00\",\"currency\":\"EUR\"}}";
-        (HttpResponseMessage paid, string paidBody) = await Post(location + "/payments", "pay-1", payment);
-        paid.StatusCode.Should().Be(HttpStatusCode.OK);
-        Json(paidBody).GetProperty("applied").GetProperty("amount").GetString().Should().Be("400.00");
-        string paymentId = Json(paidBody).GetProperty("paymentId").GetString()!;
+        (HttpResponseMessage gone, string goneBody) = await Post(location + "/payments", "pay-1", payment);
+        gone.StatusCode.Should().Be(HttpStatusCode.Gone);
+        Json(goneBody).GetProperty("type").GetString().Should().Be("/problems/payments-moved");
+        Json(goneBody).GetProperty("code").GetString().Should().Be("payments-moved");
 
-        (_, string paidAgainBody) = await Post(location + "/payments", "pay-1", payment);
-        Json(paidAgainBody).GetProperty("paymentId").GetString().Should().Be(paymentId);
+        PaymentApplication applied = _factory.Services.GetRequiredService<IApplyPayment>().Execute(new IApplyPayment.Command(
+            new LoanId(Guid.Parse(loanId)), PaymentId.NewId(), new Money(400.00m, Currency.GetInstance("EUR"))));
+        applied.Applied.Amount.Should().Be(400.00m);
 
         JsonElement loan = Json(await _client.GetStringAsync(location));
         loan.GetProperty("principal").GetProperty("amount").GetString().Should().Be("1000.00");
-        // Applied once, not twice: 1000.00 minus 383.30 of principal paid (the rest of the 400.00 is interest).
+        // Applied once: 1000.00 minus 383.30 of principal paid (the rest of the 400.00 is interest).
         loan.GetProperty("outstanding").GetProperty("amount").GetString().Should().Be("616.70");
 
         JsonElement schedule = Json(await _client.GetStringAsync(location + "/schedule"));

@@ -117,11 +117,12 @@ public class LoanArchitectureTests
     }
 
     [Fact]
-    public void the_port_rules_cover_all_eleven_ports()
+    public void the_port_rules_cover_all_fourteen_ports()
     {
         // .NET only: a rule over zero types would pass without checking anything.
         Ports().Select(t => t.Name).Order(StringComparer.Ordinal).Should().Equal(
             "IActivateLoan", "IApplyPayment", "ICloseLoan", "IEvaluateDelinquency", "IExchangeRates",
-            "IGetLoan", "IIdempotencyStore", "ILoanEventPublisher", "ILoanRepository", "IOriginateLoan", "IOutboxStore");
+            "IGetLoan", "IHandleApplyPaymentCommand", "IIdempotencyStore", "IInbox", "ILoanEventPublisher", "ILoanReplyPublisher",
+            "ILoanRepository", "IOriginateLoan", "IOutboxStore");
     }
 }

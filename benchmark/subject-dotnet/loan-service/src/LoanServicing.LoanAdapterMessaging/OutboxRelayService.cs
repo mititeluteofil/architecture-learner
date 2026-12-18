@@ -1,5 +1,3 @@
-using Confluent.Kafka;
-using Confluent.Kafka.Admin;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -12,9 +10,7 @@ namespace LoanServicing.LoanAdapterMessaging;
 /// </summary>
 public sealed class OutboxRelayService : BackgroundService
 {
-    private const int TopicAttempts = 5;
-
-    private readonly IServiceProvider _services;
+        private readonly IServiceProvider _services;
     private readonly MessagingSettings _settings;
     private readonly ILogger<OutboxRelayService> _log;
 
@@ -33,7 +29,7 @@ public sealed class OutboxRelayService : BackgroundService
         }
 
         await Task.Yield();
-        await EnsureTopic(stoppingToken);
+        await TopicAdmin.Ensure(_settings, KafkaTopics.All(), _log, stoppingToken);
         var relay = _services.GetRequiredService<OutboxRelay>();
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -45,35 +41,6 @@ public sealed class OutboxRelayService : BackgroundService
             catch (OperationCanceledException)
             {
                 return;
-            }
-        }
-    }
-
-    private async Task EnsureTopic(CancellationToken stoppingToken)
-    {
-        using IAdminClient admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = _settings.BootstrapServers }).Build();
-        for (int attempt = 1; attempt <= TopicAttempts && !stoppingToken.IsCancellationRequested; attempt++)
-        {
-            try
-            {
-                await admin.CreateTopicsAsync([KafkaTopics.LoanEventsTopic()]);
-                return;
-            }
-            catch (CreateTopicsException e) when (e.Results.All(r => r.Error.Code == ErrorCode.TopicAlreadyExists))
-            {
-                return;
-            }
-            catch (Exception e) when (e is not OperationCanceledException)
-            {
-                _log.LogWarning(e, "Could not create topic {Topic} (attempt {Attempt} of {Max})", KafkaTopics.LoanEvents, attempt, TopicAttempts);
-                try
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
-                }
-                catch (OperationCanceledException)
-                {
-                    return;
-                }
             }
         }
     }

@@ -17,12 +17,11 @@ public sealed class ConcurrentModificationAdviceTests : IDisposable
     public void Dispose() => _web.Dispose();
 
     [Fact]
-    public async Task a_payment_that_loses_the_race_is_409()
+    public async Task an_activation_that_loses_the_race_is_409()
     {
-        _web.ApplyPayment.Execute(Arg.Any<IApplyPayment.Command>()).Returns(_ => throw new ConcurrentModification(new LoanId(Guid.Parse(Loan))));
+        _web.ActivateLoan.Execute(Arg.Any<IActivateLoan.Command>()).Returns(_ => throw new ConcurrentModification(new LoanId(Guid.Parse(Loan))));
 
-        HttpResponseMessage response = await _web.Post(
-            "/v1/loans/" + Loan + "/payments", "{\"amount\":{\"amount\":\"10.00\",\"currency\":\"EUR\"}}", Guid.NewGuid().ToString());
+        HttpResponseMessage response = await _web.Post("/v1/loans/" + Loan + "/activation");
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");

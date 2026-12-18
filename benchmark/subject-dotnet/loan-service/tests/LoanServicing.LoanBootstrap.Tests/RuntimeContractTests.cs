@@ -67,10 +67,14 @@ public class RuntimeContractTests
     {
         await using WebApplication defaults = LoanServiceApplication.Create([]);
         MessagingSettings standard = LoanSettings.Messaging(defaults.Configuration);
-        standard.Should().Be(new MessagingSettings(true, "localhost:9092", TimeSpan.FromMilliseconds(500), TimeSpan.FromHours(1)));
+        standard.Should().Be(new MessagingSettings(true, "localhost:9092", TimeSpan.FromMilliseconds(500), TimeSpan.FromHours(1),
+            "loan-service", TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30), 5, true, true));
 
         await using WebApplication custom = LoanServiceApplication.Create(
-            ["--LOAN_MESSAGING_ENABLED=false", "--loan.outbox.relay.interval=PT2S", "--LOAN_OUTBOX_JANITOR_INTERVAL=PT5M", "--KAFKA_BOOTSTRAP_SERVERS=kafka:9092"]);
-        LoanSettings.Messaging(custom.Configuration).Should().Be(new MessagingSettings(false, "kafka:9092", TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(5)));
+            ["--LOAN_MESSAGING_ENABLED=false", "--loan.outbox.relay.interval=PT2S", "--LOAN_OUTBOX_JANITOR_INTERVAL=PT5M", "--KAFKA_BOOTSTRAP_SERVERS=kafka:9092",
+                "--loan.messaging.commands.group-id=other", "--LOAN_MESSAGING_RETRY_INITIAL_INTERVAL=PT0.05S", "--loan.messaging.retry.max-interval=PT0.2S",
+                "--loan.messaging.retry.attempts=3", "--spring.kafka.admin.auto-create=false", "--spring.kafka.listener.auto-startup=false"]);
+        LoanSettings.Messaging(custom.Configuration).Should().Be(new MessagingSettings(false, "kafka:9092", TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(5),
+            "other", TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(200), 3, false, false));
     }
 }

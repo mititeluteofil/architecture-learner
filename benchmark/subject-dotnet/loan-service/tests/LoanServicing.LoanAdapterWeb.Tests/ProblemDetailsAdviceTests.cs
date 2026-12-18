@@ -11,7 +11,11 @@ namespace LoanServicing.LoanAdapterWeb.Tests;
 public sealed class ProblemDetailsAdviceTests : IDisposable
 {
     private const string Loan = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
-    private const string Payment = "{\"amount\":{\"amount\":\"10.00\",\"currency\":\"EUR\"}}";
+
+    /// <summary>A money value reaches the domain through the originate request, the only route that still takes one.</summary>
+    private const string Originate =
+        "{\"borrowerId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\",\"principal\":{\"amount\":\"10.00\",\"currency\":\"EUR\"},"
+        + "\"annualInterestRatePercent\":\"12\",\"termMonths\":3,\"firstDueDate\":\"2030-02-01\"}";
 
     private readonly WebTestSupport _web = new();
 
@@ -27,7 +31,7 @@ public sealed class ProblemDetailsAdviceTests : IDisposable
         json.GetProperty("code").GetString().Should().Be(code);
     }
 
-    private Task<HttpResponseMessage> Pay(string loanId, string body) => _web.Post($"/v1/loans/{loanId}/payments", body, _web.Key);
+    private Task<HttpResponseMessage> Post(string body) => _web.Post("/v1/loans", body, _web.Key);
 
     [Fact]
     public async Task loan_not_found_is_404()
@@ -46,27 +50,38 @@ public sealed class ProblemDetailsAdviceTests : IDisposable
     [Fact]
     public async Task currency_mismatch_is_422()
     {
-        _web.ApplyPayment.Execute(Arg.Any<IApplyPayment.Command>()).Throws(new CurrencyMismatch("USD vs EUR"));
-        await AssertProblem(await Pay(Loan, Payment), 422, "/problems/unprocessable-amount", "currency-mismatch");
+        _web.ActivateLoan.Execute(Arg.Any<IActivateLoan.Command>()).Throws(new CurrencyMismatch("USD vs EUR"));
+        await AssertProblem(await _web.Post($"/v1/loans/{Loan}/activation"), 422, "/problems/unprocessable-amount", "currency-mismatch");
     }
 
     [Fact]
     public async Task invalid_amount_is_422()
     {
-        _web.ApplyPayment.Execute(Arg.Any<IApplyPayment.Command>()).Throws(new InvalidAmount("Payment must be positive"));
-        await AssertProblem(await Pay(Loan, Payment), 422, "/problems/unprocessable-amount", "invalid-amount");
+        _web.ActivateLoan.Execute(Arg.Any<IActivateLoan.Command>()).Throws(new InvalidAmount("Payment must be positive"));
+        await AssertProblem(await _web.Post($"/v1/loans/{Loan}/activation"), 422, "/problems/unprocessable-amount", "invalid-amount");
+    }
+
+    [Fact]
+    public async Task the_removed_payment_route_is_410_with_a_pointer_to_payments_service()
+    {
+        await AssertProblem(await _web.Post($"/v1/loans/{Loan}/payments"), 410, "/problems/payments-moved", "payments-moved");
+
+        HttpResponseMessage response = await _web.Post($"/v1/loans/{Loan}/payments", "{\"anything\":true}", _web.Key);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Gone);
+        (await WebTestSupport.Json(response)).GetProperty("replacement").GetString().Should().Be("POST /v1/payments");
     }
 
     [Fact]
     public async Task negative_amount_is_rejected_by_the_domain_value_object_with_422()
     {
-        await AssertProblem(await Pay(Loan, Payment.Replace("10.00", "-5.00")), 422, "/problems/unprocessable-amount", "invalid-amount");
+        await AssertProblem(await Post(Originate.Replace("10.00", "-5.00")), 422, "/problems/unprocessable-amount", "invalid-amount");
     }
 
     [Fact]
     public async Task over_precise_amount_is_422()
     {
-        await AssertProblem(await Pay(Loan, Payment.Replace("10.00", "10.001")), 422, "/problems/unprocessable-amount", "invalid-amount");
+        await AssertProblem(await Post(Originate.Replace("10.00", "10.001")), 422, "/problems/unprocessable-amount", "invalid-amount");
     }
 
     [Fact]
@@ -83,13 +98,13 @@ public sealed class ProblemDetailsAdviceTests : IDisposable
     [Fact]
     public async Task numeric_amount_is_400()
     {
-        await AssertProblem(await Pay(Loan, "{\"amount\":{\"amount\":10.00,\"currency\":\"EUR\"}}"), 400, "/problems/validation", "validation");
+        await AssertProblem(await Post(Originate.Replace("\"10.00\"", "10.00")), 400, "/problems/validation", "validation");
     }
 
     [Fact]
     public async Task exponent_amount_is_400()
     {
-        await AssertProblem(await Pay(Loan, Payment.Replace("10.00", "1E+999999999")), 400, "/problems/validation", "validation");
+        await AssertProblem(await Post(Originate.Replace("10.00", "1E+999999999")), 400, "/problems/validation", "validation");
     }
 
     [Fact]
@@ -107,19 +122,19 @@ public sealed class ProblemDetailsAdviceTests : IDisposable
     [Fact]
     public async Task unknown_currency_is_400()
     {
-        await AssertProblem(await Pay(Loan, Payment.Replace("EUR", "ZZZ")), 400, "/problems/validation", "validation");
+        await AssertProblem(await Post(Originate.Replace("EUR", "ZZZ")), 400, "/problems/validation", "validation");
     }
 
     [Fact]
     public async Task lowercase_currency_is_400()
     {
-        await AssertProblem(await Pay(Loan, Payment.Replace("EUR", "eur")), 400, "/problems/validation", "validation");
+        await AssertProblem(await Post(Originate.Replace("EUR", "eur")), 400, "/problems/validation", "validation");
     }
 
     [Fact]
     public async Task malformed_json_is_400()
     {
-        await AssertProblem(await Pay(Loan, "{"), 400, "/problems/validation", "validation");
+        await AssertProblem(await Post("{"), 400, "/problems/validation", "validation");
     }
 
     [Fact]

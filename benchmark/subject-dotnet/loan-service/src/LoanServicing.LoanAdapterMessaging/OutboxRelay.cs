@@ -35,15 +35,22 @@ public sealed class OutboxRelay
     private readonly IOutboxStore _store;
     private readonly IEventSender _sender;
     private readonly EventEnvelopeSerializer _serializer;
-    private readonly string _topic;
+    private readonly Func<OutboxMessage, string> _router;
     private readonly ILogger _log;
 
+    /// <summary>Every message goes to one topic.</summary>
     public OutboxRelay(IOutboxStore store, IEventSender sender, EventEnvelopeSerializer serializer, string topic, ILogger<OutboxRelay>? log = null)
+        : this(store, sender, serializer, _ => topic, log)
+    {
+    }
+
+    /// <summary>The topic is chosen per message, for an outbox that carries events and replies (ADR-0021).</summary>
+    public OutboxRelay(IOutboxStore store, IEventSender sender, EventEnvelopeSerializer serializer, Func<OutboxMessage, string> router, ILogger<OutboxRelay>? log = null)
     {
         _store = store;
         _sender = sender;
         _serializer = serializer;
-        _topic = topic;
+        _router = router;
         _log = log ?? NullLogger<OutboxRelay>.Instance;
     }
 
@@ -75,7 +82,7 @@ public sealed class OutboxRelay
 
             try
             {
-                _sender.Send(_topic, message.AggregateId.ToString(), _serializer.Serialize(message));
+                _sender.Send(_router(message), message.AggregateId.ToString(), _serializer.Serialize(message));
                 outcomes.Published(message.Id);
             }
             catch (OperationCanceledException)
