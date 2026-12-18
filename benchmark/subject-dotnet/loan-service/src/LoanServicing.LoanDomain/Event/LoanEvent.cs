@@ -14,4 +14,14 @@ public abstract record LoanEvent
     }
 
     public LoanId LoanId { get; }
+
+    /// <summary>Names every event, so an eighth event breaks the build of its callers.</summary>
+    public abstract T Match<T>(
+        Func<LoanOriginated, T> loanOriginated,
+        Func<LoanActivated, T> loanActivated,
+        Func<PaymentApplied, T> paymentApplied,
+        Func<LoanDelinquent, T> loanDelinquent,
+        Func<LoanCured, T> loanCured,
+        Func<LoanPaidInFull, T> loanPaidInFull,
+        Func<LoanClosed, T> loanClosed);
 }

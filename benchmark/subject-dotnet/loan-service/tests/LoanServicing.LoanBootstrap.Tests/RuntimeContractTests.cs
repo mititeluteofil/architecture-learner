@@ -1,6 +1,6 @@
 using FluentAssertions;
 using LoanServicing.LoanApplication.Port.Out;
-using LoanServicing.LoanBootstrap.Memory;
+using LoanServicing.LoanAdapterMessaging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,33 +51,26 @@ public class RuntimeContractTests
     }
 
     [Fact]
-    public async Task the_use_cases_are_singletons_with_a_24_hour_idempotency_ttl()
+    public async Task the_use_cases_are_singletons_on_the_jdbc_adapters_with_a_24_hour_idempotency_ttl()
     {
         await using WebApplication app = LoanServiceApplication.Create([]);
 
         app.Services.GetRequiredService<TimeProvider>().Should().BeOfType<UtcClock>();
-        app.Services.GetRequiredService<ILoanRepository>().Should().BeOfType<InMemoryLoanRepository>();
-        app.Services.GetRequiredService<IIdempotencyStore>().Should().BeOfType<InMemoryIdempotencyStore>()
-            .And.BeSameAs(app.Services.GetRequiredService<IIdempotencyStore>());
-        UseCaseConfiguration.IdempotencyTtl.Should().Be(TimeSpan.FromHours(24));
+        app.Services.GetRequiredService<ILoanRepository>().GetType().Name.Should().Be("JdbcLoanRepository");
+        app.Services.GetRequiredService<IIdempotencyStore>().GetType().Name.Should().Be("JdbcIdempotencyStore");
+        app.Services.GetRequiredService<IIdempotencyStore>().Should().BeSameAs(app.Services.GetRequiredService<IIdempotencyStore>());
+        LoanSettings.IdempotencyTimeToLive(app.Configuration).Should().Be(TimeSpan.FromHours(24));
     }
 
     [Fact]
-    public void the_repository_stores_copies()
+    public async Task the_settings_have_the_defaults_of_the_runtime_contract_and_accept_both_spellings()
     {
-        var repository = new InMemoryLoanRepository();
-        var loan = LoanServicing.LoanDomain.Model.Loan.Originate(
-            LoanServicing.LoanDomain.Model.LoanId.NewId(),
-            new LoanServicing.LoanDomain.Model.BorrowerId(Guid.NewGuid()),
-            new LoanServicing.LoanDomain.Model.Money(100m, LoanServicing.LoanDomain.Model.Currency.GetInstance("EUR")),
-            new LoanServicing.LoanDomain.Model.InterestRate(5m),
-            new LoanServicing.LoanDomain.Model.Term(3),
-            new DateOnly(2030, 1, 1));
-        repository.Save(loan);
+        await using WebApplication defaults = LoanServiceApplication.Create([]);
+        MessagingSettings standard = LoanSettings.Messaging(defaults.Configuration);
+        standard.Should().Be(new MessagingSettings(true, "localhost:9092", TimeSpan.FromMilliseconds(500), TimeSpan.FromHours(1)));
 
-        loan.Activate(new DateOnly(2030, 1, 1));
-
-        repository.FindById(loan.Id)!.State.Should().BeOfType<LoanServicing.LoanDomain.Model.Draft>();
-        repository.FindById(loan.Id).Should().NotBeSameAs(repository.FindById(loan.Id));
+        await using WebApplication custom = LoanServiceApplication.Create(
+            ["--LOAN_MESSAGING_ENABLED=false", "--loan.outbox.relay.interval=PT2S", "--LOAN_OUTBOX_JANITOR_INTERVAL=PT5M", "--KAFKA_BOOTSTRAP_SERVERS=kafka:9092"]);
+        LoanSettings.Messaging(custom.Configuration).Should().Be(new MessagingSettings(false, "kafka:9092", TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(5)));
     }
 }

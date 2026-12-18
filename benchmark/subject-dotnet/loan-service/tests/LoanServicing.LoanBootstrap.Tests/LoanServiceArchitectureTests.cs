@@ -1,5 +1,7 @@
 using System.Reflection;
 using FluentAssertions;
+using LoanServicing.LoanAdapterMessaging;
+using LoanServicing.LoanAdapterPersistence;
 using LoanServicing.LoanAdapterWeb;
 using LoanServicing.LoanApplication.Port.In;
 using LoanServicing.LoanDomain.Model;
@@ -30,6 +32,8 @@ public class LoanServiceArchitectureTests
         typeof(Loan).Assembly,
         typeof(IOriginateLoan).Assembly,
         typeof(LoansController).Assembly,
+        typeof(JdbcLoanRepository).Assembly,
+        typeof(OutboxRelay).Assembly,
         typeof(LoanServiceApplication).Assembly,
     ];
 
@@ -110,25 +114,27 @@ public class LoanServiceArchitectureTests
     }
 
     [Fact]
-    public void the_rules_look_at_types_of_all_four_projects()
+    public void the_rules_look_at_types_of_all_six_projects()
     {
         // .NET only: a rule over zero types would pass without checking anything.
-        foreach (string ns in new[] { Domain, Application, WebAdapter, Bootstrap })
+        foreach (string ns in new[] { Domain, Application, WebAdapter, PersistenceAdapter, MessagingAdapter, Bootstrap })
         {
             Types.InAssemblies(All).That().ResideInNamespaceStartingWith(ns).GetTypes().Should().NotBeEmpty(ns);
         }
 
         PortNamespaces
             .SelectMany(ns => Types.InAssemblies(All).That().ResideInNamespace(ns).And().AreNotNested().GetTypes())
-            .Should().HaveCount(10);
+            .Should().HaveCount(11);
     }
 
     [Fact]
     public void the_rules_can_fail()
     {
-        // .NET only: the engine sees dependencies of the adapter and of the bootstrap, so the rules above are not blind.
+        // .NET only: the engine sees dependencies of the adapters and of the bootstrap, so the rules above are not blind.
         Types.InAssemblies(All).That().ResideInNamespaceStartingWith(WebAdapter)
             .ShouldNot().HaveDependencyOn(Application).GetResult().IsSuccessful.Should().BeFalse();
+        Types.InAssemblies(All).That().ResideInNamespaceStartingWith(PersistenceAdapter)
+            .ShouldNot().HaveDependencyOn("Npgsql").GetResult().IsSuccessful.Should().BeFalse();
         Types.InAssemblies(All).That().ResideInNamespaceStartingWith(Bootstrap)
             .ShouldNot().HaveDependencyOn(Services).GetResult().IsSuccessful.Should().BeFalse();
         Types.InAssemblies(All).That().ResideInNamespaceStartingWith(Domain)

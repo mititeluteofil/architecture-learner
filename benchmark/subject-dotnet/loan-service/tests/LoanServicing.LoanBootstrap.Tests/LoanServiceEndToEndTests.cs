@@ -2,21 +2,18 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace LoanServicing.LoanBootstrap.Tests;
 
-/// <summary>The whole service on a real random port (Kestrel), like <c>@SpringBootTest(webEnvironment = RANDOM_PORT)</c>.</summary>
+/// <summary>The whole service on a real random port (Kestrel) and a real database, like <c>@SpringBootTest(webEnvironment = RANDOM_PORT)</c>.</summary>
 public sealed class LoanServiceEndToEndTests : IDisposable
 {
-    private readonly WebApplicationFactory<LoanServiceApplication> _factory;
+    private readonly LoanServiceFactory _factory;
     private readonly HttpClient _client;
 
     public LoanServiceEndToEndTests()
     {
-        _factory = new WebApplicationFactory<LoanServiceApplication>();
-        _factory.UseKestrel(0);
-        _factory.StartServer();
+        _factory = new LoanServiceFactory();
         _client = _factory.CreateClient();
     }
 

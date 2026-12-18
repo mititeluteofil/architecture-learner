@@ -24,6 +24,15 @@ public sealed record LoanOriginated : LoanEvent
 
     public DateOnly FirstDue { get; }
 
+    public override T Match<T>(
+        Func<LoanOriginated, T> loanOriginated,
+        Func<LoanActivated, T> loanActivated,
+        Func<PaymentApplied, T> paymentApplied,
+        Func<LoanDelinquent, T> loanDelinquent,
+        Func<LoanCured, T> loanCured,
+        Func<LoanPaidInFull, T> loanPaidInFull,
+        Func<LoanClosed, T> loanClosed) => loanOriginated(this);
+
     public override string ToString() =>
         "LoanOriginated[loanId=" + LoanId + ", borrower=" + Borrower + ", principal=" + Principal + ", rate=" + Rate
         + ", term=" + Term + ", firstDue=" + LoanState.Iso(FirstDue) + "]";

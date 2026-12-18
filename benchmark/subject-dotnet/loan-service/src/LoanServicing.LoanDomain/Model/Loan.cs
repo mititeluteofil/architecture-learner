@@ -12,7 +12,7 @@ public sealed class Loan : IEquatable<Loan>
 {
     private readonly List<LoanEvent> _events = [];
 
-    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version)
+    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version, long storedVersion)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(borrower);
@@ -29,6 +29,7 @@ public sealed class Loan : IEquatable<Loan>
         Schedule = schedule;
         State = state;
         Version = version;
+        StoredVersion = storedVersion;
     }
 
     public LoanId Id { get; }
@@ -48,6 +49,12 @@ public sealed class Loan : IEquatable<Loan>
     /// <summary>Number of state changes so far; repositories use it for optimistic locking (ADR-0019).</summary>
     public long Version { get; private set; }
 
+    /// <summary>
+    /// The version this loan had when it was loaded, or -1 if it was never stored. Unlike <see cref="Version"/> it
+    /// does not move with commands, so a repository can use it as the expected version in its lock check.
+    /// </summary>
+    public long StoredVersion { get; }
+
     /// <summary>Principal not yet paid: principal minus principal paid.</summary>
     public Money Outstanding => Schedule.OutstandingPrincipal();
 
@@ -64,14 +71,14 @@ public sealed class Loan : IEquatable<Loan>
         }
 
         RepaymentSchedule schedule = RepaymentSchedule.Annuity(principal, rate, term, firstDue);
-        var loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0);
+        var loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0, -1);
         loan.Record(new LoanOriginated(id, borrower, principal, rate, term, firstDue));
         return loan;
     }
 
-    /// <summary>Rebuilds a stored loan. Records no events; used by repositories (in-memory now, SQL in P5).</summary>
+    /// <summary>Rebuilds a stored loan. Records no events; used by repositories (in-memory now, JDBC in P5).</summary>
     public static Loan Restore(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version) =>
-        new(id, borrower, principal, rate, term, schedule, state, version);
+        new(id, borrower, principal, rate, term, schedule, state, version, version);
 
     public void Activate(DateOnly on)
     {

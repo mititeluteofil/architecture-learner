@@ -1,3 +1,4 @@
+using LoanServicing.LoanApplication.Error;
 using LoanServicing.LoanDomain.Error;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
@@ -34,6 +35,7 @@ public sealed class ProblemDetailsAdvice : IExceptionFilter
             currencyMismatch: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message),
             invalidAmount: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message)),
         IdempotencyConflict conflict => Problem.Of(422, "idempotency-conflict", "idempotency-conflict", conflict.Message),
+        ConcurrentModification c => Problem.Of(409, "concurrent-modification", "concurrent-modification", c.Message),
         // A missing argument is a bug (a NullPointerException in Java), not bad input.
         ArgumentNullException => Unexpected(e),
         // Domain value-object checks (IllegalArgumentException in Java).

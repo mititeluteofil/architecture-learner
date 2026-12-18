@@ -179,6 +179,8 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
 components:
@@ -242,8 +244,8 @@ components:
           $ref: '#/components/schemas/Money'
         annualInterestRatePercent:
           type: string
-          description: Nominal annual rate in percent, 0 to 100
-          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
+          description: Nominal annual rate in percent, 0 to 100, at most 4 decimals (the stored precision)
+          pattern: '^[0-9]{1,3}(\.[0-9]{1,4})?$'
           example: '12.5'
         termMonths:
           type: integer

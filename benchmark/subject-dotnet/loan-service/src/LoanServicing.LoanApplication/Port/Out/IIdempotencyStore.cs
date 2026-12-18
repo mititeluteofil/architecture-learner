@@ -1,7 +1,7 @@
 namespace LoanServicing.LoanApplication.Port.Out;
 
 /// <summary>
-/// Stores the first response of a POST under its idempotency key (ADR-0015). In memory in P4, a table in P5.
+/// Stores the first response of a POST under its idempotency key (ADR-0015). In memory in P4, a table in P5 (idempotency_keys).
 /// </summary>
 public interface IIdempotencyStore
 {

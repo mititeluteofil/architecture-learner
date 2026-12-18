@@ -4,7 +4,7 @@ using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
 
 namespace LoanServicing.LoanBootstrap.Memory;
 
-/// <summary>Thread-safe, expiring store (ADR-0015). Replaced by the <c>idempotency_keys</c> table in P5.</summary>
+/// <summary>Thread-safe, expiring store (ADR-0015). Test double: production uses the <c>idempotency_keys</c> table (P5).</summary>
 public sealed class InMemoryIdempotencyStore : IIdempotencyStore
 {
     private sealed record Entry(StoredResponse Response, DateTimeOffset ExpiresAt);

@@ -7,4 +7,8 @@
   <Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" />
   <Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" />
   <Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj" />
 </Solution>
