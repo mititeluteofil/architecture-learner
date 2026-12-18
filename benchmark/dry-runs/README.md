@@ -16,3 +16,6 @@ session that ends in an API error as invalid and stops the run there.
 messages toward the plan phase's 60-turn cap, so the plan was cut off after 2 minutes, before it had a plan; nothing was built.
 It was then graded as passing on the untouched P5 workspace. The cap now counts only the session's own turns (subagent tokens
 are still priced), a capped run is no longer graded, and the run was repeated.
+
+`baseline/P6N/2/1-a`: second P6N attempt ($0.07). The plan session hit the subscription's usage limit on its first turn; the
+harness marked it invalid and did not grade it. It was repeated after logging in again.
