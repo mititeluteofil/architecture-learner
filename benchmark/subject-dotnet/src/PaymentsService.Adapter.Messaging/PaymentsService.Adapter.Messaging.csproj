@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.PaymentsService.Adapter.Messaging</RootNamespace>
+    <AssemblyName>PaymentsService.Adapter.Messaging</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Confluent.Kafka" />
+    <ProjectReference Include="..\PaymentsService.Application\PaymentsService.Application.csproj" />
+    <InternalsVisibleTo Include="PaymentsService.Adapter.Messaging.Tests" />
+  </ItemGroup>
+</Project>

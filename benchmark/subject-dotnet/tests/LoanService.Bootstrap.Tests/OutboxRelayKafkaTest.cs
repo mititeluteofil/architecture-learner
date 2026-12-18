@@ -3,6 +3,7 @@ using Confluent.Kafka;
 using FluentAssertions;
 using LoanServicing.LoanService.Adapter.Messaging;
 using LoanServicing.LoanService.Adapter.Persistence;
+using LoanServicing.LoanService.Application.Port.In;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -26,7 +27,7 @@ public sealed class OutboxRelayKafkaTest : IClassFixture<WebApplicationFactory<P
 
     public OutboxRelayKafkaTest(WebApplicationFactory<Program> factory)
     {
-        _api = new ApiClient(factory.CreateClient());
+        _api = new ApiClient(factory.CreateClient(), factory.Services.GetRequiredService<IApplyPayment>());
         var services = factory.Services;
         _db = services.GetRequiredService<LoanDatabase>();
         _relay = services.GetRequiredService<OutboxRelay>();
@@ -98,7 +99,7 @@ public sealed class OutboxRelayKafkaTest : IClassFixture<WebApplicationFactory<P
     {
         var loan = await _api.Originate();
         await _api.Activate(loan);
-        await _api.Pay(loan, Guid.NewGuid().ToString(), "5000.00");
+        _api.Pay(loan, "5000.00");
         await _api.Close(loan);
         var id = ApiClient.IdOf(loan);
 
@@ -126,7 +127,7 @@ public sealed class OutboxRelayKafkaTest : IClassFixture<WebApplicationFactory<P
         {
             var loan = await _api.Originate();
             await _api.Activate(loan);
-            await _api.Pay(loan, Guid.NewGuid().ToString(), "100.00");
+            _api.Pay(loan, "100.00");
             loans.Add(ApiClient.IdOf(loan));
         }
 

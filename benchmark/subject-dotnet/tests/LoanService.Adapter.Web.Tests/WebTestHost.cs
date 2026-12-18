@@ -22,7 +22,6 @@ public sealed class WebTestHost : IDisposable
     public IGetLoan GetLoan { get; } = Substitute.For<IGetLoan>();
     public IActivateLoan ActivateLoan { get; } = Substitute.For<IActivateLoan>();
     public ICloseLoan CloseLoan { get; } = Substitute.For<ICloseLoan>();
-    public IApplyPayment ApplyPayment { get; } = Substitute.For<IApplyPayment>();
     public IEvaluateDelinquency EvaluateDelinquency { get; } = Substitute.For<IEvaluateDelinquency>();
     public MutableClock Clock { get; } = new();
     public HttpClient Client { get; }
@@ -38,7 +37,6 @@ public sealed class WebTestHost : IDisposable
         builder.Services.AddSingleton(GetLoan);
         builder.Services.AddSingleton(ActivateLoan);
         builder.Services.AddSingleton(CloseLoan);
-        builder.Services.AddSingleton(ApplyPayment);
         builder.Services.AddSingleton(EvaluateDelinquency);
         builder.Services.AddSingleton<TimeProvider>(Clock);
         builder.Services.AddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();

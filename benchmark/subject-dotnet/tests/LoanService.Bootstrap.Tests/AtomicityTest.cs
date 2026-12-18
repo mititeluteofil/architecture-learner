@@ -94,12 +94,11 @@ public sealed class AtomicityTest : IClassFixture<WebApplicationFactory<Program>
     public async Task a_replayed_request_writes_its_events_once()
     {
         var loan = await _api.Originate();
-        await _api.Activate(loan);
         var key = Guid.NewGuid().ToString();
 
-        await _api.Pay(loan, key, "100.00");
-        await _api.Pay(loan, key, "100.00");
+        await _api.Activate(loan, key);
+        await _api.Activate(loan, key);
 
-        OutboxRows(ApiClient.IdOf(loan), "loan.PaymentApplied.v1").Should().Be(1);
+        OutboxRows(ApiClient.IdOf(loan), "loan.LoanActivated.v1").Should().Be(1);
     }
 }

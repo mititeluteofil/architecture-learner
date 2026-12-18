@@ -23,6 +23,8 @@ internal sealed class PostgresFixture
 
     public JdbcLoanRepository Loans { get; }
 
+    public JdbcInbox Inbox { get; }
+
     public OutboxWriter OutboxWriter { get; }
 
     public JdbcOutbox Outbox { get; }
@@ -30,13 +32,14 @@ internal sealed class PostgresFixture
     public PostgresFixture()
     {
         Loans = new JdbcLoanRepository(Db);
+        Inbox = new JdbcInbox(Db, TimeProvider.System);
         OutboxWriter = new OutboxWriter(Db);
         Outbox = new JdbcOutbox(Db);
     }
 
     public JdbcIdempotencyStore IdempotencyStore(TimeProvider clock) => new(Db, clock);
 
-    public void Clean() => Db.Update("TRUNCATE outbox, idempotency_keys, installments, loans");
+    public void Clean() => Db.Update("TRUNCATE outbox, inbox, idempotency_keys, installments, loans");
 
     public T InTx<T>(Func<T> action) => Db.InTransaction(action);
 

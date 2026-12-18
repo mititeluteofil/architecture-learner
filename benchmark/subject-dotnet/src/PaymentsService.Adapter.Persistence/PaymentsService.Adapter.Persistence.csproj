@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.PaymentsService.Adapter.Persistence</RootNamespace>
+    <AssemblyName>PaymentsService.Adapter.Persistence</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="dbup-postgresql" />
+    <ProjectReference Include="..\PaymentsService.Application\PaymentsService.Application.csproj" />
+    <InternalsVisibleTo Include="PaymentsService.Adapter.Persistence.Tests" />
+  </ItemGroup>
+</Project>

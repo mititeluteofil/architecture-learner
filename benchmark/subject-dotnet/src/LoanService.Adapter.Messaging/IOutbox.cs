@@ -7,9 +7,10 @@ namespace LoanServicing.LoanService.Adapter.Messaging;
 /// </summary>
 public interface IOutbox
 {
-    /// <summary>A stored event; <c>Payload</c> is the JSON of the envelope's <c>data</c>.</summary>
+    /// <summary>A stored event or reply; <c>Payload</c> is the JSON of the envelope's <c>data</c>, <c>Topic</c> where it goes.</summary>
     sealed record Message(
-        Guid Id, string AggregateType, Guid AggregateId, string EventType, string Payload, DateTimeOffset OccurredAt);
+        Guid Id, string AggregateType, Guid AggregateId, string EventType, string Payload, DateTimeOffset OccurredAt,
+        string Topic = KafkaTopics.LoanEvents);
 
     /// <summary>
     /// Locks unpublished messages, oldest first, skipping those another relay holds. Messages of one aggregate come

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.PaymentsService.Adapter.Web</RootNamespace>
+    <AssemblyName>PaymentsService.Adapter.Web</AssemblyName>
+    <ContractFile>$(MSBuildThisFileDirectory)..\..\contracts\openapi\payments-api.yaml</ContractFile>
+    <GeneratedFile>$(MSBuildProjectDirectory)\obj\generated\PaymentsApi.g.cs</GeneratedFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="NSwag.MSBuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <ProjectReference Include="..\PaymentsService.Application\PaymentsService.Application.csproj" />
+  </ItemGroup>
+  <!-- Contract first: the controllers and DTOs are generated from the YAML on every build; an invalid YAML fails the build. -->
+  <Target Name="GeneratePaymentsApi" BeforeTargets="CoreCompile;BeforeCompile" Inputs="$(ContractFile);nswag.json" Outputs="$(GeneratedFile)">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\obj\generated" />
+    <Exec Command="$(NSwagExe_Net100) run nswag.json /variables:Contract=$(ContractFile),Output=$(GeneratedFile)" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
+  <Target Name="IncludeGeneratedPaymentsApi" BeforeTargets="CoreCompile" DependsOnTargets="GeneratePaymentsApi">
+    <ItemGroup>
+      <Compile Include="$(GeneratedFile)" Condition="Exists('$(GeneratedFile)')" />
+    </ItemGroup>
+  </Target>
+</Project>

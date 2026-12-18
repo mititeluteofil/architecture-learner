@@ -14,10 +14,13 @@ namespace LoanServicing.LoanService.Adapter.Persistence;
 public sealed class OutboxWriter(LoanDatabase db) : ILoanEventPublisher
 {
     private const string Insert = """
-        INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
+        INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at, topic)
         VALUES (@id, @aggregateType, @aggregateId, @eventType, CAST(@payload AS jsonb), CAST(@headers AS jsonb),
-                clock_timestamp())
+                clock_timestamp(), @topic)
         """;
+
+    public const string EventsTopic = "loan.events.v1";
+    public const string RepliesTopic = "loan.replies.v1";
 
     public void Publish(IReadOnlyList<LoanEvent> events)
     {
@@ -26,14 +29,28 @@ public sealed class OutboxWriter(LoanDatabase db) : ILoanEventPublisher
         foreach (var e in events)
         {
             var mapped = OutboxEvents.Map(e);
-            db.Update(
-                Insert,
-                ("id", Guid.NewGuid()),
-                ("aggregateType", OutboxEvents.AggregateType),
-                ("aggregateId", e.LoanId.Value),
-                ("eventType", mapped.Type),
-                ("payload", mapped.Data.ToJsonString()),
-                ("headers", "{}"));
+            Write(e.LoanId.Value, mapped.Type, mapped.Data.ToJsonString(), EventsTopic);
         }
     }
+
+    /// <summary>
+    /// Writes a reply to <c>loan.replies.v1</c> (ADR-0024), in the caller's transaction like every outbox row.
+    /// <paramref name="eventType"/> is e.g. <c>loan.PaymentAppliedToLoan.v1</c>; <paramref name="dataJson"/> is the envelope's data.
+    /// </summary>
+    public void AppendReply(Guid loanId, string eventType, string dataJson)
+    {
+        db.RequireActive("Writing a reply to the outbox");
+        Write(loanId, eventType, dataJson, RepliesTopic);
+    }
+
+    private void Write(Guid loanId, string eventType, string dataJson, string topic) =>
+        db.Update(
+            Insert,
+            ("id", Guid.NewGuid()),
+            ("aggregateType", OutboxEvents.AggregateType),
+            ("aggregateId", loanId),
+            ("eventType", eventType),
+            ("payload", dataJson),
+            ("headers", "{}"),
+            ("topic", topic));
 }

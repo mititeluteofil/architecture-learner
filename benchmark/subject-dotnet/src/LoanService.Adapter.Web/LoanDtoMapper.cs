@@ -23,10 +23,6 @@ public sealed class LoanDtoMapper
             new Term(request.TermMonths),
             request.FirstDueDate);
 
-    /// <summary>The server generates the payment id.</summary>
-    public IApplyPayment.Command ToCommand(Guid loanId, PaymentRequest request) =>
-        new(ToLoanId(loanId), new PaymentId(Guid.NewGuid()), ToMoney(request.Amount), request.ReceivedOn);
-
     public IEvaluateDelinquency.Command ToCommand(DelinquencyRunRequest request) => new(ToLoanId(request.LoanId));
 
     /// <summary>Throws <see cref="ArgumentException"/> unless the id is a UUID v7 (ADR-0002).</summary>
@@ -54,14 +50,6 @@ public sealed class LoanDtoMapper
         Installments = loan.Schedule.Installments.Select(ToResponse).ToList(),
     };
 
-    public PaymentResponse ToResponse(PaymentApplication payment) => new()
-    {
-        PaymentId = payment.PaymentId.Value,
-        Applied = ToDto(payment.Applied),
-        Excess = ToDto(payment.Excess),
-        Allocations = payment.Lines.Select(ToResponse).ToList(),
-    };
-
     private InstallmentResponse ToResponse(Installment i) => new()
     {
         Number = i.Number,
@@ -71,13 +59,6 @@ public sealed class LoanDtoMapper
         PrincipalPaid = ToDto(i.PrincipalPaid),
         InterestPaid = ToDto(i.InterestPaid),
         Settled = i.IsSettled,
-    };
-
-    private AllocationResponse ToResponse(InstallmentAllocation line) => new()
-    {
-        InstallmentNumber = line.InstallmentNumber,
-        Interest = ToDto(line.Interest),
-        Principal = ToDto(line.Principal),
     };
 
     private static LoanResponseState ToState(Loan loan) => loan.State switch

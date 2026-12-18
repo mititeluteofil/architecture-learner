@@ -7,14 +7,14 @@ namespace LoanServicing.LoanService.Adapter.Persistence;
 /// </summary>
 public sealed class JdbcOutbox(LoanDatabase db)
 {
-    /// <summary>An outbox row, with <c>Payload</c> and <c>Headers</c> as JSON text.</summary>
+    /// <summary>An outbox row (<c>Topic</c> is where it goes), with <c>Payload</c> and <c>Headers</c> as JSON text.</summary>
     public sealed record Row(
         Guid Id, string AggregateType, Guid AggregateId, string EventType, string Payload, string Headers,
-        DateTimeOffset OccurredAt);
+        DateTimeOffset OccurredAt, string Topic);
 
     private const string LockBatchSql = """
         SELECT id, aggregate_type, aggregate_id, event_type, CAST(payload AS text) AS payload,
-               CAST(headers AS text) AS headers, occurred_at
+               CAST(headers AS text) AS headers, occurred_at, topic
           FROM outbox
          WHERE published_at IS NULL
          ORDER BY occurred_at, id
@@ -41,7 +41,7 @@ public sealed class JdbcOutbox(LoanDatabase db)
             LockBatchSql,
             rs => new Row(
                 rs.GetGuid(0), rs.GetString(1), rs.GetGuid(2), rs.GetString(3), rs.GetString(4), rs.GetString(5),
-                rs.GetFieldValue<DateTimeOffset>(6)),
+                rs.GetFieldValue<DateTimeOffset>(6), rs.GetString(7)),
             ("limit", limit));
         if (candidates.Count == 0)
         {

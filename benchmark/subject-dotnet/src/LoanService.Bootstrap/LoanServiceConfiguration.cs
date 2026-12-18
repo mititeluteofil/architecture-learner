@@ -25,7 +25,11 @@ public static class LoanServiceConfiguration
         services.AddSingleton(sp => new LoanDatabase(DatabaseUrl.ConnectionString(sp.GetRequiredService<IConfiguration>())));
         services.AddSingleton<JdbcLoanRepository>();
         services.AddSingleton<ILoanRepository>(sp => sp.GetRequiredService<JdbcLoanRepository>());
-        services.AddSingleton<ILoanEventPublisher, OutboxWriter>();
+        services.AddSingleton<OutboxWriter>();
+        services.AddSingleton<ILoanEventPublisher>(sp => sp.GetRequiredService<OutboxWriter>());
+        services.AddSingleton<IReplyOutbox, ReplyOutboxBridge>();
+        services.AddSingleton<JdbcInbox>();
+        services.AddSingleton<IInbox, InboxBridge>();
         services.AddSingleton<IIdempotencyStore, JdbcIdempotencyStore>();
         services.AddSingleton<JdbcOutbox>();
         // No rate source exists, so a currency mismatch stays a mismatch (422).
@@ -73,7 +77,7 @@ public static class LoanServiceConfiguration
     {
         public IReadOnlyList<IOutbox.Message> LockBatch(int limit) =>
             jdbc.LockBatch(limit)
-                .Select(r => new IOutbox.Message(r.Id, r.AggregateType, r.AggregateId, r.EventType, r.Payload, r.OccurredAt))
+                .Select(r => new IOutbox.Message(r.Id, r.AggregateType, r.AggregateId, r.EventType, r.Payload, r.OccurredAt, r.Topic))
                 .ToList();
 
         public void MarkPublished(Guid id) => jdbc.MarkPublished(id);
@@ -81,6 +85,16 @@ public static class LoanServiceConfiguration
         public void RecordFailure(Guid id) => jdbc.RecordFailure(id);
 
         public int DeletePublishedBefore(DateTimeOffset cutoff) => jdbc.DeletePublishedBefore(cutoff);
+    }
+
+    private sealed class InboxBridge(JdbcInbox jdbc) : IInbox
+    {
+        public bool FirstDelivery(Guid messageId) => jdbc.FirstDelivery(messageId);
+    }
+
+    private sealed class ReplyOutboxBridge(OutboxWriter writer) : IReplyOutbox
+    {
+        public void Append(Guid loanId, string type, string dataJson) => writer.AppendReply(loanId, type, dataJson);
     }
 
     private sealed class LoanDatabaseTransactions(LoanDatabase db) : ITransactionOperations

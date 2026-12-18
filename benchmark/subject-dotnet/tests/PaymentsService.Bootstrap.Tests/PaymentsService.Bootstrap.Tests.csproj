@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>LoanServicing.PaymentsService.Bootstrap.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Kafka" />
+    <PackageReference Include="PactNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PaymentsService.Bootstrap\PaymentsService.Bootstrap.csproj" />
+    <!-- Like the Java module, this one has loan-service on its classpath: the system test runs both, and the architecture test sees both. -->
+    <ProjectReference Include="..\..\src\LoanService.Bootstrap\LoanService.Bootstrap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The real migrations of both services, applied to the test database (ADR-0018). -->
+    <None Include="..\..\infra\docker\db\migrations\loan\*.sql" Link="migrations\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\infra\docker\db\migrations\payments\*.sql" Link="migrations\payments\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The committed pacts (ADR-0025); the pacts these tests generate go to generated-pacts. -->
+    <None Include="..\..\contracts\pact\*.json" Link="pacts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

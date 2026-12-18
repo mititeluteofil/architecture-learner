@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/payment/PaymentCompleted.v1.json",
+  "title": "payment.PaymentCompleted.v1",
+  "description": "The `data` of a payment.PaymentCompleted.v1 event (topic payment.events.v1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "paymentId",
+    "loanId",
+    "amount",
+    "applied",
+    "refunded"
+  ],
+  "properties": {
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "amount": {
+      "$ref": "#/$defs/money"
+    },
+    "applied": {
+      "$ref": "#/$defs/money"
+    },
+    "refunded": {
+      "$ref": "#/$defs/money"
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

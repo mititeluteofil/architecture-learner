@@ -11,7 +11,7 @@ namespace LoanServicing.LoanService.Adapter.Messaging;
 public sealed class EventEnvelopeSerializer
 {
     internal const string Source = "/loan-service";
-    internal const string SchemaBase = "https://architecturelearner.dev/contracts/events/";
+    internal const string SchemaBase = "https://architecturelearner.dev/contracts/";
 
     public string Serialize(IOutbox.Message message)
     {
@@ -33,17 +33,21 @@ public sealed class EventEnvelopeSerializer
             ["source"] = Source,
             ["subject"] = message.AggregateId.ToString(),
             ["time"] = IsoInstant(message.OccurredAt),
-            ["dataschema"] = DataSchema(message.EventType),
+            ["dataschema"] = DataSchema(message.EventType, message.Topic),
             ["data"] = data,
         };
         return envelope.ToJsonString();
     }
 
-    /// <summary><c>loan.PaymentApplied.v1</c> is described by <c>events/loan/PaymentApplied.v1.json</c>.</summary>
-    internal static string DataSchema(string eventType)
+    /// <summary>
+    /// <c>loan.PaymentApplied.v1</c> on <c>loan.events.v1</c> is described by <c>events/loan/PaymentApplied.v1.json</c>:
+    /// the directory is the middle part of the topic name.
+    /// </summary>
+    internal static string DataSchema(string eventType, string topic)
     {
         var dot = eventType.IndexOf('.');
-        return SchemaBase + eventType[..dot] + "/" + eventType[(dot + 1)..] + ".json";
+        var kind = topic.Split('.')[1];
+        return SchemaBase + kind + "/" + eventType[..dot] + "/" + eventType[(dot + 1)..] + ".json";
     }
 
     /// <summary>Java's <c>ISO_INSTANT</c>: UTC, and a fraction of 0, 3, 6 or 9 digits.</summary>

@@ -20,6 +20,7 @@
     <!-- The real migrations and event schemas, copied to the output as Domain.Tests does for the vectors. -->
     <None Include="..\..\infra\docker\db\migrations\loan\*.sql" Link="migrations\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\contracts\events\loan\*.json" Link="schemas\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\contracts\replies\loan\*.json" Link="replies\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

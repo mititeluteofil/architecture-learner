@@ -25,6 +25,7 @@ public sealed class ProblemDetailsAdvice(ILogger<ProblemDetailsAdvice> logger) :
         ProblemDetails? problem = context.Exception switch
         {
             DomainException e => Map(e, path),
+            PaymentsMoved e => Moved(e, path),
             IdempotencyConflict e => Problem(
                 StatusCodes.Status422UnprocessableEntity, IdempotencyConflict.ErrorCode, e.Code, "Idempotency key reused", e.Message, path),
             ConcurrentModification e => Problem(
@@ -66,6 +67,14 @@ public sealed class ProblemDetailsAdvice(ILogger<ProblemDetailsAdvice> logger) :
             StatusCodes.Status422UnprocessableEntity, UnprocessableAmount, e.Code, "Invalid amount", e.Message, path),
         _ => throw new UnreachableException($"Domain exception {e.GetType().Name} has no problem mapping"),
     };
+
+    private static ProblemDetails Moved(PaymentsMoved e, string path)
+    {
+        var problem = Problem(
+            StatusCodes.Status410Gone, PaymentsMoved.ErrorCode, e.Code, "Payments moved", e.Message, path);
+        problem.Extensions["paymentsEndpoint"] = PaymentsMoved.PaymentsEndpoint;
+        return problem;
+    }
 
     private ProblemDetails Rejected(ArgumentException e, string path)
     {

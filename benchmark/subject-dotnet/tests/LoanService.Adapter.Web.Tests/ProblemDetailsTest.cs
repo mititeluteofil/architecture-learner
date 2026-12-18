@@ -9,7 +9,8 @@ namespace LoanServicing.LoanService.Adapter.Web.Tests;
 /// <summary>One test per row of the error mapping table (ADR-0014), plus the input mistakes that map to 400.</summary>
 public sealed class ProblemDetailsTest : IDisposable
 {
-    private const string Payment = """{"amount":{"amount":"100.00","currency":"EUR"},"receivedOn":"2026-02-01"}""";
+    /// <summary>Origination is the body-carrying POST with a required key; the cases below were first written for payments.</summary>
+    private static readonly string Body = TestLoans.OriginateBody();
 
     private readonly WebTestHost _host = new();
     private readonly LoanId _loanId = LoanId.NewId();
@@ -17,8 +18,7 @@ public sealed class ProblemDetailsTest : IDisposable
 
     public void Dispose() => _host.Dispose();
 
-    private Task<HttpResponseMessage> Pay(string? key, string body) =>
-        _host.Post($"/v1/loans/{_loanId}/payments", key, body);
+    private Task<HttpResponseMessage> Pay(string? key, string body) => _host.Post("/v1/loans", key, body);
 
     private static async Task AssertProblem(HttpResponseMessage response, int status, string type, string code)
     {
@@ -41,15 +41,15 @@ public sealed class ProblemDetailsTest : IDisposable
     [Fact]
     public async Task malformed_amount_pattern_is_400_validation()
     {
-        await AssertProblem(await Pay("k", Payment.Replace("100.00", "abc")), 400, "validation", "validation");
-        _host.ApplyPayment.ReceivedCalls().Should().BeEmpty();
+        await AssertProblem(await Pay("k", Body.Replace("1200.00", "abc")), 400, "validation", "validation");
+        _host.OriginateLoan.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]
     public async Task missing_idempotency_key_is_400_validation()
     {
-        await AssertProblem(await Pay(null, Payment), 400, "validation", "validation");
-        _host.ApplyPayment.ReceivedCalls().Should().BeEmpty();
+        await AssertProblem(await Pay(null, Body), 400, "validation", "validation");
+        _host.OriginateLoan.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]
@@ -59,8 +59,8 @@ public sealed class ProblemDetailsTest : IDisposable
     [Fact]
     public async Task numeric_amount_is_rejected_not_coerced_to_a_string()
     {
-        await AssertProblem(await Pay("k", Payment.Replace("\"100.00\"", "100.00")), 400, "validation", "validation");
-        _host.ApplyPayment.ReceivedCalls().Should().BeEmpty();
+        await AssertProblem(await Pay("k", Body.Replace("\"1200.00\"", "1200.00")), 400, "validation", "validation");
+        _host.OriginateLoan.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]
@@ -76,14 +76,14 @@ public sealed class ProblemDetailsTest : IDisposable
 
     [Fact]
     public async Task unknown_currency_is_400_validation() =>
-        await AssertProblem(await Pay("k", Payment.Replace("EUR", "ZZZ")), 400, "validation", "validation");
+        await AssertProblem(await Pay("k", Body.Replace("EUR", "ZZZ")), 400, "validation", "validation");
 
     [Fact]
     public async Task domain_illegal_argument_is_400_validation()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>())
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>())
             .Returns(_ => throw new ArgumentException("Payment dated before activation"));
-        await AssertProblem(await Pay("k", Payment), 400, "validation", "validation");
+        await AssertProblem(await Pay("k", Body), 400, "validation", "validation");
     }
 
     [Fact]
@@ -103,34 +103,32 @@ public sealed class ProblemDetailsTest : IDisposable
     [Fact]
     public async Task currency_mismatch_is_422()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>())
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>())
             .Returns(_ => throw new CurrencyMismatch(Currency.Of("EUR"), Currency.Of("USD")));
-        await AssertProblem(await Pay("k", Payment), 422, "unprocessable-amount", "currency-mismatch");
+        await AssertProblem(await Pay("k", Body), 422, "unprocessable-amount", "currency-mismatch");
     }
 
     [Fact]
     public async Task invalid_amount_is_422()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>())
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>())
             .Returns(_ => throw new InvalidAmount("Payment must be positive"));
-        await AssertProblem(await Pay("k", Payment), 422, "unprocessable-amount", "invalid-amount");
+        await AssertProblem(await Pay("k", Body), 422, "unprocessable-amount", "invalid-amount");
     }
 
     [Fact]
     public async Task too_many_decimals_pass_the_contract_and_are_answered_422()
     {
-        await AssertProblem(await Pay("k", Payment.Replace("100.00", "100.001")), 422, "unprocessable-amount", "invalid-amount");
-        _host.ApplyPayment.ReceivedCalls().Should().BeEmpty();
+        await AssertProblem(await Pay("k", Body.Replace("1200.00", "1200.001")), 422, "unprocessable-amount", "invalid-amount");
+        _host.OriginateLoan.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]
     public async Task key_reused_with_a_different_request_is_422()
     {
-        var zero = Money.Zero(TestLoans.Eur);
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>())
-            .Returns(new PaymentApplication(new PaymentId(Guid.NewGuid()), zero, zero, []));
-        ((int)(await Pay(_key, Payment)).StatusCode).Should().Be(200);
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(TestLoans.Draft());
+        ((int)(await Pay(_key, Body)).StatusCode).Should().Be(201);
 
-        await AssertProblem(await Pay(_key, Payment.Replace("100.00", "200.00")), 422, "idempotency-conflict", "idempotency-conflict");
+        await AssertProblem(await Pay(_key, Body.Replace("1200.00", "1300.00")), 422, "idempotency-conflict", "idempotency-conflict");
     }
 }

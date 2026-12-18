@@ -1,0 +1,12 @@
+{
+  "ConnectionStrings": {
+    "Payments": "Host=localhost;Port=5432;Database=loan_servicing;Username=loan_user;Password=loan_pass;Search Path=payments"
+  },
+  "Payments": {
+    "Migrations": {
+      "Enabled": true,
+      "Location": "infra/docker/db/migrations/payments"
+    }
+  },
+  "KAFKA_BOOTSTRAP_SERVERS": "localhost:29092"
+}

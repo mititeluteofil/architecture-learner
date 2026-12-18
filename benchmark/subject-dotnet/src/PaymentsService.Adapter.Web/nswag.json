@@ -1,0 +1,35 @@
+{
+  "runtime": "Net100",
+  "defaultVariables": null,
+  "documentGenerator": {
+    "fromDocument": {
+      "json": "$(Contract)",
+      "url": "$(Contract)",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpController": {
+      "controllerStyle": "Partial",
+      "controllerTarget": "AspNetCore",
+      "useActionResultType": true,
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "className": "{controller}Api",
+      "namespace": "LoanServicing.PaymentsService.Adapter.Web.Generated",
+      "jsonLibrary": "SystemTextJson",
+      "generateDataAnnotations": true,
+      "generateModelValidationAttributes": true,
+      "dateType": "System.DateOnly",
+      "dateTimeType": "System.DateTimeOffset",
+      "arrayType": "System.Collections.Generic.List",
+      "arrayInstanceType": "System.Collections.Generic.List",
+      "generateOptionalParameters": false,
+      "generateNullableReferenceTypes": true,
+      "controllerBaseClass": "LoanServicing.PaymentsService.Adapter.Web.ApiControllerBase",
+      "useCancellationToken": false,
+      "generateSyncMethods": false,
+      "generateJsonMethods": false,
+      "output": "$(Output)"
+    }
+  }
+}

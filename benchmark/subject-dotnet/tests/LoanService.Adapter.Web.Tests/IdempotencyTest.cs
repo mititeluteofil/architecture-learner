@@ -8,7 +8,8 @@ namespace LoanServicing.LoanService.Adapter.Web.Tests;
 
 public sealed class IdempotencyTest : IDisposable
 {
-    private const string Payment = """{"amount":{"amount":"100.00","currency":"EUR"},"receivedOn":"2026-02-01"}""";
+    private static readonly string Originate = TestLoans.OriginateBody();
+    private static readonly string OtherOriginate = Originate.Replace("1200.00", "1300.00");
 
     private readonly WebTestHost _host = new();
     private readonly LoanId _loanId = LoanId.NewId();
@@ -16,30 +17,22 @@ public sealed class IdempotencyTest : IDisposable
 
     public void Dispose() => _host.Dispose();
 
-    private static PaymentApplication AnApplication()
-    {
-        var zero = Money.Zero(TestLoans.Eur);
-        return new PaymentApplication(new PaymentId(Guid.NewGuid()), zero, zero, []);
-    }
-
-    private Task<HttpResponseMessage> Pay(Guid id, string key, string body) =>
-        _host.Post($"/v1/loans/{id}/payments", key, body);
-
-    private Task<HttpResponseMessage> Originate(string key) => _host.Post("/v1/loans", key, TestLoans.OriginateBody());
+    private Task<HttpResponseMessage> PostLoan(string key, string? body = null) =>
+        _host.Post("/v1/loans", key, body ?? Originate);
 
     [Fact]
-    public async Task replay_returns_the_stored_response_and_applies_the_payment_once()
+    public async Task replay_returns_the_stored_response_and_runs_the_use_case_once()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ => AnApplication());
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ => TestLoans.Draft());
 
-        var first = await Pay(_loanId.Value, _key, Payment);
-        first.IsSuccessStatusCode.Should().BeTrue();
+        var first = await PostLoan(_key);
+        ((int)first.StatusCode).Should().Be(201);
         var firstBody = await first.Content.ReadAsStringAsync();
-        var second = await Pay(_loanId.Value, _key, Payment);
-        second.IsSuccessStatusCode.Should().BeTrue();
+        var second = await PostLoan(_key);
+        ((int)second.StatusCode).Should().Be(201);
 
         (await second.Content.ReadAsStringAsync()).Should().Be(firstBody);
-        _host.ApplyPayment.Received(1).Handle(Arg.Any<IApplyPayment.Command>());
+        _host.OriginateLoan.Received(1).Handle(Arg.Any<IOriginateLoan.Command>());
     }
 
     [Fact]
@@ -48,8 +41,8 @@ public sealed class IdempotencyTest : IDisposable
         var loan = TestLoans.Draft();
         _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(loan);
 
-        ((int)(await Originate(_key)).StatusCode).Should().Be(201);
-        var replay = await Originate(_key);
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
+        var replay = await PostLoan(_key);
 
         ((int)replay.StatusCode).Should().Be(201);
         replay.Headers.Location!.ToString().Should().Be($"http://localhost/v1/loans/{loan.Id}");
@@ -60,77 +53,78 @@ public sealed class IdempotencyTest : IDisposable
     [Fact]
     public async Task same_key_with_a_different_body_is_a_conflict()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ => AnApplication());
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(200);
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ => TestLoans.Draft());
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
 
-        var conflict = await Pay(_loanId.Value, _key, Payment.Replace("100.00", "101.00"));
+        var conflict = await PostLoan(_key, OtherOriginate);
 
         ((int)conflict.StatusCode).Should().Be(422);
         (await WebTestHost.Json(conflict))["code"]!.GetValue<string>().Should().Be("idempotency-conflict");
-        _host.ApplyPayment.Received(1).Handle(Arg.Any<IApplyPayment.Command>());
+        _host.OriginateLoan.Received(1).Handle(Arg.Any<IOriginateLoan.Command>());
     }
 
     [Fact]
     public async Task same_key_on_another_path_is_a_conflict()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ => AnApplication());
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(200);
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ => TestLoans.Draft());
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
 
-        var conflict = await Pay(LoanId.NewId().Value, _key, Payment);
+        var conflict = await _host.Post($"/v1/loans/{_loanId.Value}/activation", _key);
 
         ((int)conflict.StatusCode).Should().Be(422);
         (await WebTestHost.Json(conflict))["code"]!.GetValue<string>().Should().Be("idempotency-conflict");
-        _host.ApplyPayment.Received(1).Handle(Arg.Any<IApplyPayment.Command>());
+        _host.OriginateLoan.Received(1).Handle(Arg.Any<IOriginateLoan.Command>());
+        _host.ActivateLoan.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]
     public async Task a_failed_request_is_not_stored_so_the_key_can_be_retried()
     {
         var calls = 0;
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ =>
-            calls++ == 0 ? throw new LoanNotFound(_loanId.Value) : AnApplication());
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ =>
+            calls++ == 0 ? throw new InvalidAmount("too small") : TestLoans.Draft());
 
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(404);
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(200);
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(422);
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
     }
 
     [Fact]
     public async Task a_key_expires_after_24_hours()
     {
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ => AnApplication());
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(200);
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ => TestLoans.Draft());
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
 
         _host.Clock.Advance(TimeSpan.FromHours(24) - TimeSpan.FromSeconds(1));
-        ((int)(await Pay(_loanId.Value, _key, Payment)).StatusCode).Should().Be(200);
-        _host.ApplyPayment.Received(1).Handle(Arg.Any<IApplyPayment.Command>());
+        ((int)(await PostLoan(_key)).StatusCode).Should().Be(201);
+        _host.OriginateLoan.Received(1).Handle(Arg.Any<IOriginateLoan.Command>());
 
         _host.Clock.Advance(TimeSpan.FromSeconds(1));
         // Expired: the key is free again, even for a different body.
-        ((int)(await Pay(_loanId.Value, _key, Payment.Replace("100.00", "101.00"))).StatusCode).Should().Be(200);
-        _host.ApplyPayment.Received(2).Handle(Arg.Any<IApplyPayment.Command>());
+        ((int)(await PostLoan(_key, OtherOriginate)).StatusCode).Should().Be(201);
+        _host.OriginateLoan.Received(2).Handle(Arg.Any<IOriginateLoan.Command>());
     }
 
     [Fact]
     public async Task concurrent_requests_with_one_key_run_the_use_case_once()
     {
         const int threads = 8;
-        _host.ApplyPayment.Handle(Arg.Any<IApplyPayment.Command>()).Returns(_ =>
+        _host.OriginateLoan.Handle(Arg.Any<IOriginateLoan.Command>()).Returns(_ =>
         {
             Thread.Sleep(50);
-            return AnApplication();
+            return TestLoans.Draft();
         });
         using var start = new ManualResetEventSlim();
         var tasks = Enumerable.Range(0, threads).Select(_ => Task.Run(async () =>
         {
             start.Wait();
-            var response = await Pay(_loanId.Value, _key, Payment);
+            var response = await PostLoan(_key);
             return (Status: (int)response.StatusCode, Body: await response.Content.ReadAsStringAsync());
         })).ToArray();
         start.Set();
         var results = await Task.WhenAll(tasks);
 
-        results.Should().OnlyContain(r => r.Status == 200);
+        results.Should().OnlyContain(r => r.Status == 201);
         results.Select(r => r.Body).Distinct().Should().HaveCount(1);
-        _host.ApplyPayment.Received(1).Handle(Arg.Any<IApplyPayment.Command>());
+        _host.OriginateLoan.Received(1).Handle(Arg.Any<IOriginateLoan.Command>());
     }
 }

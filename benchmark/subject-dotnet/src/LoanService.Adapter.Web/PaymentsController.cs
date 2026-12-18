@@ -1,19 +1,11 @@
 using LoanServicing.LoanService.Adapter.Web.Generated;
-using LoanServicing.LoanService.Application.Port.In;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LoanServicing.LoanService.Adapter.Web;
 
+/// <summary><c>POST /v1/loans/{id}/payments</c> moved to payments-service (ADR-0022); it answers 410 and does nothing.</summary>
 [NonController]
-public sealed class PaymentsController(IApplyPayment applyPayment, LoanDtoMapper mapper, IdempotentRequests idempotency)
-    : IPaymentsApiController
+public sealed class PaymentsController : IPaymentsApiController
 {
-    public Task<ActionResult<PaymentResponse>> ApplyPaymentAsync(Guid loanId, string idempotency_Key, PaymentRequest body)
-    {
-        var outcome = idempotency.Execute(idempotency_Key, body, StatusCodes.Status200OK,
-            () => mapper.ToResponse(applyPayment.Handle(mapper.ToCommand(loanId, body))));
-        return Task.FromResult<ActionResult<PaymentResponse>>(
-            new ObjectResult(outcome.Body) { StatusCode = outcome.Status });
-    }
+    public Task<IActionResult> ApplyPaymentAsync(Guid loanId) => throw new PaymentsMoved();
 }

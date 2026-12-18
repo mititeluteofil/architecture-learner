@@ -2,11 +2,13 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
 using FluentAssertions;
+using LoanServicing.LoanService.Application.Port.In;
+using LoanServicing.LoanService.Domain.Model;
 
 namespace LoanServicing.LoanService.Bootstrap.Tests;
 
-/// <summary>The loan API as the tests use it.</summary>
-internal sealed class ApiClient(HttpClient http)
+/// <summary>The loan API as the tests use it, over real HTTP.</summary>
+internal sealed class ApiClient(HttpClient http, IApplyPayment? applyPayment = null)
 {
     internal const string Borrower = "0190a1b2-0000-7000-8000-000000000001";
 
@@ -66,9 +68,19 @@ internal sealed class ApiClient(HttpClient http)
 
     internal Task<HttpResponseMessage> Activate(string loan) => Send(HttpMethod.Post, loan + "/activation", null, null);
 
-    internal Task<HttpResponseMessage> Pay(string loan, string key, string amount) =>
-        Send(HttpMethod.Post, loan + "/payments", key,
-            $$"""{"amount":{"amount":"{{amount}}","currency":"EUR"},"receivedOn":"{{Today:yyyy-MM-dd}}"}""");
+    internal Task<HttpResponseMessage> Activate(string loan, string key) =>
+        Send(HttpMethod.Post, loan + "/activation", key, null);
+
+    /// <summary>
+    /// Applies a payment through the <see cref="IApplyPayment"/> use case, in-process: payments reach loan-service over
+    /// Kafka (ADR-0023) and its HTTP endpoint answers 410.
+    /// </summary>
+    internal PaymentApplication Pay(string loan, string amount) =>
+        applyPayment!.Handle(new IApplyPayment.Command(
+            new LoanId(IdOf(loan)), new PaymentId(Guid.NewGuid()), new Money(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Currency.Of("EUR")), Today));
+
+    internal Task<HttpResponseMessage> RunDelinquency(string loan, string key) =>
+        Send(HttpMethod.Post, "/v1/delinquency-runs", key, $$"""{"loanId":"{{IdOf(loan)}}"}""");
 
     internal Task<HttpResponseMessage> Close(string loan) => Send(HttpMethod.Post, loan + "/closure", null, null);
 

@@ -14,6 +14,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.Kafka" />
+    <PackageReference Include="PactNet" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LoanService.Bootstrap\LoanService.Bootstrap.csproj" />
@@ -21,6 +22,8 @@
   <ItemGroup>
     <!-- The real migrations, applied to the test database by the application itself (ADR-0018). -->
     <None Include="..\..\infra\docker\db\migrations\loan\*.sql" Link="migrations\loan\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The committed pacts (ADR-0025); the pacts these tests generate go to generated-pacts. -->
+    <None Include="..\..\contracts\pact\*.json" Link="pacts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -83,7 +83,7 @@ public sealed class OutboxRelay(
     {
         var envelope = serializer.Serialize(message);
         kafka.ProduceAsync(
-                KafkaTopics.LoanEvents,
+                message.Topic,
                 new Message<string, string> { Key = message.AggregateId.ToString(), Value = envelope })
             .WaitAsync(SendTimeout)
             .GetAwaiter()
