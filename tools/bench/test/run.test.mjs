@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { savePlan } from '../src/runner.mjs';
+import { savePlan, mainTurnId } from '../src/runner.mjs';
 import { trxSummary, applyDiffValidity } from '../src/grade.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-run-'));
@@ -43,6 +43,13 @@ test('an implement phase that changed no files makes the run invalid', () => {
   assert.equal(full.env.valid, true);
   const planOnly = rec(0); applyDiffValidity(planOnly, dir('plan-only'));
   assert.equal(planOnly.env.valid, true);
+});
+
+test('only the main agent\'s messages count toward the turn cap', () => {
+  const msg = (id, parent = null) => ({ type: 'assistant', parent_tool_use_id: parent, message: { id } });
+  assert.equal(mainTurnId(msg('m1')), 'm1');
+  assert.equal(mainTurnId(msg('s1', 'toolu_1')), null);
+  assert.equal(mainTurnId({ type: 'user', message: { id: 'u1' } }), null);
 });
 
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

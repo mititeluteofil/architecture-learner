@@ -93,6 +93,12 @@ export function savePlan(ws, dir, reply) {
   return { plan, source: fromFile.trim() ? 'plan-file' : 'reply' };
 }
 
+/**
+ * The message id that counts toward a phase's turn cap, or null. Only the main agent's own turns count: a subagent's
+ * messages (parent_tool_use_id set) are its tool call's work, as a Read's output is. Metrics still include them.
+ */
+export const mainTurnId = e => (e?.type === 'assistant' && e.message?.id && !e.parent_tool_use_id ? e.message.id : null);
+
 function killTree(child) {
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
   else child.kill('SIGKILL');
@@ -121,7 +127,8 @@ export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMi
       for (const l of lines) {
         try {
           const e = JSON.parse(l);
-          if (e.type === 'assistant' && e.message?.id) seen.add(e.message.id);
+          const id = mainTurnId(e);
+          if (id) seen.add(id);
           if (maxTurns && seen.size > maxTurns) stop('turns');
         } catch { /* partial or non-JSON line */ }
       }
