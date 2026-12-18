@@ -20,6 +20,9 @@ internal static class TestPostgres
         var container = new PostgreSqlBuilder("postgres:16-alpine").Build();
         container.StartAsync().GetAwaiter().GetResult();
         string connectionString = container.GetConnectionString();
+        // Migrate before any test touches the database, as Flyway does when a Spring test context starts: some test
+        // classes run SQL in their constructors before they start the service, and the class order is not fixed.
+        DatabaseMigrations.Migrate(connectionString, Path.Combine(AppContext.BaseDirectory, "migrations", "loan"));
         var parts = new NpgsqlConnectionStringBuilder(connectionString);
         string url = "postgres://" + Uri.EscapeDataString(parts.Username!) + ":" + Uri.EscapeDataString(parts.Password!)
             + "@" + parts.Host + ":" + parts.Port + "/" + Uri.EscapeDataString(parts.Database!);

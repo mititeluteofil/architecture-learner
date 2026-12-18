@@ -49,7 +49,18 @@ internal static class KafkaSupport
         DateTime deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline && !done(records))
         {
-            ConsumeResult<string, string>? result = consumer.Consume(TimeSpan.FromMilliseconds(300));
+            ConsumeResult<string, string>? result;
+            try
+            {
+                result = consumer.Consume(TimeSpan.FromMilliseconds(300));
+            }
+            catch (ConsumeException e) when (e.Error.Code == ErrorCode.UnknownTopicOrPart)
+            {
+                // The relay creates the topic in the background after the service starts. Keep polling until it
+                // exists, as Java's KafkaConsumer does, instead of failing.
+                continue;
+            }
+
             if (result is not null)
             {
                 records.Add(result);
