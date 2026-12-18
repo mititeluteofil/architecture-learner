@@ -55,3 +55,18 @@ test('a graded run with an empty diff is invalid', async () => {
   assert.equal(ok.env.valid, true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('architecture tests with a display name are found by class, once per test id', async () => {
+  const { trxArchTests } = await import('../src/grade.mjs');
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'trx-'));
+  const trx = `<TestRun><Results>
+    <UnitTestResult testId="a" testName="domain has no infra refs" outcome="Failed" />
+    <UnitTestResult testId="b" testName="money rounds" outcome="Passed" />
+  </Results><TestDefinitions>
+    <UnitTest name="x" id="a"><TestMethod className="Loan.Tests.LoanArchitectureTest" name="x" /></UnitTest>
+    <UnitTest name="y" id="b"><TestMethod className="Loan.Tests.MoneyTest" name="y" /></UnitTest>
+  </TestDefinitions></TestRun>`;
+  for (const d of ['trx', 'trx-regression']) { fs.mkdirSync(path.join(ws, d)); fs.writeFileSync(path.join(ws, d, 'r.trx'), trx); }
+  assert.deepEqual(trxArchTests(ws), { total: 1, failed: 1 });
+  fs.rmSync(ws, { recursive: true, force: true });
+});

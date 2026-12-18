@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  LoanServicing.Loans.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P2N__1-a\loan-service\src\LoanServicing.Loans.Domain\bin\Debug\net10.0\LoanServicing.Loans.Domain.dll
+  LoanServicing.Loans.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P2N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.52
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P2N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P2N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_11_49_52_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 158 ms - LoanServicing.Loans.Domain.Tests.dll (net10.0)

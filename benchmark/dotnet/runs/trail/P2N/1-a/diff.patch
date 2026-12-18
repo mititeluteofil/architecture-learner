@@ -1,0 +1,1137 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..d6aadea
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,4 @@
++bin/
++obj/
++*.user
++TestResults/
+diff --git a/Directory.Build.props b/Directory.Build.props
+new file mode 100644
+index 0000000..fed8505
+--- /dev/null
++++ b/Directory.Build.props
+@@ -0,0 +1,9 @@
++<Project>
++  <PropertyGroup>
++    <TargetFramework>net10.0</TargetFramework>
++    <LangVersion>14</LangVersion>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++</Project>
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+new file mode 100644
+index 0000000..66a4500
+--- /dev/null
++++ b/Directory.Packages.props
+@@ -0,0 +1,12 @@
++<Project>
++  <PropertyGroup>
++    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
++    <PackageVersion Include="xunit" Version="2.9.3" />
++    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
++    <PackageVersion Include="FluentAssertions" Version="7.2.0" />
++    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
++  </ItemGroup>
++</Project>
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+new file mode 100644
+index 0000000..e7e8c80
+--- /dev/null
++++ b/LoanServicing.slnx
+@@ -0,0 +1,6 @@
++<Solution>
++  <Folder Name="/loan-service/">
++    <Project Path="loan-service/src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
++    <Project Path="loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanServicing.Loans.Domain.Tests.csproj" />
++  </Folder>
++</Solution>
+diff --git a/global.json b/global.json
+new file mode 100644
+index 0000000..512142d
+--- /dev/null
++++ b/global.json
+@@ -0,0 +1,6 @@
++{
++  "sdk": {
++    "version": "10.0.100",
++    "rollForward": "latestFeature"
++  }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Error/CurrencyMismatch.cs b/loan-service/src/LoanServicing.Loans.Domain/Error/CurrencyMismatch.cs
+new file mode 100644
+index 0000000..f8f353d
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Error/CurrencyMismatch.cs
+@@ -0,0 +1,4 @@
++namespace LoanServicing.Loans.Domain.Error;
++
++public sealed class CurrencyMismatch(string left, string right)
++    : DomainException("currency-mismatch", $"Currency mismatch: {left} vs {right}");
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Error/DomainException.cs b/loan-service/src/LoanServicing.Loans.Domain/Error/DomainException.cs
+new file mode 100644
+index 0000000..67ee876
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Error/DomainException.cs
+@@ -0,0 +1,12 @@
++namespace LoanServicing.Loans.Domain.Error;
++
++/// <summary>Closed root of all domain errors; Code is stable API (ADR-0007).</summary>
++public abstract class DomainException : Exception
++{
++    private protected DomainException(string code, string message) : base(message)
++    {
++        Code = code;
++    }
++
++    public string Code { get; }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Error/IllegalTransition.cs b/loan-service/src/LoanServicing.Loans.Domain/Error/IllegalTransition.cs
+new file mode 100644
+index 0000000..97c2476
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Error/IllegalTransition.cs
+@@ -0,0 +1,14 @@
++namespace LoanServicing.Loans.Domain.Error;
++
++public sealed class IllegalTransition : DomainException
++{
++    public IllegalTransition(string from, string to) : base("illegal-transition", $"Illegal transition: {from} -> {to}")
++    {
++        From = from;
++        To = to;
++    }
++
++    public string From { get; }
++
++    public string To { get; }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Error/InvalidAmount.cs b/loan-service/src/LoanServicing.Loans.Domain/Error/InvalidAmount.cs
+new file mode 100644
+index 0000000..8fa79af
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Error/InvalidAmount.cs
+@@ -0,0 +1,3 @@
++namespace LoanServicing.Loans.Domain.Error;
++
++public sealed class InvalidAmount(string message) : DomainException("invalid-amount", message);
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Error/LoanNotFound.cs b/loan-service/src/LoanServicing.Loans.Domain/Error/LoanNotFound.cs
+new file mode 100644
+index 0000000..da5a172
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Error/LoanNotFound.cs
+@@ -0,0 +1,3 @@
++namespace LoanServicing.Loans.Domain.Error;
++
++public sealed class LoanNotFound(string loanId) : DomainException("loan-not-found", $"Loan not found: {loanId}");
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj b/loan-service/src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj
+new file mode 100644
+index 0000000..79cfb00
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj
+@@ -0,0 +1,5 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.Loans.Domain</RootNamespace>
++  </PropertyGroup>
++</Project>
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/BorrowerId.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/BorrowerId.cs
+new file mode 100644
+index 0000000..cec0a67
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/BorrowerId.cs
+@@ -0,0 +1,3 @@
++namespace LoanServicing.Loans.Domain.Model;
++
++public sealed record BorrowerId(Guid Value);
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/Currency.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/Currency.cs
+new file mode 100644
+index 0000000..bb2c64c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/Currency.cs
+@@ -0,0 +1,57 @@
++using System.Collections.Frozen;
++
++namespace LoanServicing.Loans.Domain.Model;
++
++/// <summary>ISO 4217 currency; the .NET BCL has no equivalent of java.util.Currency. Fraction digits follow JDK 21.</summary>
++public sealed record Currency
++{
++    private static readonly FrozenDictionary<string, int> FractionDigitsByCode = Build();
++
++    private Currency(string code, int defaultFractionDigits)
++    {
++        Code = code;
++        DefaultFractionDigits = defaultFractionDigits;
++    }
++
++    public string Code { get; }
++
++    /// <summary>Number of decimals, or -1 for pseudo-currencies (metals, funds codes).</summary>
++    public int DefaultFractionDigits { get; }
++
++    public static Currency GetInstance(string code)
++    {
++        ArgumentNullException.ThrowIfNull(code);
++        if (!FractionDigitsByCode.TryGetValue(code, out var digits))
++        {
++            throw new ArgumentException($"Unknown ISO 4217 currency code: {code}", nameof(code));
++        }
++
++        return new Currency(code, digits);
++    }
++
++    public override string ToString() => Code;
++
++    private static FrozenDictionary<string, int> Build()
++    {
++        var table = new Dictionary<string, int>();
++        Add(table, 2,
++            "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CNY COP CRC "
++            + "CUP CVE CZK DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GTQ GYD HKD HNL HTG HUF IDR ILS INR IRR JMD KES "
++            + "KGS KHR KPW KYD KZT LAK LBP LKR LRD LSL MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK "
++            + "NPR NZD PAB PEN PGK PHP PKR PLN QAR RON RSD RUB SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB "
++            + "TJS TMT TOP TRY TTD TWD TZS UAH USD USN UZS VED VES WST XCD YER ZAR ZMW ZWL CHE CHW COU BOV");
++        Add(table, 0, "BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF");
++        Add(table, 3, "BHD IQD JOD KWD LYD OMR TND");
++        Add(table, 4, "CLF UYW");
++        Add(table, -1, "XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XTS XUA XXX");
++        return table.ToFrozenDictionary();
++    }
++
++    private static void Add(Dictionary<string, int> table, int digits, string codes)
++    {
++        foreach (var code in codes.Split(' ', StringSplitOptions.RemoveEmptyEntries))
++        {
++            table[code] = digits;
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/Loan.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/Loan.cs
+new file mode 100644
+index 0000000..19cb4a0
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/Loan.cs
+@@ -0,0 +1,123 @@
++using System.Diagnostics;
++using LoanServicing.Loans.Domain.Error;
++
++namespace LoanServicing.Loans.Domain.Model;
++
++/// <summary>
++/// Loan aggregate (ADR-0005): identity-based equality, immutable; every command returns a new instance.
++/// Transitions follow ADR-0003 (plus cure) as one switch listing every LoanState (ADR-0006).
++/// </summary>
++public sealed class Loan
++{
++    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstandingBalance, LoanState state)
++    {
++        ArgumentNullException.ThrowIfNull(id);
++        ArgumentNullException.ThrowIfNull(borrower);
++        ArgumentNullException.ThrowIfNull(principal);
++        ArgumentNullException.ThrowIfNull(outstandingBalance);
++        ArgumentNullException.ThrowIfNull(state);
++        Id = id;
++        Borrower = borrower;
++        Principal = principal;
++        OutstandingBalance = outstandingBalance;
++        State = state;
++    }
++
++    public LoanId Id { get; }
++
++    public BorrowerId Borrower { get; }
++
++    public Money Principal { get; }
++
++    public Money OutstandingBalance { get; }
++
++    public LoanState State { get; }
++
++    public static Loan Draft(LoanId id, BorrowerId borrower, Money principal)
++    {
++        ArgumentNullException.ThrowIfNull(principal);
++        if (!principal.IsPositive)
++        {
++            throw new InvalidAmount("Principal must be positive");
++        }
++
++        return new Loan(id, borrower, principal, principal, new LoanState.Draft());
++    }
++
++    public Loan Activate(DateOnly on) => State switch
++    {
++        LoanState.Draft => WithState(new LoanState.Active(on)),
++        LoanState.Active => Refuse("Active"),
++        LoanState.Delinquent => Refuse("Active"),
++        LoanState.PaidInFull => Refuse("Active"),
++        LoanState.Closed => Refuse("Active"),
++        _ => throw new UnreachableException(),
++    };
++
++    public Loan MarkDelinquent(DateOnly on, int daysPastDue) => State switch
++    {
++        LoanState.Active => WithState(new LoanState.Delinquent(on, daysPastDue)),
++        LoanState.Draft => Refuse("Delinquent"),
++        LoanState.Delinquent => Refuse("Delinquent"),
++        LoanState.PaidInFull => Refuse("Delinquent"),
++        LoanState.Closed => Refuse("Delinquent"),
++        _ => throw new UnreachableException(),
++    };
++
++    public Loan Cure(DateOnly on) => State switch
++    {
++        LoanState.Delinquent => WithState(new LoanState.Active(on)),
++        LoanState.Draft => Refuse("Active"),
++        LoanState.Active => Refuse("Active"),
++        LoanState.PaidInFull => Refuse("Active"),
++        LoanState.Closed => Refuse("Active"),
++        _ => throw new UnreachableException(),
++    };
++
++    public Loan ApplyPayment(Money amount, DateOnly on) => State switch
++    {
++        LoanState.Active => Pay(amount, on),
++        LoanState.Delinquent => Pay(amount, on),
++        LoanState.Draft => Refuse("PaidInFull"),
++        LoanState.PaidInFull => Refuse("PaidInFull"),
++        LoanState.Closed => Refuse("PaidInFull"),
++        _ => throw new UnreachableException(),
++    };
++
++    public Loan Close(DateOnly on) => State switch
++    {
++        LoanState.PaidInFull => WithState(new LoanState.Closed(on)),
++        LoanState.Draft => Refuse("Closed"),
++        LoanState.Active => Refuse("Closed"),
++        LoanState.Delinquent => Refuse("Closed"),
++        LoanState.Closed => Refuse("Closed"),
++        _ => throw new UnreachableException(),
++    };
++
++    public override bool Equals(object? obj) =>
++        ReferenceEquals(this, obj) || (obj is Loan other && Id.Equals(other.Id));
++
++    public override int GetHashCode() => Id.GetHashCode();
++
++    private Loan Pay(Money amount, DateOnly on)
++    {
++        ArgumentNullException.ThrowIfNull(amount);
++        if (!amount.IsPositive)
++        {
++            throw new InvalidAmount("Payment must be positive");
++        }
++
++        var remaining = OutstandingBalance.Minus(amount);
++        if (remaining.Amount < 0)
++        {
++            throw new InvalidAmount("Payment exceeds the outstanding balance");
++        }
++
++        LoanState next = remaining.Amount == 0 ? new LoanState.PaidInFull(on) : State;
++        return new Loan(Id, Borrower, Principal, remaining, next);
++    }
++
++    private Loan WithState(LoanState next) => new(Id, Borrower, Principal, OutstandingBalance, next);
++
++    private Loan Refuse(string to) => throw new IllegalTransition(State.GetType().Name, to);
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/LoanId.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/LoanId.cs
+new file mode 100644
+index 0000000..44ec08f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/LoanId.cs
+@@ -0,0 +1,21 @@
++namespace LoanServicing.Loans.Domain.Model;
++
++/// <summary>Loan identity; UUID v7 only (ADR-0002).</summary>
++public sealed record LoanId
++{
++    public LoanId(Guid value)
++    {
++        if (value.Version != 7)
++        {
++            throw new ArgumentException($"LoanId must be a UUID v7, got version {value.Version}", nameof(value));
++        }
++
++        Value = value;
++    }
++
++    public Guid Value { get; }
++
++    public static LoanId NewId() => new(Guid.CreateVersion7());
++
++    public override string ToString() => Value.ToString();
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/LoanState.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/LoanState.cs
+new file mode 100644
+index 0000000..d02daab
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/LoanState.cs
+@@ -0,0 +1,19 @@
++namespace LoanServicing.Loans.Domain.Model;
++
++/// <summary>Closed hierarchy: the private constructor means no subtype can exist outside this type.</summary>
++public abstract record LoanState
++{
++    private LoanState()
++    {
++    }
++
++    public sealed record Draft : LoanState;
++
++    public sealed record Active(DateOnly Since) : LoanState;
++
++    public sealed record Delinquent(DateOnly Since, int DaysPastDue) : LoanState;
++
++    public sealed record PaidInFull(DateOnly On) : LoanState;
++
++    public sealed record Closed(DateOnly On) : LoanState;
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Domain/Model/Money.cs b/loan-service/src/LoanServicing.Loans.Domain/Model/Money.cs
+new file mode 100644
+index 0000000..df7bf2a
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Domain/Model/Money.cs
+@@ -0,0 +1,61 @@
++using System.Globalization;
++using LoanServicing.Loans.Domain.Error;
++
++namespace LoanServicing.Loans.Domain.Model;
++
++/// <summary>Amount in a currency. Never rounds on construction (ADR-0004); only Times rounds.</summary>
++public sealed record Money
++{
++    public Money(decimal amount, Currency currency)
++    {
++        ArgumentNullException.ThrowIfNull(currency);
++        var normalised = Normalise(amount);
++        var fractionDigits = currency.DefaultFractionDigits;
++        if (Scale(normalised) > fractionDigits)
++        {
++            throw new InvalidAmount(string.Create(CultureInfo.InvariantCulture,
++                $"Amount {amount} has more than {fractionDigits} decimals for {currency.Code}"));
++        }
++
++        Amount = normalised;
++        Currency = currency;
++    }
++
++    public decimal Amount { get; }
++
++    public Currency Currency { get; }
++
++    public bool IsPositive => Amount > 0;
++
++    public static Money Zero(Currency currency) => new(0m, currency);
++
++    public Money Plus(Money other)
++    {
++        RequireSameCurrency(other);
++        return new Money(Amount + other.Amount, Currency);
++    }
++
++    public Money Minus(Money other)
++    {
++        RequireSameCurrency(other);
++        return new Money(Amount - other.Amount, Currency);
++    }
++
++    public Money Times(decimal factor, MidpointRounding mode) =>
++        new(decimal.Round(Amount * factor, Math.Max(Currency.DefaultFractionDigits, 0), mode), Currency);
++
++    private void RequireSameCurrency(Money other)
++    {
++        ArgumentNullException.ThrowIfNull(other);
++        if (!Currency.Equals(other.Currency))
++        {
++            throw new CurrencyMismatch(Currency.Code, other.Currency.Code);
++        }
++    }
++
++    // Strips trailing zeros (dividing by 1.000... rescales to the minimum) and maps negative zero to zero.
++    private static decimal Normalise(decimal amount) =>
++        amount == 0m ? 0m : amount / 1.0000000000000000000000000000m;
++
++    private static int Scale(decimal value) => (decimal.GetBits(value)[3] >> 16) & 0xFF;
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanDomainArchitectureTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanDomainArchitectureTest.cs
+new file mode 100644
+index 0000000..0ad4d10
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanDomainArchitectureTest.cs
+@@ -0,0 +1,62 @@
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++using NetArchTest.Rules;
++
++namespace LoanServicing.Loans.Domain.Tests;
++
++public class LoanDomainArchitectureTest
++{
++    private static readonly System.Reflection.Assembly DomainAssembly = typeof(Loan).Assembly;
++
++    [Fact(DisplayName = "domain depends only on System and itself")]
++    public void Domain_depends_only_on_the_framework_base()
++    {
++        // Microsoft.CodeAnalysis: compiler-embedded attributes (nullable annotations)
++        var result = Types.InAssembly(DomainAssembly)
++            .Should()
++            .OnlyHaveDependenciesOn("System", "LoanServicing.Loans.Domain", "Microsoft.CodeAnalysis")
++            .GetResult();
++        result.IsSuccessful.Should().BeTrue(string.Join(", ", result.FailingTypeNames ?? []));
++    }
++
++    [Theory(DisplayName = "domain has no framework or infrastructure dependency")]
++    [InlineData("Microsoft.AspNetCore")]
++    [InlineData("Microsoft.EntityFrameworkCore")]
++    [InlineData("Microsoft.Extensions")]
++    [InlineData("Npgsql")]
++    [InlineData("Confluent")]
++    public void Domain_does_not_depend_on_infrastructure(string forbidden)
++    {
++        var result = Types.InAssembly(DomainAssembly).ShouldNot().HaveDependencyOn(forbidden).GetResult();
++        result.IsSuccessful.Should().BeTrue(string.Join(", ", result.FailingTypeNames ?? []));
++    }
++
++    [Fact(DisplayName = "domain assembly references only System assemblies")]
++    public void Domain_assembly_references_only_system()
++    {
++        DomainAssembly.GetReferencedAssemblies()
++            .Select(a => a.Name!)
++            .Should().OnlyContain(n => n.StartsWith("System", StringComparison.Ordinal) || n == "mscorlib");
++    }
++
++    [Fact(DisplayName = "DomainException subtypes are sealed")]
++    public void Domain_exceptions_are_sealed()
++    {
++        var result = Types.InAssembly(DomainAssembly)
++            .That().Inherit(typeof(DomainException))
++            .Should().BeSealed()
++            .GetResult();
++        result.IsSuccessful.Should().BeTrue();
++    }
++
++    [Fact(DisplayName = "LoanState subtypes are sealed")]
++    public void Loan_states_are_sealed()
++    {
++        var result = Types.InAssembly(DomainAssembly)
++            .That().Inherit(typeof(LoanState))
++            .Should().BeSealed()
++            .GetResult();
++        result.IsSuccessful.Should().BeTrue();
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanServicing.Loans.Domain.Tests.csproj b/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanServicing.Loans.Domain.Tests.csproj
+new file mode 100644
+index 0000000..b886726
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/LoanServicing.Loans.Domain.Tests.csproj
+@@ -0,0 +1,20 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="NetArchTest.Rules" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++    <None Include="../../../curriculum/vectors/*.json" Link="vectors/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanIdTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanIdTest.cs
+new file mode 100644
+index 0000000..f374ea8
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanIdTest.cs
+@@ -0,0 +1,78 @@
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Domain.Tests.Model;
++
++public class LoanIdTest
++{
++    [Fact(DisplayName = "loan id cannot be created from a null uuid")]
++    public void Null_uuid_rejected()
++    {
++        // Guid is a value type: the closest equivalent of a null uuid is the empty/default Guid.
++        var empty = () => new LoanId(Guid.Empty);
++        var dflt = () => new LoanId(default);
++        empty.Should().Throw<ArgumentException>();
++        dflt.Should().Throw<ArgumentException>();
++    }
++
++    [Fact(DisplayName = "loan id rejects uuid versions other than 7")]
++    public void Non_v7_rejected()
++    {
++        var random = () => new LoanId(Guid.NewGuid());
++        var zero = () => new LoanId(Guid.Empty);
++        random.Should().Throw<ArgumentException>();
++        zero.Should().Throw<ArgumentException>();
++    }
++
++    [Fact(DisplayName = "newId produces distinct version 7 ids")]
++    public void New_id_distinct_v7()
++    {
++        var ids = new HashSet<LoanId>();
++        for (var i = 0; i < 100; i++)
++        {
++            var id = LoanId.NewId();
++            id.Value.Version.Should().Be(7);
++            (id.Value.Variant & 0xC).Should().Be(0x8); // RFC 4122 variant, Java variant() == 2
++            ids.Add(id);
++        }
++
++        ids.Should().HaveCount(100);
++    }
++
++    [Fact(DisplayName = "newId ids carry a non-decreasing millisecond timestamp prefix")]
++    public void Time_ordered()
++    {
++        var prefixes = new List<long>();
++        for (var i = 0; i < 3; i++)
++        {
++            var bytes = LoanId.NewId().Value.ToByteArray(bigEndian: true);
++            long prefix = 0;
++            for (var b = 0; b < 6; b++)
++            {
++                prefix = (prefix << 8) | bytes[b];
++            }
++
++            prefixes.Add(prefix);
++            Thread.Sleep(2);
++        }
++
++        prefixes.Should().BeInAscendingOrder();
++        prefixes[0].Should().BeLessThan(prefixes[2]);
++    }
++
++    [Fact(DisplayName = "loan ids wrapping the same uuid are equal; different uuids are not")]
++    public void Equality()
++    {
++        var uuid = LoanId.NewId().Value;
++        new LoanId(uuid).Should().Be(new LoanId(uuid));
++        new LoanId(uuid).GetHashCode().Should().Be(new LoanId(uuid).GetHashCode());
++        LoanId.NewId().Should().NotBe(LoanId.NewId());
++    }
++
++    [Fact(DisplayName = "toString exposes the canonical uuid string")]
++    public void To_string()
++    {
++        var id = LoanId.NewId();
++        id.ToString().Should().Be(id.Value.ToString());
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTest.cs
+new file mode 100644
+index 0000000..a1d3f77
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTest.cs
+@@ -0,0 +1,217 @@
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Domain.Tests.Model;
++
++public class LoanTest
++{
++    private static readonly DateOnly D1 = new(2025, 1, 1);
++    private static readonly DateOnly D2 = new(2025, 2, 1);
++
++    private static readonly Currency Euro = Currency.GetInstance("EUR");
++    private static readonly Currency Usd = Currency.GetInstance("USD");
++
++    private static Money Eur(string amount) =>
++        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Euro);
++
++    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"));
++
++    private static Loan NewActive() => NewDraft().Activate(D1);
++
++    public class Construction
++    {
++        [Fact(DisplayName = "loan cannot be created with a missing mandatory field")]
++        public void Missing_mandatory_field()
++        {
++            var id = LoanId.NewId();
++            var borrower = new BorrowerId(Guid.NewGuid());
++            var noId = () => Loan.Draft(null!, borrower, Eur("10"));
++            var noBorrower = () => Loan.Draft(id, null!, Eur("10"));
++            var noPrincipal = () => Loan.Draft(id, borrower, null!);
++            noId.Should().Throw<ArgumentNullException>().WithParameterName("id");
++            noBorrower.Should().Throw<ArgumentNullException>().WithParameterName("borrower");
++            noPrincipal.Should().Throw<ArgumentNullException>().WithParameterName("principal");
++        }
++
++        [Fact(DisplayName = "loan cannot be created with a zero or negative principal")]
++        public void Non_positive_principal()
++        {
++            var id = LoanId.NewId();
++            var borrower = new BorrowerId(Guid.NewGuid());
++            var zero = () => Loan.Draft(id, borrower, Money.Zero(Euro));
++            var negative = () => Loan.Draft(id, borrower, Eur("-1"));
++            zero.Should().Throw<InvalidAmount>();
++            negative.Should().Throw<InvalidAmount>();
++        }
++
++        [Fact(DisplayName = "a new loan is a draft with the balance equal to the principal")]
++        public void Starts_as_draft()
++        {
++            var loan = NewDraft();
++            loan.State.Should().Be(new LoanState.Draft());
++            loan.OutstandingBalance.Should().Be(loan.Principal);
++        }
++
++        [Fact(DisplayName = "loans are equal by id only")]
++        public void Equal_by_id()
++        {
++            var id = LoanId.NewId();
++            var borrower = new BorrowerId(Guid.NewGuid());
++            var a = Loan.Draft(id, borrower, Eur("10"));
++            a.Should().Be(a.Activate(D1));
++            a.GetHashCode().Should().Be(a.Activate(D1).GetHashCode());
++            a.Should().NotBe(NewDraft());
++        }
++    }
++
++    public class Activate
++    {
++        [Fact(DisplayName = "draft loan becomes active when activated")]
++        public void Draft_becomes_active() =>
++            NewDraft().Activate(D1).State.Should().Be(new LoanState.Active(D1));
++
++        [Fact(DisplayName = "activation returns a new instance and leaves the original unchanged")]
++        public void Immutable()
++        {
++            var original = NewDraft();
++            var activated = original.Activate(D1);
++            original.State.Should().Be(new LoanState.Draft());
++            activated.Should().NotBeSameAs(original);
++        }
++
++        [Fact(DisplayName = "activation is rejected when loan is not in draft")]
++        public void Rejected_when_not_draft()
++        {
++            var active = NewActive();
++            var delinquent = active.MarkDelinquent(D2, 5);
++            var paid = active.ApplyPayment(Eur("10"), D2);
++            var closed = paid.Close(D2);
++            foreach (var loan in new[] { active, delinquent, paid, closed })
++            {
++                var act = () => loan.Activate(D2);
++                act.Should().Throw<IllegalTransition>();
++            }
++        }
++    }
++
++    public class ApplyPayment
++    {
++        [Fact(DisplayName = "payment reduces the outstanding balance by the payment amount")]
++        public void Reduces_balance()
++        {
++            var loan = NewActive().ApplyPayment(Eur("4"), D2);
++            loan.OutstandingBalance.Should().Be(Eur("6"));
++            loan.State.Should().Be(new LoanState.Active(D1));
++        }
++
++        [Fact(DisplayName = "payment that clears the balance marks the loan paid in full")]
++        public void Clears_balance()
++        {
++            var loan = NewActive().ApplyPayment(Eur("10"), D2);
++            loan.State.Should().Be(new LoanState.PaidInFull(D2));
++            loan.OutstandingBalance.Should().Be(Money.Zero(Euro));
++        }
++
++        [Fact(DisplayName = "payment larger than the outstanding balance is rejected")]
++        public void Overpayment()
++        {
++            var act = () => NewActive().ApplyPayment(Eur("10.01"), D2);
++            act.Should().Throw<InvalidAmount>();
++        }
++
++        [Fact(DisplayName = "zero or negative payment is rejected")]
++        public void Non_positive_payment()
++        {
++            var loan = NewActive();
++            var zero = () => loan.ApplyPayment(Money.Zero(Euro), D2);
++            var negative = () => loan.ApplyPayment(Eur("-1"), D2);
++            zero.Should().Throw<InvalidAmount>();
++            negative.Should().Throw<InvalidAmount>();
++        }
++
++        [Fact(DisplayName = "payment in a different currency is rejected")]
++        public void Other_currency()
++        {
++            var loan = NewActive();
++            var act = () => loan.ApplyPayment(new Money(1m, Usd), D2);
++            act.Should().Throw<CurrencyMismatch>();
++        }
++
++        [Fact(DisplayName = "payment is rejected when loan is draft, paid in full or closed")]
++        public void Rejected_in_other_states()
++        {
++            var paid = NewActive().ApplyPayment(Eur("10"), D2);
++            foreach (var loan in new[] { NewDraft(), paid, paid.Close(D2) })
++            {
++                var act = () => loan.ApplyPayment(Eur("1"), D2);
++                act.Should().Throw<IllegalTransition>();
++            }
++        }
++
++        [Fact(DisplayName = "payment on a delinquent loan is accepted and keeps it delinquent until cleared")]
++        public void Delinquent_payment()
++        {
++            var delinquent = NewActive().MarkDelinquent(D2, 5);
++            var partial = delinquent.ApplyPayment(Eur("3"), D2);
++            partial.OutstandingBalance.Should().Be(Eur("7"));
++            partial.State.Should().Be(new LoanState.Delinquent(D2, 5));
++            delinquent.ApplyPayment(Eur("10"), D2).State.Should().Be(new LoanState.PaidInFull(D2));
++        }
++    }
++
++    public class MarkDelinquent
++    {
++        [Fact(DisplayName = "active loan becomes delinquent with balance unchanged")]
++        public void Active_becomes_delinquent()
++        {
++            var loan = NewActive().MarkDelinquent(D2, 30);
++            loan.State.Should().Be(new LoanState.Delinquent(D2, 30));
++            loan.OutstandingBalance.Should().Be(Eur("10"));
++        }
++
++        [Fact(DisplayName = "marking delinquent is rejected when loan is not active")]
++        public void Rejected_when_not_active()
++        {
++            var delinquent = NewActive().MarkDelinquent(D2, 5);
++            var paid = NewActive().ApplyPayment(Eur("10"), D2);
++            foreach (var loan in new[] { NewDraft(), delinquent, paid, paid.Close(D2) })
++            {
++                var act = () => loan.MarkDelinquent(D2, 5);
++                act.Should().Throw<IllegalTransition>();
++            }
++        }
++
++        [Fact(DisplayName = "a delinquent loan can be cured back to active")]
++        public void Cure()
++        {
++            NewActive().MarkDelinquent(D2, 5).Cure(D2).State.Should().Be(new LoanState.Active(D2));
++            var act = () => NewActive().Cure(D2);
++            act.Should().Throw<IllegalTransition>();
++        }
++    }
++
++    public class Close
++    {
++        [Fact(DisplayName = "paid in full loan can be closed")]
++        public void Paid_can_be_closed() =>
++            NewActive().ApplyPayment(Eur("10"), D2).Close(D2).State.Should().Be(new LoanState.Closed(D2));
++
++        [Fact(DisplayName = "closing is rejected while an outstanding balance remains")]
++        public void Rejected_with_balance()
++        {
++            var active = () => NewActive().Close(D2);
++            var delinquent = () => NewActive().MarkDelinquent(D2, 1).Close(D2);
++            active.Should().Throw<IllegalTransition>();
++            delinquent.Should().Throw<IllegalTransition>();
++        }
++
++        [Fact(DisplayName = "closing an already closed loan is rejected")]
++        public void Rejected_when_closed()
++        {
++            var closed = NewActive().ApplyPayment(Eur("10"), D2).Close(D2);
++            var act = () => closed.Close(D2);
++            act.Should().Throw<IllegalTransition>();
++        }
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTransitionTableTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTransitionTableTest.cs
+new file mode 100644
+index 0000000..8552e8f
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/LoanTransitionTableTest.cs
+@@ -0,0 +1,121 @@
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Domain.Tests.Model;
++
++public class LoanTransitionTableTest
++{
++    private static readonly DateOnly Day = new(2025, 3, 1);
++    private static readonly Currency Euro = Currency.GetInstance("EUR");
++
++    private static Money Eur(string amount) =>
++        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Euro);
++
++    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"));
++
++    private static readonly Dictionary<string, Func<Loan, Loan>> Commands = new()
++    {
++        ["activate"] = l => l.Activate(Day),
++        ["markDelinquent"] = l => l.MarkDelinquent(Day, 3),
++        ["cure"] = l => l.Cure(Day),
++        ["applyPayment"] = l => l.ApplyPayment(Eur("10"), Day),
++        ["close"] = l => l.Close(Day),
++    };
++
++    private static readonly Dictionary<string, Func<Loan>> States = new()
++    {
++        ["Draft"] = NewDraft,
++        ["Active"] = () => NewDraft().Activate(Day),
++        ["Delinquent"] = () => NewDraft().Activate(Day).MarkDelinquent(Day, 3),
++        ["PaidInFull"] = () => NewDraft().Activate(Day).ApplyPayment(Eur("10"), Day),
++        ["Closed"] = () => NewDraft().Activate(Day).ApplyPayment(Eur("10"), Day).Close(Day),
++    };
++
++    /// <summary>from-state/command to resulting state name; absent when refused.</summary>
++    private static readonly Dictionary<string, string> Allowed = new()
++    {
++        ["Draft/activate"] = "Active",
++        ["Active/markDelinquent"] = "Delinquent",
++        ["Delinquent/cure"] = "Active",
++        ["Active/applyPayment"] = "PaidInFull",
++        ["Delinquent/applyPayment"] = "PaidInFull",
++        ["PaidInFull/close"] = "Closed",
++    };
++
++    private static IEnumerable<(string From, string Command, string? ExpectedTo)> AllRows() =>
++        States.Keys.SelectMany(from => Commands.Keys.Select(cmd =>
++            (from, cmd, Allowed.GetValueOrDefault($"{from}/{cmd}"))));
++
++    public static TheoryData<string, string, string?> Rows()
++    {
++        var data = new TheoryData<string, string, string?>();
++        foreach (var (from, command, expectedTo) in AllRows())
++        {
++            data.Add(from, command, expectedTo);
++        }
++
++        return data;
++    }
++
++    [Theory]
++    [MemberData(nameof(Rows))]
++    public void Every_state_and_command(string from, string command, string? expectedTo)
++    {
++        var loan = States[from]();
++        var apply = Commands[command];
++        if (expectedTo is null)
++        {
++            var act = () => apply(loan);
++            var thrown = act.Should().Throw<IllegalTransition>().Which;
++            thrown.Code.Should().Be("illegal-transition");
++            thrown.From.Should().Be(from);
++        }
++        else
++        {
++            apply(loan).State.GetType().Name.Should().Be(expectedTo);
++        }
++    }
++
++    [Fact(DisplayName = "the table has 25 rows")]
++    public void Has_25_rows() => AllRows().Count().Should().Be(25);
++
++    [Fact(DisplayName = "allowed (from, to) pairs are exactly the ADR-0003 table plus cure")]
++    public void Allowed_pairs_match_adr()
++    {
++        var pairs = AllRows().Where(r => r.ExpectedTo is not null).Select(r => $"{r.From}->{r.ExpectedTo}").ToHashSet();
++        pairs.Should().BeEquivalentTo(new[]
++        {
++            "Draft->Active",
++            "Active->Delinquent", "Active->PaidInFull",
++            "Delinquent->Active", "Delinquent->PaidInFull",
++            "PaidInFull->Closed",
++        });
++
++        // observed behaviour agrees with the expectations above
++        var observed = new HashSet<string>();
++        foreach (var from in States.Keys)
++        {
++            foreach (var command in Commands.Values)
++            {
++                try
++                {
++                    observed.Add($"{from}->{command(States[from]()).State.GetType().Name}");
++                }
++                catch (IllegalTransition)
++                {
++                    // not an allowed move
++                }
++            }
++        }
++
++        observed.Should().BeEquivalentTo(pairs);
++    }
++
++    [Fact(DisplayName = "every LoanState subtype is covered by the table")]
++    public void Every_state_subtype_is_a_table_row()
++    {
++        var subtypes = typeof(LoanState).GetNestedTypes().Where(t => t.IsSubclassOf(typeof(LoanState))).Select(t => t.Name);
++        States.Keys.Should().BeEquivalentTo(subtypes);
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyRoundingVectorsTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyRoundingVectorsTest.cs
+new file mode 100644
+index 0000000..9b3b441
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyRoundingVectorsTest.cs
+@@ -0,0 +1,59 @@
++using System.Globalization;
++using System.Text.Json;
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Domain.Tests.Model;
++
++public class MoneyRoundingVectorsTest
++{
++    private static IReadOnlyList<(string Id, string Mode, int Scale, string Input, string Expected)> Load()
++    {
++        var dir = Environment.GetEnvironmentVariable("VECTORS_DIR") ?? Path.Combine(AppContext.BaseDirectory, "vectors");
++        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "money-rounding.json")));
++        return doc.RootElement.GetProperty("cases").EnumerateArray()
++            .Where(c => c.GetProperty("op").GetString() == "round")
++            .Select(c => (
++                c.GetProperty("id").GetString()!,
++                c.GetProperty("mode").GetString()!,
++                c.GetProperty("scale").GetInt32(),
++                c.GetProperty("input").GetString()!,
++                c.GetProperty("expected").GetString()!))
++            .ToList();
++    }
++
++    public static TheoryData<string, string, int, string, string> Vectors()
++    {
++        var data = new TheoryData<string, string, int, string, string>();
++        foreach (var v in Load())
++        {
++            data.Add(v.Id, v.Mode, v.Scale, v.Input, v.Expected);
++        }
++
++        return data;
++    }
++
++    private static MidpointRounding Map(string mode) => mode switch
++    {
++        "HALF_UP" => MidpointRounding.AwayFromZero,
++        "HALF_EVEN" => MidpointRounding.ToEven,
++        "DOWN" => MidpointRounding.ToZero,
++        "CEILING" => MidpointRounding.ToPositiveInfinity,
++        "FLOOR" => MidpointRounding.ToNegativeInfinity,
++        _ => throw new NotSupportedException($"No MidpointRounding equivalent for {mode}"),
++    };
++
++    [Fact(DisplayName = "all 15 cases are loaded")]
++    public void Loads_all_cases() => Load().Should().HaveCount(15);
++
++    [Theory]
++    [MemberData(nameof(Vectors))]
++    public void Rounds_as_expected(string id, string mode, int scale, string input, string expected)
++    {
++        id.Should().NotBeNullOrEmpty();
++        var currency = Currency.GetInstance(scale == 2 ? "EUR" : "JPY");
++        var one = new Money(1m, currency);
++        var rounded = one.Times(decimal.Parse(input, CultureInfo.InvariantCulture), Map(mode));
++        rounded.Amount.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyTest.cs b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyTest.cs
+new file mode 100644
+index 0000000..2fd68a9
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Domain.Tests/Model/MoneyTest.cs
+@@ -0,0 +1,74 @@
++using FluentAssertions;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Domain.Tests.Model;
++
++public class MoneyTest
++{
++    private readonly Currency _euro = Currency.GetInstance("EUR");
++    private readonly Currency _usd = Currency.GetInstance("USD");
++
++    private Money Eur(string amount) => new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), _euro);
++
++    [Fact(DisplayName = "money cannot be created without an amount or currency")]
++    public void Money_cannot_be_created_without_an_amount_or_currency()
++    {
++        // a decimal amount cannot be null in .NET; only the currency can be missing
++        var act = () => new Money(1m, null!);
++        act.Should().Throw<ArgumentNullException>();
++    }
++
++    [Fact(DisplayName = "an amount with more decimals than the currency allows is rejected, never rounded")]
++    public void Too_many_decimals_is_rejected()
++    {
++        var tooPrecise = () => Eur("10.125");
++        tooPrecise.Should().Throw<InvalidAmount>();
++        Eur("10.100").Amount.Should().Be(10.1m);
++        var yen = () => new Money(1.5m, Currency.GetInstance("JPY"));
++        yen.Should().Throw<InvalidAmount>();
++    }
++
++    [Fact(DisplayName = "trailing zeros are normalised so equal amounts are equal")]
++    public void Equal_regardless_of_input_scale()
++    {
++        Eur("10.1").Should().Be(Eur("10.10"));
++        Eur("10.1").GetHashCode().Should().Be(Eur("10.10").GetHashCode());
++        Eur("100").Should().Be(Eur("100.00"));
++    }
++
++    [Fact(DisplayName = "adding money of the same currency sums the amounts")]
++    public void Plus_sums() => Eur("10.12").Plus(Eur("10.13")).Should().Be(Eur("20.25"));
++
++    [Fact(DisplayName = "subtracting money of the same currency yields the difference")]
++    public void Minus_yields_difference() => Eur("10.13").Minus(Eur("10.12")).Should().Be(Eur("0.01"));
++
++    [Fact(DisplayName = "arithmetic across different currencies is rejected")]
++    public void Arithmetic_across_currencies_is_rejected()
++    {
++        var other = new Money(1m, _usd);
++        var plus = () => Eur("1").Plus(other);
++        var minus = () => Eur("1").Minus(other);
++        plus.Should().Throw<CurrencyMismatch>();
++        minus.Should().Throw<CurrencyMismatch>();
++    }
++
++    [Fact(DisplayName = "times rounds with the supplied mode")]
++    public void Times_rounds_with_mode()
++    {
++        Eur("10").Times(0.125m, MidpointRounding.ToEven).Should().Be(Eur("1.25"));
++        Eur("1").Times(2.345m, MidpointRounding.AwayFromZero).Should().Be(Eur("2.35"));
++        Eur("1").Times(2.345m, MidpointRounding.ToEven).Should().Be(Eur("2.34"));
++    }
++
++    [Fact(DisplayName = "zero and isPositive")]
++    public void Zero_and_is_positive()
++    {
++        Money.Zero(_euro).IsPositive.Should().BeFalse();
++        Eur("0.01").IsPositive.Should().BeTrue();
++        Eur("-0.01").IsPositive.Should().BeFalse();
++    }
++
++    [Fact(DisplayName = "money with same amount but different currency are not equal")]
++    public void Different_currency_not_equal() => Eur("10").Should().NotBe(new Money(10m, _usd));
++}

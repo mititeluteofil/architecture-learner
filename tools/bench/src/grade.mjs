@@ -13,17 +13,33 @@ export function* walk(dir) {
 }
 
 /** Failed architecture tests: Surefire XML suites whose name contains "Arch" (ArchUnit), or .NET TRX results
- *  (dotnet test --logger trx) whose test name contains "Arch" (NetArchTest / ArchUnitNET). */
+ *  (dotnet test --logger trx) whose test or class name contains "Arch" (NetArchTest / ArchUnitNET). A test with a
+ *  display name loses its class in testName, so the class comes from the <UnitTest> definition with the same id. */
 export function archViolations(ws) {
+  return trxArchTests(ws).failed + surefireArchViolations(ws);
+}
+
+/** Architecture tests in .NET TRX results under ws: how many ran and how many failed. */
+export function trxArchTests(ws) {
+  const seen = new Set(), bad = new Set(); // by test id: acceptance and regression both leave a .trx
+  for (const f of walk(ws)) {
+    if (!f.endsWith('.trx')) continue;
+    const xml = fs.readFileSync(f, 'utf8');
+    const cls = new Map([...xml.matchAll(/<UnitTest\b[^>]*\bid="([^"]*)"[\s\S]*?<TestMethod\b[^>]*\bclassName="([^"]*)"/g)].map(m => [m[1], m[2]]));
+    for (const m of xml.matchAll(/<UnitTestResult\b[^>]*>/g)) {
+      const name = m[0].match(/\btestName="([^"]*)"/)?.[1] ?? '';
+      const id = m[0].match(/\btestId="([^"]*)"/)?.[1];
+      if (!/arch/i.test(name) && !/arch/i.test(cls.get(id) ?? '')) continue;
+      seen.add(id ?? name);
+      if (/\boutcome="Failed"/.test(m[0])) bad.add(id ?? name);
+    }
+  }
+  return { total: seen.size, failed: bad.size };
+}
+
+function surefireArchViolations(ws) {
   let n = 0;
   for (const f of walk(ws)) {
-    if (f.endsWith('.trx')) {
-      for (const m of fs.readFileSync(f, 'utf8').matchAll(/<UnitTestResult\b[^>]*>/g)) {
-        const name = m[0].match(/\btestName="([^"]*)"/)?.[1] ?? '';
-        if (/arch/i.test(name) && /\boutcome="Failed"/.test(m[0])) n++;
-      }
-      continue;
-    }
     if (!/TEST-.*Arch.*\.xml$/.test(f) || !f.includes('surefire-reports')) continue;
     const m = fs.readFileSync(f, 'utf8').match(/<testsuite\b[^>]*>/);
     if (!m) continue;
