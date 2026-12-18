@@ -1,0 +1,142 @@
+{
+  "arm": "trail",
+  "task": "P4N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trail__P4N__1-a",
+  "env": {
+    "cli": "2.1.305 (Claude Code)",
+    "subject_epoch": "dotnet-p3",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 120814
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 149571
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 829.4790000000002,
+    "turns": 46
+  },
+  "tokens": {
+    "input": 96,
+    "output": 84481,
+    "cache_write": 237064,
+    "cache_read": 3840307
+  },
+  "context": {
+    "peak": 149571,
+    "per_turn": [
+      25545,
+      32057,
+      34964,
+      38687,
+      47615,
+      48826,
+      66818,
+      79190,
+      83744,
+      90348,
+      93503,
+      105565,
+      113813,
+      120814,
+      29730,
+      36233,
+      38957,
+      42474,
+      50648,
+      62872,
+      71381,
+      71984,
+      73119,
+      75153,
+      76910,
+      78959,
+      88996,
+      90791,
+      98494,
+      99136,
+      105124,
+      105622,
+      112619,
+      113074,
+      113643,
+      114026,
+      117214,
+      120336,
+      122052,
+      125079,
+      134683,
+      142705,
+      143683,
+      144719,
+      145991,
+      149571
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 2,
+      "Bash": 41,
+      "Read": 1,
+      "Write": 28
+    },
+    "bytes_returned": {
+      "Skill": 44,
+      "Bash": 225131,
+      "Read": 43984,
+      "Write": 6608
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 2.9634869999999998,
+    "cli_usd": 2.9634870000000006,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.5723966,
+      "impl": 1.3910903999999997,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.3877565708087942,
+      "editing": 0.7919765046971633,
+      "verification": 0.05022206605325922,
+      "context_carry": 0.47175500000000004,
+      "other": 0.26177685844078324
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 7.57
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 35,
+      "lines": 1840,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

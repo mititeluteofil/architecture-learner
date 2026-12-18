@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.Loans.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
+    <ProjectReference Include="../LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
+  </ItemGroup>
+</Project>

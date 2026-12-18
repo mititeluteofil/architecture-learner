@@ -1,0 +1,36 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  LoanServicing.Loans.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\src\LoanServicing.Loans.Domain\bin\Debug\net10.0\LoanServicing.Loans.Domain.dll
+  LoanServicing.Loans.Application -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\src\LoanServicing.Loans.Application\bin\Debug\net10.0\LoanServicing.Loans.Application.dll
+  LoanServicing.Loans.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll
+  LoanServicing.Loans.Application.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll
+  LoanServicing.Loans.Adapter.Web -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Web\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.dll
+  LoanServicing.Loans.Host -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\src\LoanServicing.Loans.Host\bin\Debug\net10.0\LoanServicing.Loans.Host.dll
+  LoanServicing.Loans.Adapter.Web.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll
+  LoanServicing.Loans.Host.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.96
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_19_36_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 252 ms - LoanServicing.Loans.Application.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_19_37_net10.0.trx
+
+Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 838 ms - LoanServicing.Loans.Host.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_19_37_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:    25, Skipped:     0, Total:    25, Duration: 1 s - LoanServicing.Loans.Adapter.Web.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P4N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_19_36_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:   110, Skipped:     0, Total:   110, Duration: 2 s - LoanServicing.Loans.Domain.Tests.dll (net10.0)

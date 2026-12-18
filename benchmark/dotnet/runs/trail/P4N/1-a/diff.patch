@@ -1,0 +1,2056 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index b02677a..60533b1 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -1,13 +1,16 @@
+-<Project>
+-  <PropertyGroup>
+-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+-  </PropertyGroup>
+-  <ItemGroup>
+-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+-    <PackageVersion Include="xunit" Version="2.9.3" />
+-    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+-    <PackageVersion Include="FluentAssertions" Version="7.2.0" />
+-    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+-    <PackageVersion Include="FsCheck" Version="3.3.2" />
+-  </ItemGroup>
+-</Project>
++<Project>
++  <PropertyGroup>
++    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
++    <PackageVersion Include="xunit" Version="2.9.3" />
++    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
++    <PackageVersion Include="FluentAssertions" Version="7.2.0" />
++    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
++    <PackageVersion Include="FsCheck" Version="3.3.2" />
++    <PackageVersion Include="NSwag.MSBuild" Version="14.8.0" />
++    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
++    <PackageVersion Include="NSubstitute" Version="5.3.0" />
++  </ItemGroup>
++</Project>
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 3e9c73e..5a6b2f9 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -5,8 +5,12 @@
+   </Folder>
+   <Folder Name="/loan-service/src/">
+     <Project Path="loan-service/src/LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
++    <Project Path="loan-service/src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
++    <Project Path="loan-service/src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj" />
+   </Folder>
+   <Folder Name="/loan-service/tests/">
+     <Project Path="loan-service/tests/LoanServicing.Loans.Application.Tests/LoanServicing.Loans.Application.Tests.csproj" />
++    <Project Path="loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoanServicing.Loans.Adapter.Web.Tests.csproj" />
++    <Project Path="loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj" />
+   </Folder>
+ </Solution>
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+new file mode 100644
+index 0000000..988478f
+--- /dev/null
++++ b/contracts/openapi/loan-api.yaml
+@@ -0,0 +1,377 @@
++openapi: 3.0.3
++info:
++  title: Loan Service API
++  version: 1.0.0
++  description: Loan servicing HTTP API (v1). Errors are RFC 9457 Problem Details.
++servers:
++  - url: /
++tags:
++  - name: loans
++    description: Loan lifecycle
++  - name: delinquency-runs
++    description: Delinquency evaluation
++
++paths:
++  /v1/loans:
++    post:
++      tags: [loans]
++      operationId: originateLoan
++      summary: Originate a loan
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/OriginateLoanRequest'
++      responses:
++        '201':
++          description: Loan originated
++          headers:
++            Location:
++              description: URL of the new loan
++              schema:
++                type: string
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '422':
++          $ref: '#/components/responses/Unprocessable'
++  /v1/loans/{loanId}:
++    get:
++      tags: [loans]
++      operationId: getLoan
++      summary: Get a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++  /v1/loans/{loanId}/schedule:
++    get:
++      tags: [loans]
++      operationId: getLoanSchedule
++      summary: Get the repayment schedule of a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The repayment schedule
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/LoanSchedule'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++  /v1/loans/{loanId}/activation:
++    post:
++      tags: [loans]
++      operationId: activateLoan
++      summary: Activate a draft loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The activated loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++        '409':
++          $ref: '#/components/responses/Conflict'
++        '422':
++          $ref: '#/components/responses/Unprocessable'
++  /v1/loans/{loanId}/payments:
++    post:
++      tags: [loans]
++      operationId: applyPayment
++      summary: Apply a payment to a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/ApplyPaymentRequest'
++      responses:
++        '200':
++          description: How the payment was applied
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/PaymentResult'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++        '409':
++          $ref: '#/components/responses/Conflict'
++        '422':
++          $ref: '#/components/responses/Unprocessable'
++  /v1/loans/{loanId}/closure:
++    post:
++      tags: [loans]
++      operationId: closeLoan
++      summary: Close a paid-in-full loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The closed loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++        '409':
++          $ref: '#/components/responses/Conflict'
++        '422':
++          $ref: '#/components/responses/Unprocessable'
++  /v1/delinquency-runs:
++    post:
++      tags: [delinquency-runs]
++      operationId: startDelinquencyRun
++      summary: Evaluate delinquency for the given loans
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/DelinquencyRunRequest'
++      responses:
++        '202':
++          description: Run accepted
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/DelinquencyRunResult'
++        '400':
++          $ref: '#/components/responses/Validation'
++        '404':
++          $ref: '#/components/responses/NotFound'
++        '422':
++          $ref: '#/components/responses/Unprocessable'
++
++components:
++  parameters:
++    LoanId:
++      name: loanId
++      in: path
++      required: true
++      schema:
++        type: string
++        format: uuid
++    IdempotencyKeyRequired:
++      name: Idempotency-Key
++      in: header
++      required: true
++      description: Client-chosen key; a replay with the same body returns the stored response.
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++    IdempotencyKeyOptional:
++      name: Idempotency-Key
++      in: header
++      required: false
++      description: Client-chosen key; a replay with the same body returns the stored response.
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++  responses:
++    Validation:
++      description: Validation error
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/ProblemDetail'
++    NotFound:
++      description: Loan not found
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/ProblemDetail'
++    Conflict:
++      description: Illegal state transition
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/ProblemDetail'
++    Unprocessable:
++      description: Unprocessable amount, or idempotency key reused with a different body
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/ProblemDetail'
++  schemas:
++    Money:
++      type: object
++      required: [amount, currency]
++      properties:
++        amount:
++          type: string
++          pattern: '^-?[0-9]+(\.[0-9]+)?$'
++          example: '1250.00'
++        currency:
++          type: string
++          pattern: '^[A-Z]{3}$'
++          example: EUR
++    OriginateLoanRequest:
++      type: object
++      required: [borrowerId, principal, annualInterestRatePercent, termMonths, firstDueDate]
++      properties:
++        borrowerId:
++          type: string
++          format: uuid
++        principal:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: number
++        termMonths:
++          type: integer
++        firstDueDate:
++          type: string
++          format: date
++    Loan:
++      type: object
++      required: [id, borrowerId, principal, annualInterestRatePercent, termMonths, state, outstandingBalance]
++      properties:
++        id:
++          type: string
++          format: uuid
++        borrowerId:
++          type: string
++          format: uuid
++        principal:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: number
++        termMonths:
++          type: integer
++        state:
++          type: string
++          enum: [DRAFT, ACTIVE, DELINQUENT, PAID_IN_FULL, CLOSED]
++        outstandingBalance:
++          $ref: '#/components/schemas/Money'
++    LoanSchedule:
++      type: object
++      required: [loanId, installments]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++        installments:
++          type: array
++          items:
++            $ref: '#/components/schemas/Installment'
++    Installment:
++      type: object
++      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid]
++      properties:
++        number:
++          type: integer
++        dueDate:
++          type: string
++          format: date
++        principalDue:
++          $ref: '#/components/schemas/Money'
++        interestDue:
++          $ref: '#/components/schemas/Money'
++        principalPaid:
++          $ref: '#/components/schemas/Money'
++        interestPaid:
++          $ref: '#/components/schemas/Money'
++    ApplyPaymentRequest:
++      type: object
++      required: [amount]
++      properties:
++        amount:
++          $ref: '#/components/schemas/Money'
++    PaymentResult:
++      type: object
++      required: [paymentId, applied, excess, allocations]
++      properties:
++        paymentId:
++          type: string
++          format: uuid
++        applied:
++          $ref: '#/components/schemas/Money'
++        excess:
++          $ref: '#/components/schemas/Money'
++        allocations:
++          type: array
++          items:
++            $ref: '#/components/schemas/PaymentAllocation'
++    PaymentAllocation:
++      type: object
++      required: [installmentNumber, interest, principal]
++      properties:
++        installmentNumber:
++          type: integer
++        interest:
++          $ref: '#/components/schemas/Money'
++        principal:
++          $ref: '#/components/schemas/Money'
++    DelinquencyRunRequest:
++      type: object
++      required: [loanIds]
++      properties:
++        loanIds:
++          type: array
++          minItems: 1
++          items:
++            type: string
++            format: uuid
++    DelinquencyRunResult:
++      type: object
++      required: [evaluated]
++      properties:
++        evaluated:
++          type: integer
++    ProblemDetail:
++      type: object
++      description: RFC 9457 Problem Details
++      required: [type, title, status, code]
++      properties:
++        type:
++          type: string
++          example: /problems/loan-not-found
++        title:
++          type: string
++        status:
++          type: integer
++        detail:
++          type: string
++        instance:
++          type: string
++        code:
++          type: string
++          example: loan-not-found
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/DelinquencyRunsApi.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/DelinquencyRunsApi.cs
+new file mode 100644
+index 0000000..87fcfd6
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/DelinquencyRunsApi.cs
+@@ -0,0 +1,7 @@
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web.Api;
++
++/// <summary>Completes the generated controller: [ApiController] adds automatic model validation.</summary>
++[ApiController]
++public partial class DelinquencyRunsApiController;
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/LoansApi.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/LoansApi.cs
+new file mode 100644
+index 0000000..6ff11e9
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Api/LoansApi.cs
+@@ -0,0 +1,7 @@
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web.Api;
++
++/// <summary>Completes the generated controller: [ApiController] adds automatic model validation.</summary>
++[ApiController]
++public partial class LoansApiController;
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/DelinquencyRunsController.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/DelinquencyRunsController.cs
+new file mode 100644
+index 0000000..b25310f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/DelinquencyRunsController.cs
+@@ -0,0 +1,30 @@
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web;
++
++/// <summary>Implements the generated <see cref="Api.IDelinquencyRunsApiController"/>.</summary>
++[NonController]
++public sealed class DelinquencyRunsController(IEvaluateDelinquency evaluate, IdempotentExecutor idempotency)
++    : Api.IDelinquencyRunsApiController
++{
++    public Task<ActionResult<Api.DelinquencyRunResult>> StartDelinquencyRunAsync(
++        string idempotency_Key, Api.DelinquencyRunRequest body)
++    {
++        // Ids are mapped before the idempotency check, so a non-v7 id is a 400 even on a replay.
++        var ids = body.LoanIds.Select(id => new LoanId(id)).ToList();
++        return Task.FromResult(idempotency.Execute(idempotency_Key, "startDelinquencyRun", body, () =>
++        {
++            foreach (var id in ids)
++            {
++                evaluate.Evaluate(new IEvaluateDelinquency.Command(id));
++            }
++
++            return (ActionResult<Api.DelinquencyRunResult>)new ObjectResult(
++                new Api.DelinquencyRunResult { Evaluated = ids.Count }) { StatusCode = StatusCodes.Status202Accepted };
++        }));
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IIdempotencyStore.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IIdempotencyStore.cs
+new file mode 100644
+index 0000000..edbc0fa
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IIdempotencyStore.cs
+@@ -0,0 +1,13 @@
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web.Idempotency;
++
++/// <summary>Stores the response of the first request per Idempotency-Key (ADR-0015). Replaced by a table in P5.</summary>
++public interface IIdempotencyStore
++{
++    Entry? Find(string key);
++
++    void Save(string key, Entry entry);
++
++    sealed record Entry(string RequestHash, IActionResult Response);
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotencyConflict.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotencyConflict.cs
+new file mode 100644
+index 0000000..ba3d401
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotencyConflict.cs
+@@ -0,0 +1,5 @@
++namespace LoanServicing.Loans.Adapter.Web.Idempotency;
++
++/// <summary>The Idempotency-Key was already used with a different request.</summary>
++public sealed class IdempotencyConflict(string key)
++    : Exception($"Idempotency-Key '{key}' was already used with a different request");
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotentExecutor.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotentExecutor.cs
+new file mode 100644
+index 0000000..ce45fa0
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/IdempotentExecutor.cs
+@@ -0,0 +1,93 @@
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Serialization.Metadata;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++using Microsoft.AspNetCore.Mvc.Infrastructure;
++using Microsoft.Extensions.Options;
++
++namespace LoanServicing.Loans.Adapter.Web.Idempotency;
++
++/// <summary>Runs a POST once per Idempotency-Key; replays the stored 2xx response for the same request.</summary>
++public sealed class IdempotentExecutor
++{
++    private const int Stripes = 64;
++    private const int MaxKeyLength = 255;
++
++    private readonly IIdempotencyStore _store;
++    private readonly JsonSerializerOptions _hashOptions;
++    private readonly Lock[] _locks = new Lock[Stripes];
++
++    public IdempotentExecutor(IIdempotencyStore store, IOptions<JsonOptions> jsonOptions)
++    {
++        _store = store;
++        // Jackson ignores unknown fields, so the generated AdditionalProperties must not change the hash.
++        _hashOptions = new JsonSerializerOptions(jsonOptions.Value.JsonSerializerOptions)
++        {
++            TypeInfoResolver = new DefaultJsonTypeInfoResolver
++            {
++                Modifiers = { DropExtensionData },
++            },
++        };
++        for (var i = 0; i < Stripes; i++)
++        {
++            _locks[i] = new Lock();
++        }
++    }
++
++    /// <summary>The operation names the use case and its path variables, so a key can't be reused across them.</summary>
++    public ActionResult<T> Execute<T>(string? key, string operation, object? request, Func<ActionResult<T>> action)
++    {
++        if (key is null)
++        {
++            return action();
++        }
++
++        if (key.Length is < 1 or > MaxKeyLength)
++        {
++            throw new ArgumentException($"Idempotency-Key must be 1 to {MaxKeyLength} characters long");
++        }
++
++        var hash = Hash(operation, request);
++        lock (_locks[(uint)key.GetHashCode() % Stripes])
++        {
++            var existing = _store.Find(key);
++            if (existing is not null)
++            {
++                if (existing.RequestHash != hash)
++                {
++                    throw new IdempotencyConflict(key);
++                }
++
++                return (ActionResult)existing.Response;
++            }
++
++            var response = action();
++            var result = response.Result ?? new OkObjectResult(response.Value);
++            if (result is IStatusCodeActionResult { StatusCode: >= 200 and < 300 })
++            {
++                _store.Save(key, new IIdempotencyStore.Entry(hash, result));
++            }
++
++            return response;
++        }
++    }
++
++    private static void DropExtensionData(JsonTypeInfo type)
++    {
++        for (var i = type.Properties.Count - 1; i >= 0; i--)
++        {
++            if (type.Properties[i].IsExtensionData)
++            {
++                type.Properties.RemoveAt(i);
++            }
++        }
++    }
++
++    private string Hash(string operation, object? request)
++    {
++        var body = request is null ? "" : JsonSerializer.Serialize(request, request.GetType(), _hashOptions);
++        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(operation + "\n" + body)));
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/InMemoryIdempotencyStore.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/InMemoryIdempotencyStore.cs
+new file mode 100644
+index 0000000..e731740
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/Idempotency/InMemoryIdempotencyStore.cs
+@@ -0,0 +1,32 @@
++using System.Collections.Concurrent;
++
++namespace LoanServicing.Loans.Adapter.Web.Idempotency;
++
++/// <summary>In-memory store; entries expire 24 h after they were saved (ADR-0015).</summary>
++public sealed class InMemoryIdempotencyStore(TimeProvider clock) : IIdempotencyStore
++{
++    internal static readonly TimeSpan Ttl = TimeSpan.FromHours(24);
++
++    private readonly ConcurrentDictionary<string, Stored> _entries = new();
++
++    public IIdempotencyStore.Entry? Find(string key)
++    {
++        if (!_entries.TryGetValue(key, out var stored))
++        {
++            return null;
++        }
++
++        if (clock.GetUtcNow() >= stored.SavedAt + Ttl)
++        {
++            _entries.TryRemove(new KeyValuePair<string, Stored>(key, stored));
++            return null;
++        }
++
++        return stored.Entry;
++    }
++
++    public void Save(string key, IIdempotencyStore.Entry entry) =>
++        _entries[key] = new Stored(entry, clock.GetUtcNow());
++
++    private sealed record Stored(IIdempotencyStore.Entry Entry, DateTimeOffset SavedAt);
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj
+new file mode 100644
+index 0000000..ee4912e
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj
+@@ -0,0 +1,29 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.Loans.Adapter.Web</RootNamespace>
++    <NSwagFile>$(MSBuildThisFileDirectory)loan-api.nswag</NSwagFile>
++    <OpenApiFile>$(MSBuildThisFileDirectory)../../../contracts/openapi/loan-api.yaml</OpenApiFile>
++    <GeneratedDir>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)Generated/</GeneratedDir>
++    <GeneratedApi>$(GeneratedDir)LoanApi.g.cs</GeneratedApi>
++  </PropertyGroup>
++  <ItemGroup>
++    <FrameworkReference Include="Microsoft.AspNetCore.App" />
++    <PackageReference Include="NSwag.MSBuild">
++      <PrivateAssets>all</PrivateAssets>
++      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
++    </PackageReference>
++    <ProjectReference Include="../LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
++    <InternalsVisibleTo Include="LoanServicing.Loans.Adapter.Web.Tests" />
++  </ItemGroup>
++
++  <!-- The OpenAPI contract is the source of the controllers and DTOs (ADR-0013); invalid YAML fails the build. -->
++  <Target Name="GenerateLoanApi" BeforeTargets="CoreCompile;BeforeBuild" Inputs="$(OpenApiFile);$(NSwagFile)" Outputs="$(GeneratedApi)">
++    <MakeDir Directories="$(GeneratedDir)" />
++    <Exec Command="$(NSwagExe_Net100) run &quot;$(NSwagFile)&quot; /variables:Input=$(OpenApiFile),Output=$(GeneratedApi)" />
++  </Target>
++  <Target Name="IncludeGeneratedLoanApi" BeforeTargets="CoreCompile" DependsOnTargets="GenerateLoanApi">
++    <ItemGroup>
++      <Compile Include="$(GeneratedApi)" />
++    </ItemGroup>
++  </Target>
++</Project>
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanWebMapper.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanWebMapper.cs
+new file mode 100644
+index 0000000..989b3dd
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoanWebMapper.cs
+@@ -0,0 +1,95 @@
++using System.Diagnostics;
++using System.Globalization;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Adapter.Web;
++
++/// <summary>DTO to command and domain to DTO. Generated DTOs never leave this adapter (ADR-0013).</summary>
++public sealed class LoanWebMapper
++{
++    public IOriginateLoan.Command ToCommand(Api.OriginateLoanRequest dto) =>
++        new(new BorrowerId(dto.BorrowerId),
++            ToMoney(dto.Principal),
++            new InterestRate((decimal)dto.AnnualInterestRatePercent),
++            new Term(dto.TermMonths),
++            dto.FirstDueDate);
++
++    public IApplyPayment.Command ToCommand(LoanId loanId, PaymentId paymentId, Api.ApplyPaymentRequest dto) =>
++        new(loanId, paymentId, ToMoney(dto.Amount));
++
++    public PaymentId NewPaymentId() => new(Guid.NewGuid());
++
++    public Money ToMoney(Api.Money dto)
++    {
++        if (!decimal.TryParse(dto.Amount, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
++                CultureInfo.InvariantCulture, out var amount))
++        {
++            throw new ArgumentException($"Not a valid amount: {dto.Amount}");
++        }
++
++        return new Money(amount, Currency.GetInstance(dto.Currency));
++    }
++
++    /// <summary>Amounts are re-scaled to the currency's fraction digits: "1250.00", not "1250".</summary>
++    public Api.Money ToDto(Money money)
++    {
++        var digits = money.Currency.DefaultFractionDigits;
++        var amount = digits < 0
++            ? money.Amount.ToString(CultureInfo.InvariantCulture)
++            : money.Amount.ToString("F" + digits, CultureInfo.InvariantCulture);
++        return new Api.Money { Amount = amount, Currency = money.Currency.Code };
++    }
++
++    public Api.Loan ToDto(Loan loan) => new()
++    {
++        Id = loan.Id.Value,
++        BorrowerId = loan.Borrower.Value,
++        Principal = ToDto(loan.Principal),
++        AnnualInterestRatePercent = (double)loan.Rate.AnnualPercent,
++        TermMonths = loan.Term.Months,
++        State = ToDto(loan.State),
++        OutstandingBalance = ToDto(loan.OutstandingBalance),
++    };
++
++    public Api.LoanSchedule ToScheduleDto(Loan loan) => new()
++    {
++        LoanId = loan.Id.Value,
++        Installments = loan.Schedule.Installments.Select(ToDto).ToList(),
++    };
++
++    public Api.PaymentResult ToDto(PaymentApplication application) => new()
++    {
++        PaymentId = application.PaymentId.Value,
++        Applied = ToDto(application.Applied),
++        Excess = ToDto(application.Excess),
++        Allocations = application.Lines.Select(ToDto).ToList(),
++    };
++
++    private Api.Installment ToDto(Installment i) => new()
++    {
++        Number = i.Number,
++        DueDate = i.DueDate,
++        PrincipalDue = ToDto(i.PrincipalDue),
++        InterestDue = ToDto(i.InterestDue),
++        PrincipalPaid = ToDto(i.PrincipalPaid),
++        InterestPaid = ToDto(i.InterestPaid),
++    };
++
++    private Api.PaymentAllocation ToDto(InstallmentAllocation a) => new()
++    {
++        InstallmentNumber = a.InstallmentNumber,
++        Interest = ToDto(a.Interest),
++        Principal = ToDto(a.Principal),
++    };
++
++    internal static Api.LoanState ToDto(LoanState state) => state switch
++    {
++        LoanState.Draft => Api.LoanState.DRAFT,
++        LoanState.Active => Api.LoanState.ACTIVE,
++        LoanState.Delinquent => Api.LoanState.DELINQUENT,
++        LoanState.PaidInFull => Api.LoanState.PAID_IN_FULL,
++        LoanState.Closed => Api.LoanState.CLOSED,
++        _ => throw new UnreachableException($"Unmapped loan state {state.GetType().Name}"),
++    };
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/LoansController.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoansController.cs
+new file mode 100644
+index 0000000..77f0594
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/LoansController.cs
+@@ -0,0 +1,65 @@
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web;
++
++/// <summary>Implements the generated <see cref="Api.ILoansApiController"/>; the generated controller delegates here.</summary>
++[NonController]
++public sealed class LoansController(
++    IOriginateLoan originate,
++    IGetLoan getLoan,
++    IActivateLoan activate,
++    IApplyPayment applyPayment,
++    ICloseLoan close,
++    LoanWebMapper mapper,
++    IdempotentExecutor idempotency) : Api.ILoansApiController
++{
++    public Task<ActionResult<Api.Loan>> OriginateLoanAsync(string idempotency_Key, Api.OriginateLoanRequest body) =>
++        Task.FromResult(idempotency.Execute(idempotency_Key, "originateLoan", body, () =>
++        {
++            var id = originate.Originate(mapper.ToCommand(body));
++            var dto = mapper.ToDto(getLoan.Get(new IGetLoan.Query(id)));
++            return (ActionResult<Api.Loan>)new CreatedResult("/v1/loans/" + id, dto);
++        }));
++
++    public Task<ActionResult<Api.Loan>> GetLoanAsync(Guid loanId) =>
++        Task.FromResult<ActionResult<Api.Loan>>(
++            new OkObjectResult(mapper.ToDto(getLoan.Get(new IGetLoan.Query(new LoanId(loanId))))));
++
++    public Task<ActionResult<Api.LoanSchedule>> GetLoanScheduleAsync(Guid loanId) =>
++        Task.FromResult<ActionResult<Api.LoanSchedule>>(
++            new OkObjectResult(mapper.ToScheduleDto(getLoan.Get(new IGetLoan.Query(new LoanId(loanId))))));
++
++    public Task<ActionResult<Api.Loan>> ActivateLoanAsync(Guid loanId, string idempotency_Key)
++    {
++        var id = new LoanId(loanId);
++        return Task.FromResult(idempotency.Execute(idempotency_Key, "activateLoan:" + id, null, () =>
++        {
++            activate.Activate(new IActivateLoan.Command(id));
++            return (ActionResult<Api.Loan>)new OkObjectResult(mapper.ToDto(getLoan.Get(new IGetLoan.Query(id))));
++        }));
++    }
++
++    public Task<ActionResult<Api.PaymentResult>> ApplyPaymentAsync(
++        Guid loanId, string idempotency_Key, Api.ApplyPaymentRequest body)
++    {
++        var id = new LoanId(loanId);
++        return Task.FromResult(idempotency.Execute(idempotency_Key, "applyPayment:" + id, body, () =>
++        {
++            var command = mapper.ToCommand(id, mapper.NewPaymentId(), body);
++            return (ActionResult<Api.PaymentResult>)new OkObjectResult(mapper.ToDto(applyPayment.Apply(command)));
++        }));
++    }
++
++    public Task<ActionResult<Api.Loan>> CloseLoanAsync(Guid loanId, string idempotency_Key)
++    {
++        var id = new LoanId(loanId);
++        return Task.FromResult(idempotency.Execute(idempotency_Key, "closeLoan:" + id, null, () =>
++        {
++            close.Close(new ICloseLoan.Command(id));
++            return (ActionResult<Api.Loan>)new OkObjectResult(mapper.ToDto(getLoan.Get(new IGetLoan.Query(id))));
++        }));
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/ProblemDetailsExceptionHandler.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/ProblemDetailsExceptionHandler.cs
+new file mode 100644
+index 0000000..3dbd850
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/ProblemDetailsExceptionHandler.cs
+@@ -0,0 +1,81 @@
++using System.Diagnostics;
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using LoanServicing.Loans.Domain.Error;
++using Microsoft.AspNetCore.Diagnostics;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web;
++
++/// <summary>RFC 9457 Problem Details and the error mapping table (ADR-0014).</summary>
++public sealed class ProblemDetailsExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
++{
++    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
++        CancellationToken cancellationToken)
++    {
++        var problem = Map(exception);
++        if (problem is null)
++        {
++            return false;
++        }
++
++        problem.Instance = httpContext.Request.Path;
++        httpContext.Response.StatusCode = problem.Status!.Value;
++        return await problemDetails.TryWriteAsync(new ProblemDetailsContext
++        {
++            HttpContext = httpContext,
++            ProblemDetails = problem,
++            Exception = exception,
++        });
++    }
++
++    internal static ProblemDetails? Map(Exception exception)
++    {
++        switch (exception)
++        {
++            case DomainException ex:
++                // A new DomainException subtype must be mapped here; a reflection test guards it.
++                var problem = ex switch
++                {
++                    LoanNotFound => Problem(StatusCodes.Status404NotFound, "loan-not-found", "Loan not found", ex),
++                    IllegalTransition => Problem(StatusCodes.Status409Conflict, "illegal-transition",
++                        "Illegal transition", ex),
++                    CurrencyMismatch => Problem(StatusCodes.Status422UnprocessableEntity, "unprocessable-amount",
++                        "Unprocessable amount", ex),
++                    InvalidAmount => Problem(StatusCodes.Status422UnprocessableEntity, "unprocessable-amount",
++                        "Unprocessable amount", ex),
++                    _ => throw new UnreachableException($"Unmapped domain error {ex.GetType().Name}"),
++                };
++                problem.Extensions["code"] = ex.Code;
++                return problem;
++            case IdempotencyConflict ex:
++                var conflict = Problem(StatusCodes.Status422UnprocessableEntity, "idempotency-conflict",
++                    "Idempotency key reused", ex);
++                conflict.Extensions["code"] = "idempotency-conflict";
++                return conflict;
++            case ArgumentException ex:
++                return Validation(ex.Message);
++            default:
++                return null;
++        }
++    }
++
++    /// <summary>Bad UUID version, term or rate out of range, unknown currency, malformed amount.</summary>
++    internal static ProblemDetails Validation(string? detail)
++    {
++        var problem = Problem(StatusCodes.Status400BadRequest, "validation", "Validation failed", detail);
++        problem.Extensions["code"] = "validation";
++        return problem;
++    }
++
++    private static ProblemDetails Problem(int status, string type, string title, Exception ex) =>
++        Problem(status, type, title, ex.Message);
++
++    private static ProblemDetails Problem(int status, string type, string title, string? detail) => new()
++    {
++        Status = status,
++        Type = "/problems/" + type,
++        Title = title,
++        Detail = detail,
++    };
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/WebAdapterServiceCollectionExtensions.cs b/loan-service/src/LoanServicing.Loans.Adapter.Web/WebAdapterServiceCollectionExtensions.cs
+new file mode 100644
+index 0000000..a336929
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/WebAdapterServiceCollectionExtensions.cs
+@@ -0,0 +1,50 @@
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Mvc;
++using Microsoft.Extensions.DependencyInjection;
++
++namespace LoanServicing.Loans.Adapter.Web;
++
++public static class WebAdapterServiceCollectionExtensions
++{
++    /// <summary>Registers the controllers, mapper, idempotency and Problem Details. The host supplies <see cref="IIdempotencyStore"/>.</summary>
++    public static IServiceCollection AddLoanWebAdapter(this IServiceCollection services)
++    {
++        services.AddControllers()
++            .AddApplicationPart(typeof(WebAdapterServiceCollectionExtensions).Assembly)
++            .ConfigureApiBehaviorOptions(options =>
++                options.InvalidModelStateResponseFactory = context =>
++                {
++                    var detail = string.Join("; ", context.ModelState
++                        .Where(entry => entry.Value is { Errors.Count: > 0 })
++                        .SelectMany(entry => entry.Value!.Errors.Select(error =>
++                            string.IsNullOrEmpty(entry.Key) ? error.ErrorMessage : $"{entry.Key}: {error.ErrorMessage}")));
++                    var problem = ProblemDetailsExceptionHandler.Validation(detail);
++                    problem.Instance = context.HttpContext.Request.Path;
++                    return new ObjectResult(problem)
++                    {
++                        StatusCode = StatusCodes.Status400BadRequest,
++                        ContentTypes = { "application/problem+json" },
++                    };
++                });
++
++        services.AddScoped<Api.ILoansApiController, LoansController>();
++        services.AddScoped<Api.IDelinquencyRunsApiController, DelinquencyRunsController>();
++        services.AddSingleton<LoanWebMapper>();
++        services.AddSingleton<IdempotentExecutor>();
++
++        // Every 400 raised by the framework gets the validation type and code; traceId is not part of the contract.
++        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
++        {
++            var problem = context.ProblemDetails;
++            problem.Extensions.Remove("traceId");
++            if (problem.Status == StatusCodes.Status400BadRequest)
++            {
++                problem.Type = "/problems/validation";
++                problem.Extensions["code"] = "validation";
++            }
++        });
++        services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
++        return services;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Adapter.Web/loan-api.nswag b/loan-service/src/LoanServicing.Loans.Adapter.Web/loan-api.nswag
+new file mode 100644
+index 0000000..fb7988f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Adapter.Web/loan-api.nswag
+@@ -0,0 +1,29 @@
++{
++  "runtime": "Net100",
++  "defaultVariables": null,
++  "documentGenerator": {
++    "fromDocument": {
++      "json": "$(Input)",
++      "url": "$(Input)",
++      "output": null
++    }
++  },
++  "codeGenerators": {
++    "openApiToCSharpController": {
++      "controllerStyle": "Partial",
++      "controllerTarget": "AspNetCore",
++      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
++      "className": "{controller}Api",
++      "namespace": "LoanServicing.Loans.Adapter.Web.Api",
++      "jsonLibrary": "SystemTextJson",
++      "useActionResultType": true,
++      "generateModelValidationAttributes": true,
++      "numberType": "decimal",
++      "dateType": "System.DateOnly",
++      "useCancellationToken": false,
++      "generateOptionalParameters": false,
++      "generateDataAnnotations": true,
++      "output": "$(Output)"
++    }
++  }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/Adapter/InMemoryLoanRepository.cs b/loan-service/src/LoanServicing.Loans.Host/Adapter/InMemoryLoanRepository.cs
+new file mode 100644
+index 0000000..1964842
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/Adapter/InMemoryLoanRepository.cs
+@@ -0,0 +1,15 @@
++using System.Collections.Concurrent;
++using LoanServicing.Loans.Application.Port.Out;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Host.Adapter;
++
++/// <summary>Thread-safe in-memory repository until the database adapter arrives in P5.</summary>
++public sealed class InMemoryLoanRepository : ILoanRepository
++{
++    private readonly ConcurrentDictionary<LoanId, Loan> _loans = new();
++
++    public Loan? FindById(LoanId id) => _loans.GetValueOrDefault(id);
++
++    public void Save(Loan loan) => _loans[loan.Id] = loan;
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/Adapter/LoggingLoanEventPublisher.cs b/loan-service/src/LoanServicing.Loans.Host/Adapter/LoggingLoanEventPublisher.cs
+new file mode 100644
+index 0000000..c33ae7d
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/Adapter/LoggingLoanEventPublisher.cs
+@@ -0,0 +1,19 @@
++using LoanServicing.Loans.Application.Port.Out;
++using LoanServicing.Loans.Domain.Event;
++
++namespace LoanServicing.Loans.Host.Adapter;
++
++/// <summary>Logs events; real publishing arrives with the outbox in P5.</summary>
++public sealed partial class LoggingLoanEventPublisher(ILogger<LoggingLoanEventPublisher> logger) : ILoanEventPublisher
++{
++    public void Publish(IReadOnlyList<LoanEvent> events)
++    {
++        foreach (var loanEvent in events)
++        {
++            LogEvent(loanEvent);
++        }
++    }
++
++    [LoggerMessage(Level = LogLevel.Information, Message = "Loan event: {Event}")]
++    private partial void LogEvent(LoanEvent @event);
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/Adapter/RejectingExchangeRates.cs b/loan-service/src/LoanServicing.Loans.Host/Adapter/RejectingExchangeRates.cs
+new file mode 100644
+index 0000000..6d9b6b3
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/Adapter/RejectingExchangeRates.cs
+@@ -0,0 +1,12 @@
++using LoanServicing.Loans.Application.Port.Out;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++
++namespace LoanServicing.Loans.Host.Adapter;
++
++/// <summary>No rates source exists yet, so every conversion is refused (HTTP 422 via InvalidAmount).</summary>
++public sealed class RejectingExchangeRates : IExchangeRates
++{
++    public decimal Rate(Currency from, Currency to) =>
++        throw new InvalidAmount($"No exchange rate available from {from.Code} to {to.Code}");
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj b/loan-service/src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj
+new file mode 100644
+index 0000000..8a20999
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk.Web">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.Loans.Host</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
++    <ProjectReference Include="../LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/src/LoanServicing.Loans.Host/Program.cs b/loan-service/src/LoanServicing.Loans.Host/Program.cs
+new file mode 100644
+index 0000000..b61d5b8
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/Program.cs
+@@ -0,0 +1,52 @@
++using System.Text.Json;
++using LoanServicing.Loans.Adapter.Web;
++using LoanServicing.Loans.Host;
++using Microsoft.AspNetCore.Diagnostics.HealthChecks;
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++var builder = WebApplication.CreateBuilder(args);
++
++var port = int.TryParse(builder.Configuration["PORT"], out var configuredPort) ? configuredPort : 8080;
++builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(port));
++
++builder.Services.AddLoanUseCases();
++builder.Services.AddLoanWebAdapter();
++
++// Liveness is "the process runs"; readiness mirrors Spring's readinessState: up between start and shutdown.
++builder.Services.AddSingleton<ReadinessState>();
++builder.Services.AddHealthChecks()
++    .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"])
++    .AddCheck<ReadinessHealthCheck>("ready", tags: ["ready"]);
++
++var app = builder.Build();
++
++var readiness = app.Services.GetRequiredService<ReadinessState>();
++app.Lifetime.ApplicationStarted.Register(() => readiness.Accepting = true);
++app.Lifetime.ApplicationStopping.Register(() => readiness.Accepting = false);
++
++app.UseExceptionHandler();
++app.MapControllers();
++app.MapHealthChecks("/health", HealthOptions(_ => true));
++app.MapHealthChecks("/health/live", HealthOptions(check => check.Tags.Contains("live")));
++app.MapHealthChecks("/health/ready", HealthOptions(check => check.Tags.Contains("ready")));
++
++app.Run();
++
++static HealthCheckOptions HealthOptions(Func<HealthCheckRegistration, bool> predicate) => new()
++{
++    Predicate = predicate,
++    ResultStatusCodes =
++    {
++        [HealthStatus.Healthy] = StatusCodes.Status200OK,
++        [HealthStatus.Degraded] = StatusCodes.Status200OK,
++        [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable,
++    },
++    ResponseWriter = (context, report) =>
++    {
++        context.Response.ContentType = "application/json";
++        var status = report.Status == HealthStatus.Unhealthy ? "DOWN" : "UP";
++        return context.Response.WriteAsync(JsonSerializer.Serialize(new { status }));
++    },
++};
++
++public partial class Program;
+diff --git a/loan-service/src/LoanServicing.Loans.Host/ReadinessHealthCheck.cs b/loan-service/src/LoanServicing.Loans.Host/ReadinessHealthCheck.cs
+new file mode 100644
+index 0000000..45cab31
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/ReadinessHealthCheck.cs
+@@ -0,0 +1,22 @@
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++namespace LoanServicing.Loans.Host;
++
++/// <summary>Whether the application accepts traffic: set after start-up, cleared when shutdown begins.</summary>
++public sealed class ReadinessState
++{
++    private volatile bool _accepting;
++
++    public bool Accepting
++    {
++        get => _accepting;
++        set => _accepting = value;
++    }
++}
++
++public sealed class ReadinessHealthCheck(ReadinessState state) : IHealthCheck
++{
++    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context,
++        CancellationToken cancellationToken = default) =>
++        Task.FromResult(state.Accepting ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy());
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/UseCaseRegistration.cs b/loan-service/src/LoanServicing.Loans.Host/UseCaseRegistration.cs
+new file mode 100644
+index 0000000..5dec69d
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/UseCaseRegistration.cs
+@@ -0,0 +1,29 @@
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Application.Port.Out;
++using LoanServicing.Loans.Application.Service;
++using LoanServicing.Loans.Domain.Service;
++using LoanServicing.Loans.Host.Adapter;
++
++namespace LoanServicing.Loans.Host;
++
++public static class UseCaseRegistration
++{
++    /// <summary>Wires the use-case services and the in-memory adapters that stand in until P5.</summary>
++    public static IServiceCollection AddLoanUseCases(this IServiceCollection services)
++    {
++        services.AddSingleton(TimeProvider.System);
++        services.AddSingleton(DelinquencyPolicy.Standard);
++        services.AddSingleton<ILoanRepository, InMemoryLoanRepository>();
++        services.AddSingleton<ILoanEventPublisher, LoggingLoanEventPublisher>();
++        services.AddSingleton<IExchangeRates, RejectingExchangeRates>();
++        services.AddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();
++        services.AddSingleton<IOriginateLoan, OriginateLoanService>();
++        services.AddSingleton<IGetLoan, GetLoanService>();
++        services.AddSingleton<IActivateLoan, ActivateLoanService>();
++        services.AddSingleton<IApplyPayment, ApplyPaymentService>();
++        services.AddSingleton<ICloseLoan, CloseLoanService>();
++        services.AddSingleton<IEvaluateDelinquency, EvaluateDelinquencyService>();
++        return services;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.Loans.Host/appsettings.json b/loan-service/src/LoanServicing.Loans.Host/appsettings.json
+new file mode 100644
+index 0000000..ad2987f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.Loans.Host/appsettings.json
+@@ -0,0 +1,9 @@
++{
++  "Logging": {
++    "LogLevel": {
++      "Default": "Information",
++      "Microsoft.AspNetCore": "Warning"
++    }
++  },
++  "ApplicationName": "loan-service"
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/DelinquencyRunsControllerTest.cs b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/DelinquencyRunsControllerTest.cs
+new file mode 100644
+index 0000000..b8aac54
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/DelinquencyRunsControllerTest.cs
+@@ -0,0 +1,74 @@
++using System.Net;
++using FluentAssertions;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++using NSubstitute;
++using NSubstitute.ExceptionExtensions;
++
++namespace LoanServicing.Loans.Adapter.Web.Tests;
++
++public sealed class DelinquencyRunsControllerTest : IDisposable
++{
++    private readonly WebTestHost _host = new();
++
++    public void Dispose() => _host.Dispose();
++
++    [Fact]
++    public async Task RunEvaluatesEveryLoanAndReturns202()
++    {
++        var a = LoanId.NewId();
++        var b = LoanId.NewId();
++
++        var response = await _host.Post("/v1/delinquency-runs", $$"""{"loanIds":["{{a}}","{{b}}"]}""");
++
++        response.StatusCode.Should().Be(HttpStatusCode.Accepted);
++        (await WebTestHost.ReadJson(response)).GetProperty("evaluated").GetInt32().Should().Be(2);
++        _host.Evaluate.Received().Evaluate(new IEvaluateDelinquency.Command(a));
++        _host.Evaluate.Received().Evaluate(new IEvaluateDelinquency.Command(b));
++    }
++
++    [Fact]
++    public async Task ReplayWithSameKeyDoesNotEvaluateAgain()
++    {
++        var body = $$"""{"loanIds":["{{LoanId.NewId()}}"]}""";
++
++        for (var i = 0; i < 2; i++)
++        {
++            var response = await _host.Post("/v1/delinquency-runs", body, "run-1");
++            response.StatusCode.Should().Be(HttpStatusCode.Accepted);
++        }
++
++        _host.Evaluate.Received(1).Evaluate(Arg.Any<IEvaluateDelinquency.Command>());
++    }
++
++    [Fact]
++    public async Task EmptyLoanListIsRejected()
++    {
++        var response = await _host.Post("/v1/delinquency-runs", """{"loanIds":[]}""");
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        (await WebTestHost.ReadJson(response)).GetProperty("type").GetString().Should().Be("/problems/validation");
++    }
++
++    [Fact]
++    public async Task NonV7LoanIdIsRejected()
++    {
++        var response = await _host.Post("/v1/delinquency-runs", $$"""{"loanIds":["{{Guid.NewGuid()}}"]}""");
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        (await WebTestHost.ReadJson(response)).GetProperty("type").GetString().Should().Be("/problems/validation");
++    }
++
++    [Fact]
++    public async Task UnknownLoanIs404()
++    {
++        _host.Evaluate.When(e => e.Evaluate(Arg.Any<IEvaluateDelinquency.Command>())).Throw(new LoanNotFound("x"));
++
++        var response = await _host.Post("/v1/delinquency-runs", $$"""{"loanIds":["{{LoanId.NewId()}}"]}""");
++
++        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
++        (await WebTestHost.ReadJson(response)).GetProperty("type").GetString().Should()
++            .Be("/problems/loan-not-found");
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/Idempotency/InMemoryIdempotencyStoreTest.cs b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/Idempotency/InMemoryIdempotencyStoreTest.cs
+new file mode 100644
+index 0000000..f08dff3
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/Idempotency/InMemoryIdempotencyStoreTest.cs
+@@ -0,0 +1,39 @@
++using FluentAssertions;
++using Microsoft.AspNetCore.Mvc;
++
++namespace LoanServicing.Loans.Adapter.Web.Idempotency;
++
++public class InMemoryIdempotencyStoreTest
++{
++    private readonly MutableClock _clock = new();
++    private readonly InMemoryIdempotencyStore _store;
++
++    public InMemoryIdempotencyStoreTest() => _store = new InMemoryIdempotencyStore(_clock);
++
++    [Fact]
++    public void EntryIsFoundBeforeExpiry()
++    {
++        _store.Save("k", new IIdempotencyStore.Entry("h", new OkResult()));
++        _clock.Now += InMemoryIdempotencyStore.Ttl - TimeSpan.FromSeconds(1);
++
++        _store.Find("k").Should().NotBeNull();
++    }
++
++    [Fact]
++    public void EntryExpiresAfter24Hours()
++    {
++        _store.Save("k", new IIdempotencyStore.Entry("h", new OkResult()));
++        _clock.Now += TimeSpan.FromHours(24);
++
++        _store.Find("k").Should().BeNull();
++    }
++
++    private sealed class MutableClock : TimeProvider
++    {
++        public DateTimeOffset Now { get; set; } = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
++
++        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
++
++        public override DateTimeOffset GetUtcNow() => Now;
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoanServicing.Loans.Adapter.Web.Tests.csproj b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoanServicing.Loans.Adapter.Web.Tests.csproj
+new file mode 100644
+index 0000000..7ce39bc
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoanServicing.Loans.Adapter.Web.Tests.csproj
+@@ -0,0 +1,22 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="NSubstitute" />
++    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoansControllerTest.cs b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoansControllerTest.cs
+new file mode 100644
+index 0000000..ac9974a
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/LoansControllerTest.cs
+@@ -0,0 +1,120 @@
++using FluentAssertions;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++using NSubstitute;
++using static LoanServicing.Loans.Adapter.Web.Tests.WebTestHost;
++
++namespace LoanServicing.Loans.Adapter.Web.Tests;
++
++public sealed class LoansControllerTest : IDisposable
++{
++    private readonly WebTestHost _host = new();
++
++    public void Dispose() => _host.Dispose();
++
++    [Fact]
++    public async Task OriginateReturns201WithLocationAndMoneyAsString()
++    {
++        var loan = DraftLoan();
++        _host.Originate.Originate(Arg.Any<IOriginateLoan.Command>()).Returns(loan.Id);
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var response = await _host.Post("/v1/loans", OriginateJson("1250.00"), "k1");
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
++        response.Headers.Location!.OriginalString.Should().Be("/v1/loans/" + loan.Id);
++        var body = await ReadJson(response);
++        body.GetProperty("id").GetString().Should().Be(loan.Id.ToString());
++        body.GetProperty("principal").GetProperty("amount").GetString().Should().Be("1250.00");
++        body.GetProperty("principal").GetProperty("currency").GetString().Should().Be("EUR");
++        body.GetProperty("state").GetString().Should().Be("DRAFT");
++    }
++
++    [Fact]
++    public async Task ReplayWithSameKeyAndBodyReturnsStoredResponseWithoutRunningTheUseCaseAgain()
++    {
++        var loan = DraftLoan();
++        _host.Originate.Originate(Arg.Any<IOriginateLoan.Command>()).Returns(loan.Id);
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++        var body = OriginateJson("1250.00");
++
++        for (var i = 0; i < 2; i++)
++        {
++            var response = await _host.Post("/v1/loans", body, "replay");
++            response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
++            response.Headers.Location!.OriginalString.Should().Be("/v1/loans/" + loan.Id);
++        }
++
++        _host.Originate.Received(1).Originate(Arg.Any<IOriginateLoan.Command>());
++    }
++
++    [Fact]
++    public async Task GetReturnsTheLoan()
++    {
++        var loan = DraftLoan();
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var response = await _host.Client.GetAsync("/v1/loans/" + loan.Id);
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
++        var body = await ReadJson(response);
++        body.GetProperty("outstandingBalance").GetProperty("amount").GetString().Should().Be("1250.00");
++        body.GetProperty("termMonths").GetInt32().Should().Be(3);
++    }
++
++    [Fact]
++    public async Task ScheduleReturnsInstallments()
++    {
++        var loan = DraftLoan();
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var response = await _host.Client.GetAsync("/v1/loans/" + loan.Id + "/schedule");
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
++        var body = await ReadJson(response);
++        body.GetProperty("loanId").GetString().Should().Be(loan.Id.ToString());
++        body.GetProperty("installments").GetArrayLength().Should().Be(3);
++        body.GetProperty("installments")[0].GetProperty("dueDate").GetString().Should().Be("2030-01-01");
++    }
++
++    [Fact]
++    public async Task ActivationReturnsTheLoan()
++    {
++        var loan = DraftLoan();
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var response = await _host.Post("/v1/loans/" + loan.Id + "/activation");
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
++        (await ReadJson(response)).GetProperty("id").GetString().Should().Be(loan.Id.ToString());
++        _host.Activate.Received().Activate(new IActivateLoan.Command(loan.Id));
++    }
++
++    [Fact]
++    public async Task PaymentReturnsAllocation()
++    {
++        var loan = DraftLoan();
++        var applied = new Money(100m, Eur);
++        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Returns(
++            new PaymentApplication(new PaymentId(Guid.NewGuid()), applied, Money.Zero(Eur), []));
++
++        var response = await _host.Post("/v1/loans/" + loan.Id + "/payments", PaymentJson("100.00"), "pay-1");
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
++        var body = await ReadJson(response);
++        body.GetProperty("applied").GetProperty("amount").GetString().Should().Be("100.00");
++        body.GetProperty("excess").GetProperty("amount").GetString().Should().Be("0.00");
++    }
++
++    [Fact]
++    public async Task ClosureReturnsTheLoan()
++    {
++        var loan = DraftLoan();
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var response = await _host.Post("/v1/loans/" + loan.Id + "/closure");
++
++        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
++        _host.Close.Received().Close(new ICloseLoan.Command(loan.Id));
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/ProblemDetailsAdviceTest.cs b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/ProblemDetailsAdviceTest.cs
+new file mode 100644
+index 0000000..9d5a46d
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/ProblemDetailsAdviceTest.cs
+@@ -0,0 +1,163 @@
++using System.Net;
++using FluentAssertions;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Error;
++using LoanServicing.Loans.Domain.Model;
++using NSubstitute;
++using NSubstitute.ExceptionExtensions;
++using static LoanServicing.Loans.Adapter.Web.Tests.WebTestHost;
++
++namespace LoanServicing.Loans.Adapter.Web.Tests;
++
++/// <summary>One test per row of the error mapping table (ADR-0014).</summary>
++public sealed class ProblemDetailsAdviceTest : IDisposable
++{
++    private readonly WebTestHost _host = new();
++
++    public void Dispose() => _host.Dispose();
++
++    private static async Task AssertProblem(HttpResponseMessage response, string type, string? code = null)
++    {
++        var body = await ReadJson(response);
++        body.GetProperty("type").GetString().Should().Be(type);
++        if (code is not null)
++        {
++            body.GetProperty("code").GetString().Should().Be(code);
++        }
++    }
++
++    [Fact]
++    public async Task BeanValidationFailureIs400Validation()
++    {
++        var response = await _host.Post("/v1/loans", OriginateJson("not-a-number"), "k");
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
++        await AssertProblem(response, "/problems/validation", "validation");
++    }
++
++    [Fact]
++    public async Task MalformedUuidIs400Validation()
++    {
++        var response = await _host.Client.GetAsync("/v1/loans/not-a-uuid");
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        await AssertProblem(response, "/problems/validation");
++    }
++
++    [Fact]
++    public async Task NonV7UuidIs400Validation()
++    {
++        var response = await _host.Client.GetAsync("/v1/loans/" + Guid.NewGuid());
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        await AssertProblem(response, "/problems/validation");
++    }
++
++    [Fact]
++    public async Task MissingIdempotencyKeyIs400Validation()
++    {
++        var response = await _host.Post("/v1/loans", OriginateJson("100.00"));
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        await AssertProblem(response, "/problems/validation");
++    }
++
++    [Fact]
++    public async Task TermOutOfRangeIs400Validation()
++    {
++        var body = OriginateJson("100.00").Replace("\"termMonths\":3", "\"termMonths\":0");
++
++        var response = await _host.Post("/v1/loans", body, "k");
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        await AssertProblem(response, "/problems/validation");
++    }
++
++    [Fact]
++    public async Task LoanNotFoundIs404()
++    {
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Throws(new LoanNotFound("x"));
++
++        var response = await _host.Client.GetAsync("/v1/loans/" + DraftLoan().Id);
++
++        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
++        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
++        await AssertProblem(response, "/problems/loan-not-found", "loan-not-found");
++    }
++
++    [Fact]
++    public async Task IllegalTransitionIs409()
++    {
++        _host.Activate.When(a => a.Activate(Arg.Any<IActivateLoan.Command>()))
++            .Throw(new IllegalTransition("Active", "Active"));
++
++        var response = await _host.Post("/v1/loans/" + DraftLoan().Id + "/activation");
++
++        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
++        await AssertProblem(response, "/problems/illegal-transition", "illegal-transition");
++    }
++
++    [Fact]
++    public async Task CurrencyMismatchIs422()
++    {
++        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Throws(new CurrencyMismatch("EUR", "USD"));
++
++        var response = await _host.Post("/v1/loans/" + DraftLoan().Id + "/payments", PaymentJson("10.00"), "k");
++
++        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
++        await AssertProblem(response, "/problems/unprocessable-amount", "currency-mismatch");
++    }
++
++    [Fact]
++    public async Task InvalidAmountIs422()
++    {
++        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Throws(new InvalidAmount("too many decimals"));
++
++        var response = await _host.Post("/v1/loans/" + DraftLoan().Id + "/payments", PaymentJson("10.00"), "k");
++
++        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
++        await AssertProblem(response, "/problems/unprocessable-amount", "invalid-amount");
++    }
++
++    [Fact]
++    public async Task IdempotencyKeyReusedWithDifferentBodyIs422()
++    {
++        var loan = DraftLoan();
++        _host.Originate.Originate(Arg.Any<IOriginateLoan.Command>()).Returns(loan.Id);
++        _host.GetLoan.Get(Arg.Any<IGetLoan.Query>()).Returns(loan);
++
++        var first = await _host.Post("/v1/loans", OriginateJson("100.00"), "same");
++        first.StatusCode.Should().Be(HttpStatusCode.Created);
++
++        var second = await _host.Post("/v1/loans", OriginateJson("200.00"), "same");
++
++        second.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
++        await AssertProblem(second, "/problems/idempotency-conflict", "idempotency-conflict");
++    }
++
++    [Fact]
++    public void EveryDomainErrorMapsToANon500Status()
++    {
++        // Replaces Java's compile-time exhaustiveness over the sealed DomainException hierarchy.
++        var subtypes = typeof(DomainException).Assembly.GetTypes()
++            .Where(t => t is { IsAbstract: false } && t.IsAssignableTo(typeof(DomainException)))
++            .ToList();
++        subtypes.Should().NotBeEmpty();
++
++        foreach (var type in subtypes)
++        {
++            var exception = CreateInstance(type);
++            var problem = ProblemDetailsExceptionHandler.Map(exception);
++            problem.Should().NotBeNull($"{type.Name} must be mapped");
++            problem!.Status.Should().NotBe(500, $"{type.Name} must not map to 500");
++        }
++    }
++
++    private static DomainException CreateInstance(Type type)
++    {
++        var constructor = type.GetConstructors().Single();
++        var args = constructor.GetParameters().Select(_ => (object)"x").ToArray();
++        return (DomainException)constructor.Invoke(args);
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/WebTestHost.cs b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/WebTestHost.cs
+new file mode 100644
+index 0000000..9d4b5a3
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Adapter.Web.Tests/WebTestHost.cs
+@@ -0,0 +1,98 @@
++using System.Text;
++using System.Text.Json;
++using LoanServicing.Loans.Adapter.Web.Idempotency;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Hosting;
++using Microsoft.AspNetCore.TestHost;
++using Microsoft.Extensions.DependencyInjection;
++using NSubstitute;
++
++namespace LoanServicing.Loans.Adapter.Web.Tests;
++
++/// <summary>The web slice: only the web adapter on a TestServer, with substituted use cases (a @WebMvcTest equivalent).</summary>
++public sealed class WebTestHost : IDisposable
++{
++    public static readonly Currency Eur = Currency.GetInstance("EUR");
++
++    private readonly WebApplication _app;
++
++    public WebTestHost()
++    {
++        var builder = WebApplication.CreateBuilder();
++        builder.WebHost.UseTestServer();
++        builder.Services.AddSingleton(Originate);
++        builder.Services.AddSingleton(GetLoan);
++        builder.Services.AddSingleton(Activate);
++        builder.Services.AddSingleton(ApplyPayment);
++        builder.Services.AddSingleton(Close);
++        builder.Services.AddSingleton(Evaluate);
++        builder.Services.AddSingleton<IIdempotencyStore>(new InMemoryIdempotencyStore(TimeProvider.System));
++        builder.Services.AddLoanWebAdapter();
++
++        _app = builder.Build();
++        _app.UseExceptionHandler();
++        _app.MapControllers();
++        _app.StartAsync().GetAwaiter().GetResult();
++        Client = _app.GetTestClient();
++    }
++
++    public HttpClient Client { get; }
++
++    public IOriginateLoan Originate { get; } = Substitute.For<IOriginateLoan>();
++
++    public IGetLoan GetLoan { get; } = Substitute.For<IGetLoan>();
++
++    public IActivateLoan Activate { get; } = Substitute.For<IActivateLoan>();
++
++    public IApplyPayment ApplyPayment { get; } = Substitute.For<IApplyPayment>();
++
++    public ICloseLoan Close { get; } = Substitute.For<ICloseLoan>();
++
++    public IEvaluateDelinquency Evaluate { get; } = Substitute.For<IEvaluateDelinquency>();
++
++    public static Loan DraftLoan() =>
++        Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), new Money(1250m, Eur),
++            new InterestRate(5m), new Term(3), new DateOnly(2030, 1, 1));
++
++    public static string OriginateJson(string amount) =>
++        $$"""
++        {"borrowerId":"{{Guid.NewGuid()}}","principal":{"amount":"{{amount}}","currency":"EUR"},
++         "annualInterestRatePercent":5,"termMonths":3,"firstDueDate":"2030-01-01"}
++        """;
++
++    public static string PaymentJson(string amount) =>
++        $$$"""
++        {"amount":{"amount":"{{{amount}}}","currency":"EUR"}}
++        """;
++
++    public Task<HttpResponseMessage> Post(string path, string? body = null, string? idempotencyKey = null)
++    {
++        var request = new HttpRequestMessage(HttpMethod.Post, path);
++        if (body is not null)
++        {
++            request.Content = new StringContent(body, Encoding.UTF8, "application/json");
++        }
++
++        if (idempotencyKey is not null)
++        {
++            request.Headers.Add("Idempotency-Key", idempotencyKey);
++        }
++
++        return Client.SendAsync(request);
++    }
++
++    public static async Task<JsonElement> ReadJson(HttpResponseMessage response)
++    {
++        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
++        return document.RootElement.Clone();
++    }
++
++    public void Dispose()
++    {
++        Client.Dispose();
++        _app.StopAsync().GetAwaiter().GetResult();
++        _app.DisposeAsync().AsTask().GetAwaiter().GetResult();
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Host.Tests/HealthEndpointsTest.cs b/loan-service/tests/LoanServicing.Loans.Host.Tests/HealthEndpointsTest.cs
+new file mode 100644
+index 0000000..1bbfe0e
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Host.Tests/HealthEndpointsTest.cs
+@@ -0,0 +1,29 @@
++using System.Net;
++using FluentAssertions;
++
++namespace LoanServicing.Loans.Host.Tests;
++
++public sealed class HealthEndpointsTest : IClassFixture<LoanServiceFactory>
++{
++    private readonly HttpClient _http;
++
++    public HealthEndpointsTest(LoanServiceFactory factory) => _http = factory.CreateClient();
++
++    [Fact]
++    public async Task LivenessIsUp()
++    {
++        var response = await _http.GetAsync("/health/live");
++
++        response.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await response.Content.ReadAsStringAsync()).Should().Contain("\"status\":\"UP\"");
++    }
++
++    [Fact]
++    public async Task ReadinessIsUp()
++    {
++        var response = await _http.GetAsync("/health/ready");
++
++        response.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await response.Content.ReadAsStringAsync()).Should().Contain("\"status\":\"UP\"");
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceArchitectureTest.cs b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceArchitectureTest.cs
+new file mode 100644
+index 0000000..c4b9328
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceArchitectureTest.cs
+@@ -0,0 +1,65 @@
++using FluentAssertions;
++using LoanServicing.Loans.Adapter.Web;
++using LoanServicing.Loans.Application.Port.In;
++using LoanServicing.Loans.Domain.Model;
++using NetArchTest.Rules;
++
++namespace LoanServicing.Loans.Host.Tests;
++
++/// <summary>Hexagonal layering across the whole service: the domain and application never see adapters or the host.</summary>
++public class LoanServiceArchitectureTest
++{
++    private const string AspNetCore = "Microsoft.AspNetCore";
++    private const string Web = "LoanServicing.Loans.Adapter.Web";
++    private const string WebApi = "LoanServicing.Loans.Adapter.Web.Api";
++    private const string HostNamespace = "LoanServicing.Loans.Host";
++
++    private static readonly System.Reflection.Assembly Domain = typeof(Loan).Assembly;
++    private static readonly System.Reflection.Assembly Application = typeof(IGetLoan).Assembly;
++    private static readonly System.Reflection.Assembly WebAdapter = typeof(LoanWebMapper).Assembly;
++    private static readonly System.Reflection.Assembly HostAssembly = typeof(Program).Assembly;
++
++    private static void AssertNoDependency(System.Reflection.Assembly assembly, params string[] forbidden)
++    {
++        var result = Types.InAssembly(assembly).ShouldNot().HaveDependencyOnAny(forbidden).GetResult();
++        result.IsSuccessful.Should().BeTrue("offending types: {0}",
++            string.Join(", ", result.FailingTypeNames ?? []));
++    }
++
++    [Fact(DisplayName = "domain does not depend on ASP.NET Core, adapters or the host")]
++    public void Domain_does_not_depend_on_outer_layers() =>
++        AssertNoDependency(Domain, AspNetCore, Web, HostNamespace);
++
++    [Fact(DisplayName = "application does not depend on ASP.NET Core, adapters or the host")]
++    public void Application_does_not_depend_on_outer_layers() =>
++        AssertNoDependency(Application, AspNetCore, Web, HostNamespace);
++
++    [Fact(DisplayName = "web adapter does not depend on the host")]
++    public void Web_adapter_does_not_depend_on_the_host() => AssertNoDependency(WebAdapter, HostNamespace);
++
++    [Fact(DisplayName = "generated DTOs are not used outside the web adapter (ADR-0013)")]
++    public void Generated_dtos_stay_inside_the_web_adapter()
++    {
++        foreach (var assembly in new[] { Domain, Application, HostAssembly })
++        {
++            AssertNoDependency(assembly, WebApi);
++        }
++
++        var inWebAdapter = Types.InAssembly(WebAdapter)
++            .That().DoNotResideInNamespaceStartingWith(Web)
++            .GetTypes();
++        inWebAdapter.Should().BeEmpty();
++    }
++
++    [Fact(DisplayName = "adapter slices do not depend on each other")]
++    public void Adapter_slices_do_not_depend_on_each_other()
++    {
++        // The web adapter must not reach into the host's adapters, and the host adapters must not use web internals.
++        AssertNoDependency(WebAdapter, HostNamespace + ".Adapter");
++        var result = Types.InAssembly(HostAssembly)
++            .That().ResideInNamespace(HostNamespace + ".Adapter")
++            .ShouldNot().HaveDependencyOn(Web)
++            .GetResult();
++        result.IsSuccessful.Should().BeTrue();
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceEndToEndTest.cs b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceEndToEndTest.cs
+new file mode 100644
+index 0000000..95e48c6
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceEndToEndTest.cs
+@@ -0,0 +1,78 @@
++using System.Net;
++using System.Net.Http.Json;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using FluentAssertions;
++
++namespace LoanServicing.Loans.Host.Tests;
++
++public sealed class LoanServiceEndToEndTest : IClassFixture<LoanServiceFactory>
++{
++    private readonly HttpClient _http;
++
++    public LoanServiceEndToEndTest(LoanServiceFactory factory) => _http = factory.CreateClient();
++
++    [Fact]
++    public async Task OriginateActivatePayGet()
++    {
++        var origination = new
++        {
++            borrowerId = Guid.NewGuid().ToString(),
++            principal = new { amount = "1000.00", currency = "EUR" },
++            annualInterestRatePercent = 6,
++            termMonths = 12,
++            firstDueDate = DateOnly.FromDateTime(DateTime.Now).AddMonths(1).ToString("yyyy-MM-dd"),
++        };
++
++        var created = await Send(HttpMethod.Post, "/v1/loans", "orig-1", origination);
++        created.StatusCode.Should().Be(HttpStatusCode.Created);
++        var createdBody = await Body(created);
++        var id = createdBody["id"]!.GetValue<string>();
++        created.Headers.Location!.OriginalString.Should().Be("/v1/loans/" + id);
++        createdBody["state"]!.GetValue<string>().Should().Be("DRAFT");
++
++        var activated = await Send(HttpMethod.Post, $"/v1/loans/{id}/activation", null, null);
++        activated.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await Body(activated))["state"]!.GetValue<string>().Should().Be("ACTIVE");
++
++        var payment = new { amount = new { amount = "100.00", currency = "EUR" } };
++        var paid = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
++        paid.StatusCode.Should().Be(HttpStatusCode.OK);
++        var paidBody = await Body(paid);
++        paidBody["applied"]!["amount"]!.GetValue<string>().Should().Be("100.00");
++
++        var loan = await Body(await Send(HttpMethod.Get, $"/v1/loans/{id}", null, null));
++        var afterPayment = loan["outstandingBalance"]!.ToJsonString();
++
++        // Replaying the payment returns the stored response and does not apply it twice.
++        var replay = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
++        replay.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await Body(replay)).ToJsonString().Should().Be(paidBody.ToJsonString());
++
++        var afterReplay = await Body(await Send(HttpMethod.Get, $"/v1/loans/{id}", null, null));
++        afterReplay["outstandingBalance"]!.ToJsonString().Should().Be(afterPayment);
++
++        var schedule = await Send(HttpMethod.Get, $"/v1/loans/{id}/schedule", null, null);
++        schedule.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await Body(schedule))["installments"]!.AsArray().Should().HaveCount(12);
++    }
++
++    private Task<HttpResponseMessage> Send(HttpMethod method, string path, string? key, object? body)
++    {
++        var request = new HttpRequestMessage(method, path);
++        if (key is not null)
++        {
++            request.Headers.Add("Idempotency-Key", key);
++        }
++
++        if (body is not null)
++        {
++            request.Content = JsonContent.Create(body);
++        }
++
++        return _http.SendAsync(request);
++    }
++
++    private static async Task<JsonObject> Body(HttpResponseMessage response) =>
++        JsonNode.Parse(await response.Content.ReadAsStringAsync(), documentOptions: default)!.AsObject();
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceFactory.cs b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceFactory.cs
+new file mode 100644
+index 0000000..e24d592
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServiceFactory.cs
+@@ -0,0 +1,16 @@
++using Microsoft.AspNetCore.Hosting;
++using Microsoft.AspNetCore.Mvc.Testing;
++
++namespace LoanServicing.Loans.Host.Tests;
++
++/// <summary>The whole application on Kestrel with a random port (a RANDOM_PORT @SpringBootTest equivalent).</summary>
++public sealed class LoanServiceFactory : WebApplicationFactory<Program>
++{
++    public LoanServiceFactory()
++    {
++        UseKestrel(0);
++        StartServer();
++    }
++
++    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseSetting("PORT", "0");
++}
+diff --git a/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj
+new file mode 100644
+index 0000000..4d163d7
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj
+@@ -0,0 +1,23 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="NetArchTest.Rules" />
++    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.Loans.Adapter.Web/LoanServicing.Loans.Adapter.Web.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.Loans.Host/LoanServicing.Loans.Host.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++  </ItemGroup>
++</Project>
