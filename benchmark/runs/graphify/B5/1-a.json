@@ -1,0 +1,140 @@
+{
+  "arm": "graphify",
+  "task": "B5",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__B5__1-a",
+  "env": {
+    "cli": "2.1.349 (Claude Code)",
+    "subject_epoch": "subject-p4",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 1224.2540000000001,
+    "turns": 47
+  },
+  "tokens": {
+    "input": 94,
+    "output": 1393,
+    "cache_write": 301842,
+    "cache_read": 5651916
+  },
+  "context": {
+    "peak": 201595,
+    "per_turn": [
+      27446,
+      37307,
+      58717,
+      73851,
+      95358,
+      110548,
+      116069,
+      132276,
+      136318,
+      28575,
+      36718,
+      43557,
+      59800,
+      68213,
+      74448,
+      91412,
+      96017,
+      102477,
+      104288,
+      104749,
+      105109,
+      116333,
+      117939,
+      120144,
+      125087,
+      133396,
+      145504,
+      146756,
+      147420,
+      148254,
+      148776,
+      150121,
+      152272,
+      155297,
+      167012,
+      168072,
+      169027,
+      181146,
+      189394,
+      190706,
+      191105,
+      194246,
+      195937,
+      197134,
+      198300,
+      199626,
+      201595
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Read": 1,
+      "Bash": 55,
+      "Grep": 1,
+      "Write": 1,
+      "Edit": 12
+    },
+    "bytes_returned": {
+      "Read": 3887,
+      "Bash": 347859,
+      "Grep": 8818,
+      "Write": 180,
+      "Edit": 8537
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 1.6971669999999999,
+    "cli_usd": 3.8857245,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.7265048000000001,
+      "impl": 0.9706621999999997,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.722785,
+      "editing": 0.0963035,
+      "verification": 0.2119435,
+      "context_carry": 0.6321505,
+      "other": 0.0339845
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 2.709
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 60,
+      "lines": 3812,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

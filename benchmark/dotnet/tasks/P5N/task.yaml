@@ -1,0 +1,15 @@
+# Port task: Java project P5 to .NET 10. spec/java is the code of tag subject-p5.
+category: build
+epoch: dotnet-p4
+subject_path: benchmark/subject-dotnet
+include: [benchmark/graphify-p2-p6/snapshots/p5:spec/java, curriculum/plans:spec, curriculum/vectors:spec/vectors, infra/CONTRACT.md:spec/infra/CONTRACT.md, stacks/dotnet/stack.yaml:spec/stack/stack.yaml, stacks/dotnet/idioms.md:spec/stack/idioms.md, stacks/dotnet/verify.yaml:spec/stack/verify.yaml]
+phases: [plan, impl]
+verify_cmd: dotnet build --nologo -v q && dotnet test --no-build --nologo -v q
+time_cap_min: 120
+max_turns_plan: 60
+max_turns_impl: 200
+# Everything the port may touch; a change under spec/ counts as out of scope.
+scope: [loan-service/**, payments-service/**, system-tests/**, contracts/**, infra/**, curriculum/**, .config/**, "*.sln", "*.slnx", "*.props", "*.targets", "*.json", "*.config", "*.md", .gitignore, .editorconfig]
+grade:
+  acceptance: dotnet build --nologo -v q && dotnet test --no-build --nologo -v q
+  regression: dotnet test --nologo --logger trx --results-directory .bench/trx

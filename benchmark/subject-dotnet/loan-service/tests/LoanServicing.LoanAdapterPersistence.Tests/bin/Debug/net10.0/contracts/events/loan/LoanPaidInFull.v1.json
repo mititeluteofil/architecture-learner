@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/loan/LoanPaidInFull.v1.json",
+  "title": "loan.LoanPaidInFull.v1",
+  "description": "The schedule is fully settled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["loanId", "on"],
+  "properties": {
+    "loanId": { "type": "string", "format": "uuid" },
+    "on": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

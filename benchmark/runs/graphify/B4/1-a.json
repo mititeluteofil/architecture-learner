@@ -1,0 +1,122 @@
+{
+  "arm": "graphify",
+  "task": "B4",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__B4__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "subject-p3",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 765.534,
+    "turns": 33
+  },
+  "tokens": {
+    "input": 66,
+    "output": 1246,
+    "cache_write": 206000,
+    "cache_read": 2666348
+  },
+  "context": {
+    "peak": 124530,
+    "per_turn": [
+      27374,
+      34465,
+      51423,
+      88975,
+      93755,
+      115727,
+      119739,
+      28366,
+      36047,
+      41930,
+      50890,
+      53085,
+      53654,
+      63166,
+      66493,
+      68404,
+      79249,
+      89395,
+      89780,
+      101923,
+      104739,
+      106903,
+      107731,
+      108581,
+      118235,
+      118931,
+      119828,
+      120789,
+      120960,
+      121510,
+      121953,
+      123884,
+      124530
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Read": 3,
+      "Bash": 35,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "Read": 79074,
+      "Bash": 186099,
+      "Write": 182
+    },
+    "wasted_reads": 3
+  },
+  "cost": {
+    "api_equiv_usd": 1.0867136,
+    "cli_usd": 2.5493726,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.5849736,
+      "impl": 0.5017400000000001,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.4603425,
+      "editing": 0.109908,
+      "verification": 0.1763975,
+      "context_carry": 0.3098286,
+      "other": 0.030237
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 2.371
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 30,
+      "lines": 2079,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

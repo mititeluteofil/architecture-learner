@@ -1,24 +1,39 @@
 {
-  "generated_at": "2026-05-30",
+  "generated_at": "2026-11-05",
   "xp_timeseries": [
-    { "date": "2026-05-30", "session": 1, "xp_earned": 175, "xp_total": 175 }
+    { "date": "2026-05-30", "session": 1, "xp_earned": 175, "xp_total": 175 },
+    { "date": "2026-11-05", "session": 2, "xp_earned": 165, "xp_total": 340 }
   ],
   "minutes_timeseries": [
-    { "date": "2026-05-30", "session": 1, "duration_minutes": 115, "planned_minutes": 150 }
+    { "date": "2026-05-30", "session": 1, "duration_minutes": 115, "planned_minutes": 150 },
+    { "date": "2026-11-05", "session": 2, "duration_minutes": 220, "planned_minutes": 150 }
   ],
   "goal_completion_rate_by_session": [
-    { "session": 1, "day": 1, "goals_done": 2, "goals_total": 5, "rate": 0.4 }
+    { "session": 1, "day": 1, "goals_done": 2, "goals_total": 5, "rate": 0.4 },
+    { "session": 2, "day": 1, "goals_done": 3, "goals_total": 5, "rate": 0.6 }
   ],
-  "achievements_timeline": [],
+  "achievements_timeline": [
+    { "id": "property-pioneer", "session_id": "session-02", "unlocked_at": "2026-11-05" }
+  ],
   "open_blockers": [
-    { "session": 1, "text": "Time — did not reach code implementation (Loan, Money, tests)", "resolved": false }
+    { "session": 1, "text": "Time — did not reach code implementation (Loan, Money, tests)", "resolved": false },
+    { "session": 2, "text": "Same-millisecond UUIDv7 ordering test was flaky; it now passes but the root cause is not confirmed (v7 only guarantees millisecond-level ordering).", "resolved": false }
   ],
   "recent_decisions": [
     { "session": 1, "summary": "ADR-0001: Throw on currency mismatch; application layer owns orchestration." },
-    { "session": 1, "summary": "ADR-0002: LoanId wraps UUID v7 with static factory method." }
+    { "session": 1, "summary": "ADR-0002: LoanId wraps UUID v7 with static factory method." },
+    { "session": 2, "summary": "ADR-0002: LoanId constructor validates and rejects non-v7 UUIDs (conversion would change identity); LoanId.random() is the generator." },
+    { "session": 2, "summary": "ADR-0004: Money rounds half-even to two decimals." },
+    { "session": 2, "summary": "ADR-0003: Loan construction and transitions recorded; Loan construction invariants still to implement." }
   ],
   "streak_days": 1,
+  "streak_shields": 0,
   "level_progression": [
-    { "date": "2026-05-30", "level_id": "L1", "level_name": "Apprentice", "xp_total": 175 }
+    { "date": "2026-05-30", "level_id": "L1", "level_name": "Apprentice", "xp_total": 175 },
+    { "date": "2026-11-05", "level_id": "L1", "level_name": "Apprentice", "xp_total": 340 }
+  ],
+  "stack_xp_timeseries": [
+    { "date": "2026-05-30", "session": 1, "stack": "java", "xp_total_stack": 175 },
+    { "date": "2026-11-05", "session": 2, "stack": "java", "xp_total_stack": 340 }
   ]
 }

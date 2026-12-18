@@ -1,0 +1,4237 @@
+diff --git a/contracts/events/loan/LoanActivated.v1.json b/contracts/events/loan/LoanActivated.v1.json
+new file mode 100644
+index 0000000..15032b9
+--- /dev/null
++++ b/contracts/events/loan/LoanActivated.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanActivated.v1.json",
++  "title": "loan.LoanActivated.v1",
++  "description": "A draft loan became active.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanClosed.v1.json b/contracts/events/loan/LoanClosed.v1.json
+new file mode 100644
+index 0000000..b30cb4f
+--- /dev/null
++++ b/contracts/events/loan/LoanClosed.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanClosed.v1.json",
++  "title": "loan.LoanClosed.v1",
++  "description": "A paid-in-full loan was closed.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanCured.v1.json b/contracts/events/loan/LoanCured.v1.json
+new file mode 100644
+index 0000000..c042f2a
+--- /dev/null
++++ b/contracts/events/loan/LoanCured.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanCured.v1.json",
++  "title": "loan.LoanCured.v1",
++  "description": "A delinquent loan is no longer past due.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanDelinquent.v1.json b/contracts/events/loan/LoanDelinquent.v1.json
+new file mode 100644
+index 0000000..3d0c709
+--- /dev/null
++++ b/contracts/events/loan/LoanDelinquent.v1.json
+@@ -0,0 +1,25 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanDelinquent.v1.json",
++  "title": "loan.LoanDelinquent.v1",
++  "description": "An active loan passed the delinquency threshold.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on", "daysPastDue"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" },
++    "daysPastDue": { "type": "integer", "minimum": 0 }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanOriginated.v1.json b/contracts/events/loan/LoanOriginated.v1.json
+new file mode 100644
+index 0000000..9e798fb
+--- /dev/null
++++ b/contracts/events/loan/LoanOriginated.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanOriginated.v1.json",
++  "title": "loan.LoanOriginated.v1",
++  "description": "A draft loan was created.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "borrowerId", "principal", "annualInterestRatePercent", "termMonths", "firstDueDate"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "borrowerId": { "type": "string", "format": "uuid" },
++    "principal": { "$ref": "#/$defs/money" },
++    "annualInterestRatePercent": { "type": "string", "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$" },
++    "termMonths": { "type": "integer", "minimum": 1, "maximum": 360 },
++    "firstDueDate": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanPaidInFull.v1.json b/contracts/events/loan/LoanPaidInFull.v1.json
+new file mode 100644
+index 0000000..f4d36cc
+--- /dev/null
++++ b/contracts/events/loan/LoanPaidInFull.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanPaidInFull.v1.json",
++  "title": "loan.LoanPaidInFull.v1",
++  "description": "The schedule is fully settled.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/PaymentApplied.v1.json b/contracts/events/loan/PaymentApplied.v1.json
+new file mode 100644
+index 0000000..728bee3
+--- /dev/null
++++ b/contracts/events/loan/PaymentApplied.v1.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentApplied.v1.json",
++  "title": "loan.PaymentApplied.v1",
++  "description": "A payment was applied to the schedule.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "paymentId", "applied", "excess", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "applied": { "$ref": "#/$defs/money" },
++    "excess": { "$ref": "#/$defs/money" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+index 180e1d4..fd10f93 100644
+--- a/contracts/openapi/loan-api.yaml
++++ b/contracts/openapi/loan-api.yaml
+@@ -179,6 +179,8 @@ paths:
+           $ref: '#/components/responses/Problem'
+         '404':
+           $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
+         '422':
+           $ref: '#/components/responses/Problem'
+ components:
+@@ -242,8 +244,8 @@ components:
+           $ref: '#/components/schemas/Money'
+         annualInterestRatePercent:
+           type: string
+-          description: Nominal annual rate in percent, 0 to 100
+-          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
++          description: Nominal annual rate in percent, 0 to 100, at most 4 decimals (the stored precision)
++          pattern: '^[0-9]{1,3}(\.[0-9]{1,4})?$'
+           example: '12.5'
+         termMonths:
+           type: integer
+diff --git a/infra/docker/compose.yaml b/infra/docker/compose.yaml
+new file mode 100644
+index 0000000..2ed611e
+--- /dev/null
++++ b/infra/docker/compose.yaml
+@@ -0,0 +1,37 @@
++# Local dependencies for the loan service (P5): Postgres 16 and Kafka 3.8 (KRaft, single node).
++services:
++  postgres:
++    image: postgres:16-alpine
++    environment:
++      POSTGRES_DB: loans
++      POSTGRES_USER: loan
++      POSTGRES_PASSWORD: loan
++    ports:
++      - "5432:5432"
++    healthcheck:
++      test: ["CMD-SHELL", "pg_isready -U loan -d loans"]
++      interval: 5s
++      timeout: 3s
++      retries: 10
++
++  kafka:
++    image: apache/kafka:3.8.0
++    ports:
++      - "9092:9092"
++    environment:
++      KAFKA_NODE_ID: 1
++      KAFKA_PROCESS_ROLES: broker,controller
++      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
++      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
++      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
++      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
++      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
++      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
++      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
++    healthcheck:
++      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
++      interval: 10s
++      timeout: 10s
++      retries: 10
+diff --git a/infra/docker/db/migrations/loan/V001__loans.sql b/infra/docker/db/migrations/loan/V001__loans.sql
+new file mode 100644
+index 0000000..7841f07
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V001__loans.sql
+@@ -0,0 +1,25 @@
++CREATE TABLE loans (
++    id               uuid          PRIMARY KEY,
++    borrower_id      uuid          NOT NULL,
++    principal_amount numeric(19,4) NOT NULL,
++    currency         char(3)       NOT NULL,
++    annual_rate      numeric(7,4)  NOT NULL,
++    term_months      int           NOT NULL,
++    state            text          NOT NULL,
++    state_since      date,
++    days_past_due    int,
++    version          bigint        NOT NULL,
++    created_at       timestamptz   NOT NULL,
++    updated_at       timestamptz   NOT NULL
++);
++
++CREATE TABLE installments (
++    loan_id        uuid          NOT NULL REFERENCES loans (id),
++    number         int           NOT NULL,
++    due_date       date          NOT NULL,
++    principal_due  numeric(19,4) NOT NULL,
++    interest_due   numeric(19,4) NOT NULL,
++    principal_paid numeric(19,4) NOT NULL,
++    interest_paid  numeric(19,4) NOT NULL,
++    PRIMARY KEY (loan_id, number)
++);
+diff --git a/infra/docker/db/migrations/loan/V002__outbox.sql b/infra/docker/db/migrations/loan/V002__outbox.sql
+new file mode 100644
+index 0000000..89a61f3
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V002__outbox.sql
+@@ -0,0 +1,14 @@
++CREATE TABLE outbox (
++    id             uuid        PRIMARY KEY,
++    aggregate_type text        NOT NULL,
++    aggregate_id   uuid        NOT NULL,
++    event_type     text        NOT NULL,
++    payload        jsonb       NOT NULL,
++    headers        jsonb       NOT NULL DEFAULT '{}'::jsonb,
++    occurred_at    timestamptz NOT NULL,
++    published_at   timestamptz,
++    attempts       int         NOT NULL DEFAULT 0
++);
++
++CREATE INDEX outbox_unpublished ON outbox (occurred_at) WHERE published_at IS NULL;
++CREATE INDEX outbox_published ON outbox (published_at) WHERE published_at IS NOT NULL;
+diff --git a/infra/docker/db/migrations/loan/V003__idempotency.sql b/infra/docker/db/migrations/loan/V003__idempotency.sql
+new file mode 100644
+index 0000000..552ba48
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V003__idempotency.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE idempotency_keys (
++    key             text        PRIMARY KEY,
++    request_hash    text        NOT NULL,
++    response_status int         NOT NULL,
++    response_body   jsonb       NOT NULL,
++    created_at      timestamptz NOT NULL
++);
+diff --git a/loan-service/loan-adapter-messaging/pom.xml b/loan-service/loan-adapter-messaging/pom.xml
+new file mode 100644
+index 0000000..50d91c8
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/pom.xml
+@@ -0,0 +1,63 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++
++    <parent>
++        <groupId>dev.architecturelearner.loanservicing</groupId>
++        <artifactId>loan-servicing-parent</artifactId>
++        <version>0.2.0-SNAPSHOT</version>
++        <relativePath>../../pom.xml</relativePath>
++    </parent>
++
++    <artifactId>loan-adapter-messaging</artifactId>
++    <name>Loan Adapter Messaging</name>
++    <packaging>jar</packaging>
++
++    <dependencies>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-application</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-autoconfigure</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.slf4j</groupId>
++            <artifactId>slf4j-api</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.kafka</groupId>
++            <artifactId>spring-kafka</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>com.fasterxml.jackson.core</groupId>
++            <artifactId>jackson-databind</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>com.networknt</groupId>
++            <artifactId>json-schema-validator</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-compiler-plugin</artifactId>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializer.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializer.java
+new file mode 100644
+index 0000000..c35b2a5
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializer.java
+@@ -0,0 +1,44 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.OutboxMessage;
++
++/**
++ * Builds the CloudEvents-attribute JSON envelope (ADR-0021) from an outbox row. The envelope {@code id} is the row id,
++ * so a redelivery after a crash carries the same {@code id} and consumers can drop the duplicate (ADR-0024).
++ */
++public final class EventEnvelopeSerializer {
++
++    static final String SOURCE = "/loan-service";
++    static final String SCHEMA_BASE = "https://schemas.loan-servicing.example/events/loan/";
++
++    private final ObjectMapper mapper;
++
++    public EventEnvelopeSerializer(ObjectMapper mapper) {
++        this.mapper = mapper;
++    }
++
++    public String serialize(OutboxMessage message) {
++        try {
++            ObjectNode envelope = mapper.createObjectNode();
++            envelope.put("id", message.id().toString());
++            envelope.put("type", message.eventType());
++            envelope.put("source", SOURCE);
++            envelope.put("subject", message.aggregateId().toString());
++            envelope.put("time", message.occurredAt().toString());
++            envelope.put("dataschema", SCHEMA_BASE + schemaFile(message.eventType()));
++            envelope.set("data", mapper.readTree(message.payload()));
++            return mapper.writeValueAsString(envelope);
++        } catch (JsonProcessingException e) {
++            throw new IllegalStateException("Outbox row " + message.id() + " has an unreadable payload", e);
++        }
++    }
++
++    /** {@code loan.PaymentApplied.v1} is described by {@code PaymentApplied.v1.json}. */
++    static String schemaFile(String eventType) {
++        int dot = eventType.indexOf('.');
++        return eventType.substring(dot + 1) + ".json";
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventSender.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventSender.java
+new file mode 100644
+index 0000000..7fceb47
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventSender.java
+@@ -0,0 +1,7 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++/** Sends one record and returns only once the broker has acknowledged it. */
++public interface EventSender {
++
++    void send(String topic, String key, String value) throws Exception;
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaEventSender.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaEventSender.java
+new file mode 100644
+index 0000000..9588666
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaEventSender.java
+@@ -0,0 +1,22 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import org.springframework.kafka.core.KafkaTemplate;
++
++import java.util.concurrent.TimeUnit;
++
++/** Waits for the ack ({@code acks=all} comes from the producer settings, ADR-0020). */
++public final class KafkaEventSender implements EventSender {
++
++    private static final long ACK_TIMEOUT_SECONDS = 15;
++
++    private final KafkaTemplate<String, String> kafka;
++
++    public KafkaEventSender(KafkaTemplate<String, String> kafka) {
++        this.kafka = kafka;
++    }
++
++    @Override
++    public void send(String topic, String key, String value) throws Exception {
++        kafka.send(topic, key, value).get(ACK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaTopics.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaTopics.java
+new file mode 100644
+index 0000000..3b7ec25
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaTopics.java
+@@ -0,0 +1,17 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import org.apache.kafka.clients.admin.NewTopic;
++import org.springframework.kafka.config.TopicBuilder;
++
++/** Topics are {@code <context>.<kind>.v1}, 6 partitions each, keyed by loan id (ADR-0021). */
++public final class KafkaTopics {
++
++    public static final String LOAN_EVENTS = "loan.events.v1";
++    public static final int PARTITIONS = 6;
++
++    private KafkaTopics() {}
++
++    static NewTopic loanEvents() {
++        return TopicBuilder.name(LOAN_EVENTS).partitions(PARTITIONS).build();
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/MessagingAdapterConfiguration.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/MessagingAdapterConfiguration.java
+new file mode 100644
+index 0000000..75eac4f
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/MessagingAdapterConfiguration.java
+@@ -0,0 +1,47 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import org.apache.kafka.clients.admin.NewTopic;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.kafka.core.KafkaTemplate;
++import org.springframework.scheduling.annotation.EnableScheduling;
++
++import java.time.Clock;
++
++/**
++ * Entry point for the host application: {@code @Import} this to get the relay and the janitor. Everything is switched
++ * off by {@code loan.messaging.enabled=false}, for tests and tools that run without a broker.
++ */
++@Configuration(proxyBeanMethods = false)
++@EnableScheduling
++@ConditionalOnProperty(name = "loan.messaging.enabled", havingValue = "true", matchIfMissing = true)
++public class MessagingAdapterConfiguration {
++
++    @Bean
++    NewTopic loanEventsTopic() {
++        return KafkaTopics.loanEvents();
++    }
++
++    @Bean
++    EventSender eventSender(KafkaTemplate<String, String> kafka) {
++        return new KafkaEventSender(kafka);
++    }
++
++    @Bean
++    EventEnvelopeSerializer eventEnvelopeSerializer(ObjectMapper mapper) {
++        return new EventEnvelopeSerializer(mapper);
++    }
++
++    @Bean
++    OutboxRelay outboxRelay(OutboxStore store, EventSender sender, EventEnvelopeSerializer serializer) {
++        return new OutboxRelay(store, sender, serializer, KafkaTopics.LOAN_EVENTS);
++    }
++
++    @Bean
++    OutboxJanitor outboxJanitor(OutboxStore store, Clock clock) {
++        return new OutboxJanitor(store, clock);
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitor.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitor.java
+new file mode 100644
+index 0000000..a3b404c
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitor.java
+@@ -0,0 +1,39 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++import org.springframework.scheduling.annotation.Scheduled;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++
++/** Deletes rows published more than 7 days ago (ADR-0020); the relay itself never deletes. */
++public final class OutboxJanitor {
++
++    static final Duration RETENTION = Duration.ofDays(7);
++
++    private static final Logger LOG = LoggerFactory.getLogger(OutboxJanitor.class);
++
++    private final OutboxStore store;
++    private final Clock clock;
++
++    public OutboxJanitor(OutboxStore store, Clock clock) {
++        this.store = store;
++        this.clock = clock;
++    }
++
++    @Scheduled(fixedDelayString = "${loan.outbox.janitor.interval:PT1H}", initialDelayString = "PT1M")
++    public void clean() {
++        try {
++            Instant cutoff = clock.instant().minus(RETENTION);
++            int deleted = store.deletePublishedBefore(cutoff);
++            if (deleted > 0) {
++                LOG.info("Deleted {} outbox rows published before {}", deleted, cutoff);
++            }
++        } catch (RuntimeException e) {
++            LOG.warn("Outbox cleanup failed; it will be retried", e);
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelay.java b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelay.java
+new file mode 100644
+index 0000000..ac10368
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelay.java
+@@ -0,0 +1,83 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.OutboxMessage;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.Outcomes;
++import org.apache.kafka.common.errors.RetriableException;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++import org.springframework.scheduling.annotation.Scheduled;
++
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.UUID;
++
++/**
++ * Polls the outbox and sends unpublished events to Kafka (ADR-0020). Delivery is at-least-once: if the process dies
++ * after a send but before the batch commits, the rows are sent again with the same envelope {@code id}.
++ */
++public final class OutboxRelay {
++
++    static final int BATCH_SIZE = 100;
++
++    private static final Logger LOG = LoggerFactory.getLogger(OutboxRelay.class);
++
++    private final OutboxStore store;
++    private final EventSender sender;
++    private final EventEnvelopeSerializer serializer;
++    private final String topic;
++
++    public OutboxRelay(OutboxStore store, EventSender sender, EventEnvelopeSerializer serializer, String topic) {
++        this.store = store;
++        this.sender = sender;
++        this.serializer = serializer;
++        this.topic = topic;
++    }
++
++    @Scheduled(fixedDelayString = "${loan.outbox.relay.interval:PT0.5S}")
++    public void relay() {
++        try {
++            store.relayBatch(BATCH_SIZE, this::sendBatch);
++        } catch (RuntimeException e) {
++            LOG.warn("Outbox relay run failed; it will be retried", e);
++        }
++    }
++
++    /**
++     * A failed send counts an attempt and holds back the rest of that loan's events in this batch, so a loan's
++     * events never arrive out of order. If the broker looks unavailable the whole batch stops.
++     */
++    void sendBatch(List<OutboxMessage> messages, Outcomes outcomes) {
++        Set<UUID> blockedLoans = new HashSet<>();
++        for (OutboxMessage message : messages) {
++            if (blockedLoans.contains(message.aggregateId())) {
++                continue;
++            }
++            try {
++                sender.send(topic, message.aggregateId().toString(), serializer.serialize(message));
++                outcomes.published(message.id());
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++                return;
++            } catch (Exception e) {
++                outcomes.failed(message.id());
++                blockedLoans.add(message.aggregateId());
++                LOG.warn("Could not send outbox message {} ({}), attempt {}", message.id(), message.eventType(),
++                        message.attempts() + 1, e);
++                if (brokerUnavailable(e)) {
++                    return;
++                }
++            }
++        }
++    }
++
++    private static boolean brokerUnavailable(Throwable e) {
++        for (Throwable t = e; t != null; t = t.getCause()) {
++            if (t instanceof RetriableException || t instanceof java.util.concurrent.TimeoutException) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializerTest.java b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializerTest.java
+new file mode 100644
+index 0000000..5c58ed3
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializerTest.java
+@@ -0,0 +1,60 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.networknt.schema.JsonSchemaFactory;
++import com.networknt.schema.SpecVersion;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.OutboxMessage;
++import org.junit.jupiter.api.Test;
++
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.time.Instant;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class EventEnvelopeSerializerTest {
++
++    private final ObjectMapper mapper = new ObjectMapper();
++    private final EventEnvelopeSerializer serializer = new EventEnvelopeSerializer(mapper);
++
++    private final UUID rowId = UUID.randomUUID();
++    private final UUID loanId = UUID.randomUUID();
++    private final OutboxMessage message = new OutboxMessage(rowId, "loan", loanId, "loan.LoanActivated.v1",
++            "{\"loanId\":\"" + loanId + "\",\"on\":\"2024-01-01\"}", Instant.parse("2024-05-01T10:00:00.000123Z"), 0);
++
++    @Test
++    void theEnvelopeHasExactlyTheCloudEventsAttributes() throws Exception {
++        JsonNode envelope = mapper.readTree(serializer.serialize(message));
++
++        assertThat(envelope.fieldNames()).toIterable()
++                .containsExactlyInAnyOrder("id", "type", "source", "subject", "time", "dataschema", "data");
++        assertThat(envelope.get("id").asText()).isEqualTo(rowId.toString());
++        assertThat(envelope.get("type").asText()).isEqualTo("loan.LoanActivated.v1");
++        assertThat(envelope.get("source").asText()).isEqualTo("/loan-service");
++        assertThat(envelope.get("subject").asText()).isEqualTo(loanId.toString());
++        assertThat(Instant.parse(envelope.get("time").asText())).isEqualTo(message.occurredAt());
++        assertThat(envelope.get("dataschema").asText()).endsWith("/LoanActivated.v1.json");
++        assertThat(envelope.get("data").get("on").asText()).isEqualTo("2024-01-01");
++    }
++
++    @Test
++    void theDataSchemaNamesTheSchemaFileOfTheType() {
++        assertThat(EventEnvelopeSerializer.schemaFile("loan.PaymentApplied.v1")).isEqualTo("PaymentApplied.v1.json");
++    }
++
++    @Test
++    void theEnvelopeIdentifiesARedeliveryByTheSameId() {
++        assertThat(serializer.serialize(message)).isEqualTo(serializer.serialize(message));
++    }
++
++    @Test
++    void theDataSchemaFileExistsAndAcceptsTheData() throws Exception {
++        Path schemas = Path.of(System.getProperty("basedir", ".")).resolve("../../contracts/events/loan").normalize();
++        Path file = schemas.resolve(EventEnvelopeSerializer.schemaFile(message.eventType()));
++        JsonNode envelope = mapper.readTree(serializer.serialize(message));
++        var schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(Files.readString(file));
++        assertThat(schema.validate(envelope.get("data"))).isEmpty();
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitorTest.java b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitorTest.java
+new file mode 100644
+index 0000000..c1ecec6
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitorTest.java
+@@ -0,0 +1,43 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import org.junit.jupiter.api.Test;
++
++import java.time.Clock;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.List;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class OutboxJanitorTest {
++
++    private static final Instant NOW = Instant.parse("2024-05-10T12:00:00Z");
++
++    private final List<Instant> cutoffs = new ArrayList<>();
++    private final OutboxStore store = new OutboxStore() {
++        @Override public void relayBatch(int limit, BatchHandler handler) { }
++
++        @Override
++        public int deletePublishedBefore(Instant cutoff) {
++            cutoffs.add(cutoff);
++            return 3;
++        }
++    };
++
++    @Test
++    void deletesRowsPublishedMoreThanSevenDaysAgo() {
++        new OutboxJanitor(store, Clock.fixed(NOW, ZoneOffset.UTC)).clean();
++        assertThat(cutoffs).containsExactly(Instant.parse("2024-05-03T12:00:00Z"));
++    }
++
++    @Test
++    void aFailingStoreDoesNotEscapeTheScheduler() {
++        OutboxStore broken = new OutboxStore() {
++            @Override public void relayBatch(int limit, BatchHandler handler) { }
++            @Override public int deletePublishedBefore(Instant cutoff) { throw new IllegalStateException("db down"); }
++        };
++        new OutboxJanitor(broken, Clock.fixed(NOW, ZoneOffset.UTC)).clean();
++    }
++}
+diff --git a/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelayTest.java b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelayTest.java
+new file mode 100644
+index 0000000..7697cd6
+--- /dev/null
++++ b/loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelayTest.java
+@@ -0,0 +1,122 @@
++package dev.architecturelearner.loanservicing.loan.adapter.messaging;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.OutboxMessage;
++import org.apache.kafka.common.errors.RecordTooLargeException;
++import org.apache.kafka.common.errors.TimeoutException;
++import org.junit.jupiter.api.Test;
++
++import java.time.Instant;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class OutboxRelayTest {
++
++    private static final class FakeStore implements OutboxStore {
++        final List<OutboxMessage> pending;
++        final List<UUID> published = new ArrayList<>();
++        final List<UUID> failed = new ArrayList<>();
++        int requestedLimit;
++
++        FakeStore(List<OutboxMessage> pending) {
++            this.pending = pending;
++        }
++
++        @Override
++        public void relayBatch(int limit, BatchHandler handler) {
++            requestedLimit = limit;
++            handler.handle(pending, new Outcomes() {
++                @Override public void published(UUID id) { published.add(id); }
++                @Override public void failed(UUID id) { failed.add(id); }
++            });
++        }
++
++        @Override
++        public int deletePublishedBefore(Instant cutoff) {
++            return 0;
++        }
++    }
++
++    private record Sent(String topic, String key, String value) {}
++
++    private final List<Sent> sent = new ArrayList<>();
++    private final EventEnvelopeSerializer serializer = new EventEnvelopeSerializer(new ObjectMapper());
++
++    private final UUID loanA = UUID.randomUUID();
++    private final UUID loanB = UUID.randomUUID();
++    private final OutboxMessage a1 = message(loanA, 1);
++    private final OutboxMessage a2 = message(loanA, 2);
++    private final OutboxMessage b1 = message(loanB, 3);
++
++    private static OutboxMessage message(UUID loan, int second) {
++        return new OutboxMessage(UUID.randomUUID(), "loan", loan, "loan.LoanActivated.v1", "{\"loanId\":\"" + loan + "\"}",
++                Instant.parse("2024-05-01T10:00:00Z").plusSeconds(second), 0);
++    }
++
++    private OutboxRelay relay(FakeStore store, EventSender sender) {
++        return new OutboxRelay(store, sender, serializer, KafkaTopics.LOAN_EVENTS);
++    }
++
++    private EventSender recording() {
++        return (topic, key, value) -> sent.add(new Sent(topic, key, value));
++    }
++
++    @Test
++    void sendsInOrderKeyedByLoanAndMarksPublished() {
++        FakeStore store = new FakeStore(List.of(a1, b1, a2));
++        relay(store, recording()).relay();
++
++        assertThat(store.requestedLimit).isEqualTo(100);
++        assertThat(store.published).containsExactly(a1.id(), b1.id(), a2.id());
++        assertThat(store.failed).isEmpty();
++        assertThat(sent).extracting(Sent::topic).containsOnly("loan.events.v1");
++        assertThat(sent).extracting(Sent::key).containsExactly(loanA.toString(), loanB.toString(), loanA.toString());
++        assertThat(sent.get(0).value()).isEqualTo(serializer.serialize(a1));
++    }
++
++    @Test
++    void aFailedSendCountsAnAttemptAndHoldsBackThatLoansLaterEventsOnly() {
++        FakeStore store = new FakeStore(List.of(a1, b1, a2));
++        EventSender failsForA = (topic, key, value) -> {
++            if (key.equals(loanA.toString())) {
++                throw new RecordTooLargeException("too big");
++            }
++            sent.add(new Sent(topic, key, value));
++        };
++        relay(store, failsForA).relay();
++
++        assertThat(store.failed).containsExactly(a1.id());
++        assertThat(store.published).containsExactly(b1.id());
++    }
++
++    @Test
++    void aBrokerOutageStopsTheBatch() {
++        FakeStore store = new FakeStore(List.of(a1, b1, a2));
++        relay(store, (topic, key, value) -> {
++            throw new java.util.concurrent.ExecutionException(new TimeoutException("broker down"));
++        }).relay();
++
++        assertThat(store.failed).containsExactly(a1.id());
++        assertThat(store.published).isEmpty();
++    }
++
++    @Test
++    void aStoreFailureDoesNotEscapeTheScheduler() {
++        OutboxStore broken = new OutboxStore() {
++            @Override public void relayBatch(int limit, BatchHandler handler) { throw new IllegalStateException("db down"); }
++            @Override public int deletePublishedBefore(Instant cutoff) { return 0; }
++        };
++        new OutboxRelay(broken, recording(), serializer, KafkaTopics.LOAN_EVENTS).relay();
++        assertThat(sent).isEmpty();
++    }
++
++    @Test
++    void theLoanEventsTopicHasSixPartitions() {
++        assertThat(KafkaTopics.loanEvents().name()).isEqualTo("loan.events.v1");
++        assertThat(KafkaTopics.loanEvents().numPartitions()).isEqualTo(6);
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/pom.xml b/loan-service/loan-adapter-persistence/pom.xml
+new file mode 100644
+index 0000000..fad8ea2
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/pom.xml
+@@ -0,0 +1,80 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++
++    <parent>
++        <groupId>dev.architecturelearner.loanservicing</groupId>
++        <artifactId>loan-servicing-parent</artifactId>
++        <version>0.2.0-SNAPSHOT</version>
++        <relativePath>../../pom.xml</relativePath>
++    </parent>
++
++    <artifactId>loan-adapter-persistence</artifactId>
++    <name>Loan Adapter Persistence</name>
++    <packaging>jar</packaging>
++
++    <dependencies>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-application</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-jdbc</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>com.fasterxml.jackson.core</groupId>
++            <artifactId>jackson-databind</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.postgresql</groupId>
++            <artifactId>postgresql</artifactId>
++            <scope>runtime</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.flywaydb</groupId>
++            <artifactId>flyway-core</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.flywaydb</groupId>
++            <artifactId>flyway-database-postgresql</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>postgresql</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>com.networknt</groupId>
++            <artifactId>json-schema-validator</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-compiler-plugin</artifactId>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStore.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStore.java
+new file mode 100644
+index 0000000..5711c9e
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStore.java
+@@ -0,0 +1,94 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.sql.Timestamp;
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.util.Optional;
++import java.util.function.Supplier;
++
++/**
++ * The {@code idempotency_keys} table (ADR-0015). One transaction holds an advisory lock on the key, runs the action
++ * (whose own transaction work joins this one) and stores the response, so the stored response and the use case's
++ * writes commit or roll back together. {@code response_body} holds {@code {"location": ..., "body": ...}}, because
++ * the table has no column for the Location header. Expired rows are ignored and overwritten, not deleted.
++ */
++public final class JdbcIdempotencyStore implements IdempotencyStore {
++
++    private final JdbcClient jdbc;
++    private final TransactionTemplate transaction;
++    private final ObjectMapper mapper;
++    private final Clock clock;
++    private final Duration ttl;
++
++    public JdbcIdempotencyStore(JdbcClient jdbc, TransactionTemplate transaction, ObjectMapper mapper, Clock clock,
++                                Duration ttl) {
++        this.jdbc = jdbc;
++        this.transaction = transaction;
++        this.mapper = mapper;
++        this.clock = clock;
++        this.ttl = ttl;
++    }
++
++    @Override
++    public StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action) {
++        return transaction.execute(status -> {
++            jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))").param("key", key).query().singleRow();
++            Instant now = clock.instant();
++            Optional<StoredResponse> existing = find(key, now.minus(ttl));
++            if (existing.isPresent()) {
++                return existing.get();
++            }
++            StoredResponse response = action.get();
++            store(key, response, now);
++            return response;
++        });
++    }
++
++    private Optional<StoredResponse> find(String key, Instant notBefore) {
++        return jdbc.sql("""
++                SELECT request_hash, response_status, response_body::text AS response_body
++                FROM idempotency_keys WHERE key = :key AND created_at > :notBefore
++                """)
++                .param("key", key).param("notBefore", Timestamp.from(notBefore))
++                .query((rs, row) -> {
++                    JsonNode envelope = read(rs.getString("response_body"));
++                    JsonNode location = envelope.get("location");
++                    return new StoredResponse(rs.getString("request_hash"), rs.getInt("response_status"),
++                            location == null || location.isNull() ? null : location.asText(),
++                            envelope.get("body").toString());
++                }).optional();
++    }
++
++    private void store(String key, StoredResponse response, Instant now) {
++        ObjectNode envelope = mapper.createObjectNode();
++        envelope.put("location", response.location());
++        envelope.set("body", read(response.body()));
++        jdbc.sql("""
++                INSERT INTO idempotency_keys (key, request_hash, response_status, response_body, created_at)
++                VALUES (:key, :hash, :status, :body::jsonb, :now)
++                ON CONFLICT (key) DO UPDATE SET request_hash = EXCLUDED.request_hash,
++                    response_status = EXCLUDED.response_status, response_body = EXCLUDED.response_body,
++                    created_at = EXCLUDED.created_at
++                """)
++                .param("key", key).param("hash", response.requestHash()).param("status", response.status())
++                .param("body", envelope.toString()).param("now", Timestamp.from(now))
++                .update();
++    }
++
++    private JsonNode read(String json) {
++        try {
++            return mapper.readTree(json);
++        } catch (JsonProcessingException e) {
++            throw new IllegalStateException("Stored response is not JSON", e);
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepository.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepository.java
+new file mode 100644
+index 0000000..0274127
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepository.java
+@@ -0,0 +1,123 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.application.error.ConcurrentModification;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
++import dev.architecturelearner.loanservicing.loan.domain.model.Installment;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++import java.math.BigDecimal;
++import java.util.Currency;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++
++/**
++ * Stores the aggregate with explicit SQL (ADR-0017). {@code save} must run inside a transaction: the version-checked
++ * update (ADR-0019) locks the loan row, and the installment rewrite and the outbox insert share its fate.
++ */
++public final class JdbcLoanRepository implements LoanRepository {
++
++    private record Paid(BigDecimal principal, BigDecimal interest) {}
++
++    private final JdbcClient jdbc;
++
++    public JdbcLoanRepository(JdbcClient jdbc) {
++        this.jdbc = jdbc;
++    }
++
++    @Override
++    public Optional<Loan> findById(LoanId id) {
++        Optional<Loan> header = jdbc.sql("SELECT * FROM loans WHERE id = :id").param("id", id.value())
++                .query((rs, row) -> {
++                    Currency currency = Currency.getInstance(rs.getString("currency").trim());
++                    List<Installment> installments = jdbc
++                            .sql("SELECT * FROM installments WHERE loan_id = :id ORDER BY number")
++                            .param("id", id.value())
++                            .query((irs, i) -> LoanRowMapper.installment(irs, currency)).list();
++                    return LoanRowMapper.loan(rs, installments);
++                }).optional();
++        return header;
++    }
++
++    @Override
++    public void save(Loan loan) {
++        if (loan.storedVersion() < 0) {
++            insert(loan);
++        } else {
++            update(loan);
++        }
++        writeInstallments(loan);
++    }
++
++    private void insert(Loan loan) {
++        jdbc.sql("""
++                INSERT INTO loans (id, borrower_id, principal_amount, currency, annual_rate, term_months,
++                                   state, state_since, days_past_due, version, created_at, updated_at)
++                VALUES (:id, :borrower, :principal, :currency, :rate, :term, :state, :since, :days, 0, now(), now())
++                """)
++                .param("id", loan.id().value())
++                .param("borrower", loan.borrower().value())
++                .param("principal", loan.principal().amount())
++                .param("currency", loan.principal().currency().getCurrencyCode())
++                .param("rate", loan.rate().annualPercent())
++                .param("term", loan.term().months())
++                .param("state", LoanRowMapper.stateName(loan.state()))
++                .param("since", LoanRowMapper.stateSince(loan.state()))
++                .param("days", LoanRowMapper.daysPastDue(loan.state()))
++                .update();
++    }
++
++    private void update(Loan loan) {
++        int updated = jdbc.sql("""
++                UPDATE loans SET state = :state, state_since = :since, days_past_due = :days,
++                                 version = version + 1, updated_at = now()
++                WHERE id = :id AND version = :version
++                """)
++                .param("id", loan.id().value())
++                .param("state", LoanRowMapper.stateName(loan.state()))
++                .param("since", LoanRowMapper.stateSince(loan.state()))
++                .param("days", LoanRowMapper.daysPastDue(loan.state()))
++                .param("version", loan.storedVersion())
++                .update();
++        if (updated == 0) {
++            throw new ConcurrentModification(loan.id());
++        }
++    }
++
++    /** Inserts what is new and delete-and-inserts what was paid since; untouched installments are not written. */
++    private void writeInstallments(Loan loan) {
++        Map<Integer, Paid> stored = new HashMap<>();
++        jdbc.sql("SELECT number, principal_paid, interest_paid FROM installments WHERE loan_id = :id")
++                .param("id", loan.id().value())
++                .query((rs, row) -> stored.put(rs.getInt("number"),
++                        new Paid(rs.getBigDecimal("principal_paid"), rs.getBigDecimal("interest_paid"))))
++                .list();
++        for (Installment installment : loan.schedule().installments()) {
++            Paid existing = stored.get(installment.number());
++            if (existing != null && existing.principal().compareTo(installment.principalPaid().amount()) == 0
++                    && existing.interest().compareTo(installment.interestPaid().amount()) == 0) {
++                continue;
++            }
++            if (existing != null) {
++                jdbc.sql("DELETE FROM installments WHERE loan_id = :id AND number = :number")
++                        .param("id", loan.id().value()).param("number", installment.number()).update();
++            }
++            jdbc.sql("""
++                    INSERT INTO installments (loan_id, number, due_date, principal_due, interest_due,
++                                              principal_paid, interest_paid)
++                    VALUES (:id, :number, :due, :principalDue, :interestDue, :principalPaid, :interestPaid)
++                    """)
++                    .param("id", loan.id().value())
++                    .param("number", installment.number())
++                    .param("due", installment.dueDate())
++                    .param("principalDue", installment.principalDue().amount())
++                    .param("interestDue", installment.interestDue().amount())
++                    .param("principalPaid", installment.principalPaid().amount())
++                    .param("interestPaid", installment.interestPaid().amount())
++                    .update();
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStore.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStore.java
+new file mode 100644
+index 0000000..37e94b1
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStore.java
+@@ -0,0 +1,82 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.util.List;
++import java.util.UUID;
++
++/** The relay's side of the outbox (ADR-0020): lock a batch, report outcomes, commit. */
++public final class JdbcOutboxStore implements OutboxStore {
++
++    private final JdbcClient jdbc;
++    private final TransactionTemplate transaction;
++
++    public JdbcOutboxStore(JdbcClient jdbc, TransactionTemplate transaction) {
++        this.jdbc = jdbc;
++        this.transaction = transaction;
++    }
++
++    @Override
++    public void relayBatch(int limit, BatchHandler handler) {
++        transaction.executeWithoutResult(status -> {
++            List<OutboxMessage> messages = lock(limit);
++            if (!messages.isEmpty()) {
++                handler.handle(messages, new Outcomes() {
++                    @Override
++                    public void published(UUID messageId) {
++                        jdbc.sql("UPDATE outbox SET published_at = now() WHERE id = :id")
++                                .param("id", messageId).update();
++                    }
++
++                    @Override
++                    public void failed(UUID messageId) {
++                        jdbc.sql("UPDATE outbox SET attempts = attempts + 1 WHERE id = :id")
++                                .param("id", messageId).update();
++                    }
++                });
++            }
++        });
++    }
++
++    /**
++     * {@code SKIP LOCKED} lets replicas take different rows, but a second relay could then send a loan's later
++     * event while the first still holds its earlier one. So rows are dropped when an earlier unpublished row of
++     * the same loan is outside this batch (held by someone else, or beyond the limit).
++     */
++    private List<OutboxMessage> lock(int limit) {
++        List<OutboxMessage> batch = jdbc.sql("""
++                SELECT id, aggregate_type, aggregate_id, event_type, payload::text AS payload, occurred_at, attempts
++                FROM outbox WHERE published_at IS NULL
++                ORDER BY occurred_at LIMIT :limit FOR UPDATE SKIP LOCKED
++                """)
++                .param("limit", limit)
++                .query((rs, row) -> new OutboxMessage(rs.getObject("id", UUID.class),
++                        rs.getString("aggregate_type"), rs.getObject("aggregate_id", UUID.class),
++                        rs.getString("event_type"), rs.getString("payload"),
++                        rs.getTimestamp("occurred_at").toInstant(), rs.getInt("attempts")))
++                .list();
++        if (batch.isEmpty()) {
++            return batch;
++        }
++        List<UUID> ids = batch.stream().map(OutboxMessage::id).toList();
++        List<UUID> blocked = jdbc.sql("""
++                SELECT o.id FROM outbox o WHERE o.id IN (:ids) AND EXISTS (
++                    SELECT 1 FROM outbox e
++                    WHERE e.aggregate_id = o.aggregate_id AND e.published_at IS NULL
++                      AND e.occurred_at < o.occurred_at AND e.id NOT IN (:ids))
++                """)
++                .param("ids", ids)
++                .query((rs, row) -> rs.getObject("id", UUID.class)).list();
++        return batch.stream().filter(m -> !blocked.contains(m.id())).toList();
++    }
++
++    @Override
++    public int deletePublishedBefore(Instant cutoff) {
++        return jdbc.sql("DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < :cutoff")
++                .param("cutoff", Timestamp.from(cutoff)).update();
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanRowMapper.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanRowMapper.java
+new file mode 100644
+index 0000000..9aa5d9a
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanRowMapper.java
+@@ -0,0 +1,93 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.domain.model.Active;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Closed;
++import dev.architecturelearner.loanservicing.loan.domain.model.Delinquent;
++import dev.architecturelearner.loanservicing.loan.domain.model.Draft;
++import dev.architecturelearner.loanservicing.loan.domain.model.Installment;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanState;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaidInFull;
++import dev.architecturelearner.loanservicing.loan.domain.model.RepaymentSchedule;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++
++import java.math.BigDecimal;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.List;
++import java.util.UUID;
++
++/** Hand-written mapping between rows and the aggregate (ADR-0017). */
++final class LoanRowMapper {
++
++    private LoanRowMapper() {}
++
++    static Loan loan(ResultSet rs, List<Installment> installments) throws SQLException {
++        Currency currency = Currency.getInstance(rs.getString("currency").trim());
++        return Loan.restore(
++                new LoanId(rs.getObject("id", UUID.class)),
++                new BorrowerId(rs.getObject("borrower_id", UUID.class)),
++                new Money(rs.getBigDecimal("principal_amount"), currency),
++                new InterestRate(rate(rs.getBigDecimal("annual_rate"))),
++                new Term(rs.getInt("term_months")),
++                new RepaymentSchedule(installments),
++                state(rs.getString("state"), rs.getObject("state_since", LocalDate.class),
++                        rs.getObject("days_past_due", Integer.class)),
++                rs.getLong("version"));
++    }
++
++    static Installment installment(ResultSet rs, Currency currency) throws SQLException {
++        return new Installment(rs.getInt("number"), rs.getObject("due_date", LocalDate.class),
++                new Money(rs.getBigDecimal("principal_due"), currency),
++                new Money(rs.getBigDecimal("interest_due"), currency),
++                new Money(rs.getBigDecimal("principal_paid"), currency),
++                new Money(rs.getBigDecimal("interest_paid"), currency));
++    }
++
++    /** The column pads to four decimals; {@code 12.0000} comes back as {@code 12}. */
++    static BigDecimal rate(BigDecimal stored) {
++        BigDecimal stripped = stored.stripTrailingZeros();
++        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
++    }
++
++    static String stateName(LoanState state) {
++        return switch (state) {
++            case Draft d -> "DRAFT";
++            case Active a -> "ACTIVE";
++            case Delinquent d -> "DELINQUENT";
++            case PaidInFull p -> "PAID_IN_FULL";
++            case Closed c -> "CLOSED";
++        };
++    }
++
++    static LocalDate stateSince(LoanState state) {
++        return switch (state) {
++            case Draft d -> null;
++            case Active a -> a.since();
++            case Delinquent d -> d.since();
++            case PaidInFull p -> p.on();
++            case Closed c -> c.on();
++        };
++    }
++
++    static Integer daysPastDue(LoanState state) {
++        return state instanceof Delinquent d ? d.daysPastDue() : null;
++    }
++
++    static LoanState state(String name, LocalDate since, Integer daysPastDue) {
++        return switch (name) {
++            case "DRAFT" -> new Draft();
++            case "ACTIVE" -> new Active(since);
++            case "DELINQUENT" -> new Delinquent(since, daysPastDue);
++            case "PAID_IN_FULL" -> new PaidInFull(since);
++            case "CLOSED" -> new Closed(since);
++            default -> throw new IllegalStateException("Unknown loan state " + name);
++        };
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriter.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriter.java
+new file mode 100644
+index 0000000..7ce0be5
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriter.java
+@@ -0,0 +1,99 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanActivated;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanClosed;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanCured;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanDelinquent;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanEvent;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanOriginated;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanPaidInFull;
++import dev.architecturelearner.loanservicing.loan.domain.event.PaymentApplied;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++import java.time.Clock;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.List;
++import java.util.UUID;
++
++/**
++ * Writes events into the {@code outbox} table (ADR-0020), in the caller's transaction; nothing reaches Kafka here.
++ * The row holds the event's {@code data} (the shape in {@code contracts/events/loan}) and its type, such as
++ * {@code loan.PaymentApplied.v1}; the envelope is built when the relay sends it.
++ */
++public final class OutboxWriter implements LoanEventPublisher {
++
++    static final String AGGREGATE_TYPE = "loan";
++
++    private final JdbcClient jdbc;
++    private final ObjectMapper mapper;
++    private final Clock clock;
++
++    public OutboxWriter(JdbcClient jdbc, ObjectMapper mapper, Clock clock) {
++        this.jdbc = jdbc;
++        this.mapper = mapper;
++        this.clock = clock;
++    }
++
++    /** Events of one save get timestamps 1 microsecond apart, so their order survives {@code ORDER BY occurred_at}. */
++    @Override
++    public void publish(List<LoanEvent> events) {
++        Instant base = clock.instant().truncatedTo(ChronoUnit.MICROS);
++        for (int i = 0; i < events.size(); i++) {
++            LoanEvent event = events.get(i);
++            jdbc.sql("""
++                    INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
++                    VALUES (:id, :type, :aggregate, :eventType, :payload::jsonb, '{}'::jsonb, :occurredAt)
++                    """)
++                    .param("id", UUID.randomUUID())
++                    .param("type", AGGREGATE_TYPE)
++                    .param("aggregate", event.loanId().value())
++                    .param("eventType", eventType(event))
++                    .param("payload", data(event).toString())
++                    .param("occurredAt", java.sql.Timestamp.from(base.plus(i, ChronoUnit.MICROS)))
++                    .update();
++        }
++    }
++
++    static String eventType(LoanEvent event) {
++        return "loan." + event.getClass().getSimpleName() + ".v1";
++    }
++
++    /** Exhaustive over the sealed events: a new event type does not compile until it is mapped. */
++    private ObjectNode data(LoanEvent event) {
++        ObjectNode data = mapper.createObjectNode().put("loanId", event.loanId().toString());
++        switch (event) {
++            case LoanOriginated e -> {
++                data.put("borrowerId", e.borrower().value().toString());
++                data.set("principal", money(e.principal()));
++                data.put("annualInterestRatePercent", e.rate().annualPercent().toPlainString());
++                data.put("termMonths", e.term().months());
++                data.put("firstDueDate", e.firstDue().toString());
++            }
++            case LoanActivated e -> data.put("on", e.on().toString());
++            case PaymentApplied e -> {
++                data.put("paymentId", e.paymentId().value().toString());
++                data.set("applied", money(e.applied()));
++                data.set("excess", money(e.excess()));
++                data.put("on", e.on().toString());
++            }
++            case LoanDelinquent e -> {
++                data.put("on", e.on().toString());
++                data.put("daysPastDue", e.daysPastDue());
++            }
++            case LoanCured e -> data.put("on", e.on().toString());
++            case LoanPaidInFull e -> data.put("on", e.on().toString());
++            case LoanClosed e -> data.put("on", e.on().toString());
++        }
++        return data;
++    }
++
++    private ObjectNode money(Money money) {
++        return mapper.createObjectNode().put("amount", money.amount().toPlainString())
++                .put("currency", money.currency().getCurrencyCode());
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PersistenceAdapterConfiguration.java b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PersistenceAdapterConfiguration.java
+new file mode 100644
+index 0000000..d6e2174
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PersistenceAdapterConfiguration.java
+@@ -0,0 +1,42 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.time.Clock;
++import java.time.Duration;
++
++/** Entry point for the host application: {@code @Import} this to get the JDBC adapters. */
++@Configuration(proxyBeanMethods = false)
++public class PersistenceAdapterConfiguration {
++
++    @Bean
++    LoanRepository loanRepository(JdbcClient jdbc) {
++        return new JdbcLoanRepository(jdbc);
++    }
++
++    @Bean
++    LoanEventPublisher loanEventPublisher(JdbcClient jdbc, ObjectMapper mapper, Clock clock) {
++        return new OutboxWriter(jdbc, mapper, clock);
++    }
++
++    @Bean
++    OutboxStore outboxStore(JdbcClient jdbc, TransactionTemplate transaction) {
++        return new JdbcOutboxStore(jdbc, transaction);
++    }
++
++    @Bean
++    IdempotencyStore idempotencyStore(JdbcClient jdbc, TransactionTemplate transaction, ObjectMapper mapper,
++                                      Clock clock,
++                                      @Value("${loan.idempotency.ttl:PT24H}") Duration ttl) {
++        return new JdbcIdempotencyStore(jdbc, transaction, mapper, clock, ttl);
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStoreTest.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStoreTest.java
+new file mode 100644
+index 0000000..766ff08
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStoreTest.java
+@@ -0,0 +1,135 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore.StoredResponse;
++import org.junit.jupiter.api.Test;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.ZoneId;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.atomic.AtomicInteger;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class JdbcIdempotencyStoreTest {
++
++    private static final Duration TTL = Duration.ofHours(24);
++
++    private static final class MutableClock extends Clock {
++        private Instant now = Instant.parse("2024-05-01T10:00:00Z");
++
++        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
++        @Override public Clock withZone(ZoneId zone) { return this; }
++        @Override public Instant instant() { return now; }
++        void advance(Duration d) { now = now.plus(d); }
++    }
++
++    private final JdbcClient jdbc = PostgresSupport.jdbc();
++    private final MutableClock clock = new MutableClock();
++    private final JdbcIdempotencyStore store = new JdbcIdempotencyStore(jdbc, PostgresSupport.transaction(),
++            new ObjectMapper(), clock, TTL);
++
++    private static String newKey() {
++        return "test|" + UUID.randomUUID();
++    }
++
++    private static StoredResponse response(String hash, String location) {
++        return new StoredResponse(hash, 201, location, "{\"id\":\"1\"}");
++    }
++
++    @Test
++    void aReplayReturnsTheStoredResponseWithoutRunningTheAction() {
++        String key = newKey();
++        AtomicInteger runs = new AtomicInteger();
++        StoredResponse first = store.computeIfAbsent(key, () -> {
++            runs.incrementAndGet();
++            return response("h1", "/v1/loans/1");
++        });
++        StoredResponse replay = store.computeIfAbsent(key, () -> {
++            runs.incrementAndGet();
++            return response("other", null);
++        });
++        assertThat(runs).hasValue(1);
++        assertThat(replay).isEqualTo(first);
++        assertThat(replay.location()).isEqualTo("/v1/loans/1");
++        assertThat(replay.body()).isEqualTo("{\"id\":\"1\"}");
++    }
++
++    @Test
++    void aMissingLocationStaysNull() {
++        String key = newKey();
++        store.computeIfAbsent(key, () -> response("h", null));
++        assertThat(store.computeIfAbsent(key, () -> response("x", "/nope")).location()).isNull();
++    }
++
++    @Test
++    void anExpiredKeyRunsTheActionAgainAndIsOverwritten() {
++        String key = newKey();
++        store.computeIfAbsent(key, () -> response("old", null));
++        clock.advance(TTL.minusSeconds(1));
++        assertThat(store.computeIfAbsent(key, () -> response("never", null)).requestHash()).isEqualTo("old");
++
++        clock.advance(Duration.ofSeconds(2));
++        assertThat(store.computeIfAbsent(key, () -> response("new", null)).requestHash()).isEqualTo("new");
++        assertThat(store.computeIfAbsent(key, () -> response("never", null)).requestHash()).isEqualTo("new");
++        assertThat(jdbc.sql("SELECT count(*) FROM idempotency_keys WHERE key = :k").param("k", key)
++                .query(Long.class).single()).isEqualTo(1L);
++    }
++
++    @Test
++    void aFailingActionStoresNothing() {
++        String key = newKey();
++        assertThatThrownBy(() -> store.computeIfAbsent(key, () -> {
++            throw new IllegalStateException("boom");
++        })).isInstanceOf(IllegalStateException.class).hasMessage("boom");
++        assertThat(store.computeIfAbsent(key, () -> response("retry", null)).requestHash()).isEqualTo("retry");
++    }
++
++    @Test
++    void concurrentCallsWithOneKeyRunTheActionOnce() throws Exception {
++        String key = newKey();
++        int callers = 8;
++        AtomicInteger runs = new AtomicInteger();
++        CountDownLatch start = new CountDownLatch(1);
++        ExecutorService pool = Executors.newFixedThreadPool(callers);
++        try {
++            List<Future<StoredResponse>> results = new ArrayList<>();
++            for (int i = 0; i < callers; i++) {
++                results.add(pool.submit(() -> {
++                    start.await();
++                    return store.computeIfAbsent(key, () -> {
++                        runs.incrementAndGet();
++                        sleep();
++                        return response("h", "/v1/loans/1");
++                    });
++                }));
++            }
++            start.countDown();
++            for (Future<StoredResponse> result : results) {
++                assertThat(result.get().requestHash()).isEqualTo("h");
++            }
++        } finally {
++            pool.shutdownNow();
++        }
++        assertThat(runs).hasValue(1);
++    }
++
++    private static void sleep() {
++        try {
++            Thread.sleep(200);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepositoryTest.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepositoryTest.java
+new file mode 100644
+index 0000000..34fb803
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepositoryTest.java
+@@ -0,0 +1,122 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.application.error.ConcurrentModification;
++import dev.architecturelearner.loanservicing.loan.domain.model.Active;
++import dev.architecturelearner.loanservicing.loan.domain.model.Closed;
++import dev.architecturelearner.loanservicing.loan.domain.model.Delinquent;
++import dev.architecturelearner.loanservicing.loan.domain.model.Draft;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanState;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaidInFull;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
++import org.junit.jupiter.api.Test;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.time.LocalDate;
++import java.util.List;
++import java.util.Map;
++import java.util.stream.Collectors;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class JdbcLoanRepositoryTest {
++
++    private final JdbcClient jdbc = PostgresSupport.jdbc();
++    private final TransactionTemplate tx = PostgresSupport.transaction();
++    private final JdbcLoanRepository repository = new JdbcLoanRepository(jdbc);
++
++    private void save(Loan loan) {
++        tx.executeWithoutResult(s -> repository.save(loan));
++    }
++
++    private Loan load(LoanId id) {
++        return repository.findById(id).orElseThrow();
++    }
++
++    @Test
++    void migrationsCreateTheSpecifiedTables() {
++        List<String> tables = jdbc.sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")
++                .query(String.class).list();
++        assertThat(tables).contains("loans", "installments", "outbox", "idempotency_keys", "flyway_schema_history");
++    }
++
++    @Test
++    void allFiveStatesRoundTrip() {
++        Map<Class<? extends LoanState>, Loan> loans = List.of(LoanFixtures.draft(), LoanFixtures.active(),
++                        LoanFixtures.delinquent(), LoanFixtures.paidInFull(), LoanFixtures.closed()).stream()
++                .collect(Collectors.toMap(l -> l.state().getClass(), l -> l));
++        assertThat(loans.keySet()).containsExactlyInAnyOrder(Draft.class, Active.class, Delinquent.class,
++                PaidInFull.class, Closed.class);
++
++        for (Loan original : loans.values()) {
++            save(original);
++            Loan loaded = load(original.id());
++            assertThat(loaded.state()).isEqualTo(original.state());
++            assertThat(loaded.borrower()).isEqualTo(original.borrower());
++            assertThat(loaded.principal()).isEqualTo(original.principal());
++            assertThat(loaded.rate()).isEqualTo(original.rate());
++            assertThat(loaded.term()).isEqualTo(original.term());
++            assertThat(loaded.schedule()).isEqualTo(original.schedule());
++        }
++        assertThat(loans.get(Delinquent.class).state()).isEqualTo(new Delinquent(LocalDate.of(2024, 3, 5), 33));
++    }
++
++    @Test
++    void wholeNumberRatesComeBackWithoutPadding() {
++        Loan loan = LoanFixtures.draft();
++        Loan twelve = Loan.originate(LoanId.newId(), loan.borrower(), loan.principal(),
++                InterestRate.ofPercent("12"), loan.term(),
++                LocalDate.of(2024, 2, 1));
++        save(twelve);
++        assertThat(load(twelve.id()).rate().annualPercent().toPlainString()).isEqualTo("12");
++    }
++
++    @Test
++    void missingLoanIsEmpty() {
++        assertThat(repository.findById(LoanId.newId())).isEmpty();
++    }
++
++    @Test
++    void aStaleSaveThrowsConcurrentModification() {
++        Loan stored = LoanFixtures.active();
++        save(stored);
++
++        Loan first = load(stored.id());
++        Loan second = load(stored.id());
++        first.applyPayment(PaymentId.newId(), LoanFixtures.eur("100.00"), LocalDate.of(2024, 1, 10));
++        second.applyPayment(PaymentId.newId(), LoanFixtures.eur("50.00"), LocalDate.of(2024, 1, 10));
++
++        save(first);
++        assertThatThrownBy(() -> save(second)).isInstanceOf(ConcurrentModification.class);
++        // The loser changed nothing: the winner's payment is what is stored.
++        assertThat(load(stored.id()).schedule()).isEqualTo(first.schedule());
++    }
++
++    @Test
++    void onlyChangedInstallmentsAreRewritten() {
++        Loan stored = LoanFixtures.active();
++        save(stored);
++        Map<Integer, String> before = rowVersions(stored.id());
++
++        Loan loan = load(stored.id());
++        var first = loan.schedule().installments().get(0);
++        loan.applyPayment(PaymentId.newId(), first.interestDue(), LocalDate.of(2024, 1, 10));
++        save(loan);
++        Map<Integer, String> after = rowVersions(stored.id());
++
++        assertThat(after.get(1)).isNotEqualTo(before.get(1));
++        assertThat(after.get(2)).isEqualTo(before.get(2));
++        assertThat(after.get(3)).isEqualTo(before.get(3));
++        assertThat(load(stored.id()).schedule()).isEqualTo(loan.schedule());
++    }
++
++    private Map<Integer, String> rowVersions(LoanId id) {
++        return jdbc.sql("SELECT number, xmin::text AS x FROM installments WHERE loan_id = :id")
++                .param("id", id.value()).query((rs, i) -> Map.entry(rs.getInt("number"), rs.getString("x"))).list()
++                .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStoreTest.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStoreTest.java
+new file mode 100644
+index 0000000..9a56724
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStoreTest.java
+@@ -0,0 +1,156 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore.OutboxMessage;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class JdbcOutboxStoreTest {
++
++    private static final Instant T0 = Instant.parse("2024-05-01T10:00:00Z");
++
++    private final JdbcClient jdbc = PostgresSupport.jdbc();
++    private final JdbcOutboxStore store = new JdbcOutboxStore(jdbc, PostgresSupport.transaction());
++
++    @BeforeEach
++    void emptyOutbox() {
++        jdbc.sql("TRUNCATE outbox").update();
++    }
++
++    private UUID insert(UUID loan, int second, String type) {
++        UUID id = UUID.randomUUID();
++        jdbc.sql("""
++                INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, occurred_at)
++                VALUES (:id, 'loan', :loan, :type, '{}'::jsonb, :at)
++                """).param("id", id).param("loan", loan).param("type", type)
++                .param("at", Timestamp.from(T0.plus(second, ChronoUnit.SECONDS))).update();
++        return id;
++    }
++
++    private boolean published(UUID id) {
++        return jdbc.sql("SELECT published_at IS NOT NULL FROM outbox WHERE id = :id").param("id", id)
++                .query(Boolean.class).single();
++    }
++
++    @Test
++    void publishedMessagesAreMarkedAndNotOfferedAgain() {
++        UUID loan = UUID.randomUUID();
++        UUID first = insert(loan, 1, "a");
++        UUID second = insert(loan, 2, "b");
++
++        List<UUID> seen = new ArrayList<>();
++        store.relayBatch(100, (messages, outcomes) -> messages.forEach(m -> {
++            seen.add(m.id());
++            outcomes.published(m.id());
++        }));
++        assertThat(seen).containsExactly(first, second);
++        assertThat(published(first)).isTrue();
++
++        List<UUID> again = new ArrayList<>();
++        store.relayBatch(100, (messages, outcomes) -> messages.forEach(m -> again.add(m.id())));
++        assertThat(again).isEmpty();
++    }
++
++    @Test
++    void failuresCountAnAttemptAndStayUnpublished() {
++        UUID id = insert(UUID.randomUUID(), 1, "a");
++        store.relayBatch(100, (messages, outcomes) -> outcomes.failed(id));
++        assertThat(published(id)).isFalse();
++        List<Integer> attempts = new ArrayList<>();
++        store.relayBatch(100, (messages, outcomes) -> messages.forEach(m -> attempts.add(m.attempts())));
++        assertThat(attempts).containsExactly(1);
++    }
++
++    @Test
++    void aHandlerThatThrowsCommitsNothing() {
++        UUID id = insert(UUID.randomUUID(), 1, "a");
++        assertThatThrownBy(() -> store.relayBatch(100, (messages, outcomes) -> {
++            outcomes.published(id);
++            throw new IllegalStateException("crash after send");
++        })).isInstanceOf(IllegalStateException.class);
++        assertThat(published(id)).isFalse();
++    }
++
++    @Test
++    void aSecondRelayCannotOvertakeALoanWhoseEarlierMessageIsHeld() throws Exception {
++        UUID loanA = UUID.randomUUID();
++        UUID loanB = UUID.randomUUID();
++        UUID a1 = insert(loanA, 1, "a1");
++        UUID a2 = insert(loanA, 3, "a2");
++        UUID b1 = insert(loanB, 2, "b1");
++
++        CountDownLatch holding = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        // Relay 1 takes only the oldest row (a1) and keeps it locked.
++        CompletableFuture<Void> first = CompletableFuture.runAsync(() -> store.relayBatch(1, (messages, outcomes) -> {
++            assertThat(messages).extracting(OutboxMessage::id).containsExactly(a1);
++            holding.countDown();
++            await(release);
++            outcomes.published(a1);
++        }));
++        assertThat(holding.await(10, TimeUnit.SECONDS)).isTrue();
++
++        // Relay 2 skips the locked a1; a2 must be held back with it, but loan B is free to go.
++        List<UUID> offered = new ArrayList<>();
++        store.relayBatch(100, (messages, outcomes) -> messages.forEach(m -> offered.add(m.id())));
++        assertThat(offered).containsExactly(b1);
++
++        release.countDown();
++        first.get(10, TimeUnit.SECONDS);
++
++        List<UUID> later = new ArrayList<>();
++        store.relayBatch(100, (messages, outcomes) -> messages.forEach(m -> later.add(m.id())));
++        assertThat(later).contains(a2).doesNotContain(a1);
++    }
++
++    @Test
++    void rowsBeyondTheBatchLimitHoldBackTheirLoansLaterRows() {
++        UUID loan = UUID.randomUUID();
++        UUID other = UUID.randomUUID();
++        UUID first = insert(loan, 1, "first");
++        insert(other, 2, "other");
++        insert(loan, 3, "third");
++        // The batch is {first, other}; "third" has "first" in the batch, so it is simply not selected (limit).
++        List<UUID> offered = new ArrayList<>();
++        store.relayBatch(2, (messages, outcomes) -> messages.forEach(m -> offered.add(m.id())));
++        assertThat(offered).hasSize(2).contains(first);
++    }
++
++    @Test
++    void deletesOnlyOldPublishedRows() {
++        UUID oldPublished = insert(UUID.randomUUID(), 1, "old");
++        UUID freshPublished = insert(UUID.randomUUID(), 2, "fresh");
++        UUID unpublished = insert(UUID.randomUUID(), 3, "pending");
++        jdbc.sql("UPDATE outbox SET published_at = :at WHERE id = :id").param("id", oldPublished)
++                .param("at", Timestamp.from(T0.minus(8, ChronoUnit.DAYS))).update();
++        jdbc.sql("UPDATE outbox SET published_at = :at WHERE id = :id").param("id", freshPublished)
++                .param("at", Timestamp.from(T0.minus(6, ChronoUnit.DAYS))).update();
++
++        int deleted = store.deletePublishedBefore(T0.minus(7, ChronoUnit.DAYS));
++
++        assertThat(deleted).isEqualTo(1);
++        List<UUID> left = jdbc.sql("SELECT id FROM outbox").query(UUID.class).list();
++        assertThat(left).containsExactlyInAnyOrder(freshPublished, unpublished);
++    }
++
++    private static void await(CountDownLatch latch) {
++        try {
++            latch.await(10, TimeUnit.SECONDS);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanFixtures.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanFixtures.java
+new file mode 100644
+index 0000000..edc2c70
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanFixtures.java
+@@ -0,0 +1,69 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Installment;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.UUID;
++
++/** Loans in each of the five states, built only through the domain's own commands. */
++final class LoanFixtures {
++
++    static final Currency EUR = Currency.getInstance("EUR");
++    static final LocalDate ACTIVE_SINCE = LocalDate.of(2024, 1, 1);
++
++    private LoanFixtures() {}
++
++    static Money eur(String amount) {
++        return new Money(new BigDecimal(amount), EUR);
++    }
++
++    static Loan draft() {
++        return Loan.originate(LoanId.newId(), new BorrowerId(UUID.randomUUID()), eur("1000.00"),
++                InterestRate.ofPercent("7.25"), new Term(3), LocalDate.of(2024, 2, 1));
++    }
++
++    static Loan active() {
++        Loan loan = draft();
++        loan.activate(ACTIVE_SINCE);
++        return loan;
++    }
++
++    /** 33 days past due on the first installment. */
++    static Loan delinquent() {
++        Loan loan = active();
++        loan.evaluateDelinquency(LocalDate.of(2024, 3, 5), DelinquencyPolicy.standard());
++        return loan;
++    }
++
++    static Loan paidInFull() {
++        Loan loan = active();
++        loan.applyPayment(PaymentId.newId(), loan.schedule().totalOutstanding(), LocalDate.of(2024, 1, 15));
++        return loan;
++    }
++
++    static Loan closed() {
++        Loan loan = paidInFull();
++        loan.close(LocalDate.of(2024, 1, 20));
++        return loan;
++    }
++
++    /** Delinquent, then the first installment is paid and the next evaluation cures it. */
++    static Loan cured() {
++        Loan loan = delinquent();
++        Installment first = loan.schedule().installments().get(0);
++        loan.applyPayment(PaymentId.newId(), first.principalDue().plus(first.interestDue()),
++                LocalDate.of(2024, 3, 5));
++        loan.evaluateDelinquency(LocalDate.of(2024, 3, 5), DelinquencyPolicy.standard());
++        return loan;
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriterTest.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriterTest.java
+new file mode 100644
+index 0000000..1ecdec5
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriterTest.java
+@@ -0,0 +1,104 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.networknt.schema.JsonSchema;
++import com.networknt.schema.JsonSchemaFactory;
++import com.networknt.schema.SpecVersion;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanEvent;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.time.Clock;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Set;
++import java.util.TreeSet;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class OutboxWriterTest {
++
++    static final Path SCHEMAS = Path.of(System.getProperty("basedir", "."))
++            .resolve("../../contracts/events/loan").toAbsolutePath().normalize();
++
++    private final JdbcClient jdbc = PostgresSupport.jdbc();
++    private final ObjectMapper mapper = new ObjectMapper();
++    private final OutboxWriter writer = new OutboxWriter(jdbc, mapper,
++            Clock.fixed(Instant.parse("2024-05-01T10:00:00Z"), ZoneOffset.UTC));
++
++    @BeforeEach
++    void emptyOutbox() {
++        jdbc.sql("TRUNCATE outbox").update();
++    }
++
++    private record Row(String type, String payload, String aggregateId, Instant occurredAt) {}
++
++    private List<Row> rows() {
++        return jdbc.sql("SELECT event_type, payload::text AS payload, aggregate_id::text AS aggregate_id, occurred_at "
++                        + "FROM outbox ORDER BY occurred_at")
++                .query((rs, i) -> new Row(rs.getString("event_type"), rs.getString("payload"),
++                        rs.getString("aggregate_id"), rs.getTimestamp("occurred_at").toInstant())).list();
++    }
++
++    private List<LoanEvent> allEventTypes() {
++        List<LoanEvent> events = new ArrayList<>();
++        // originated, activated, delinquent
++        Loan delinquent = LoanFixtures.delinquent();
++        events.addAll(delinquent.pullEvents());
++        // delinquent, cured, payment applied
++        events.addAll(LoanFixtures.cured().pullEvents());
++        // payment applied, paid in full, closed
++        events.addAll(LoanFixtures.closed().pullEvents());
++        return events;
++    }
++
++    @Test
++    void everyEventTypeMatchesItsSchema() throws IOException {
++        List<LoanEvent> events = allEventTypes();
++        writer.publish(events);
++
++        JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
++        Set<String> seen = new TreeSet<>();
++        for (Row row : rows()) {
++            String name = row.type().replaceFirst("^loan\\.", "").replaceFirst("\\.v1$", "");
++            Path file = SCHEMAS.resolve(name + ".v1.json");
++            assertThat(file).as("schema for " + row.type()).exists();
++            JsonSchema schema = factory.getSchema(Files.readString(file));
++            JsonNode data = mapper.readTree(row.payload());
++            assertThat(schema.validate(data)).as(row.type() + " " + row.payload()).isEmpty();
++            seen.add(row.type());
++        }
++        assertThat(seen).containsExactly("loan.LoanActivated.v1", "loan.LoanClosed.v1", "loan.LoanCured.v1",
++                "loan.LoanDelinquent.v1", "loan.LoanOriginated.v1", "loan.LoanPaidInFull.v1",
++                "loan.PaymentApplied.v1");
++    }
++
++    @Test
++    void aSchemaRejectsAnInvalidPayload() throws IOException {
++        JsonSchema schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
++                .getSchema(Files.readString(SCHEMAS.resolve("PaymentApplied.v1.json")));
++        assertThat(schema.validate(mapper.readTree("{\"loanId\":\"x\",\"unexpected\":1}"))).isNotEmpty();
++    }
++
++    @Test
++    void eventsOfOneSaveKeepTheirOrderWithDistinctTimestamps() {
++        Loan loan = LoanFixtures.paidInFull();
++        List<LoanEvent> events = loan.pullEvents();
++        assertThat(events).hasSize(4); // originated, activated, payment applied, paid in full
++        writer.publish(events);
++
++        List<Row> rows = rows();
++        assertThat(rows).extracting(Row::type).containsExactly("loan.LoanOriginated.v1", "loan.LoanActivated.v1",
++                "loan.PaymentApplied.v1", "loan.LoanPaidInFull.v1");
++        assertThat(rows).extracting(Row::occurredAt).doesNotHaveDuplicates().isSorted();
++        assertThat(rows).extracting(Row::aggregateId).containsOnly(loan.id().toString());
++    }
++}
+diff --git a/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PostgresSupport.java b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PostgresSupport.java
+new file mode 100644
+index 0000000..889b550
+--- /dev/null
++++ b/loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PostgresSupport.java
+@@ -0,0 +1,42 @@
++package dev.architecturelearner.loanservicing.loan.adapter.persistence;
++
++import org.flywaydb.core.Flyway;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.jdbc.datasource.DataSourceTransactionManager;
++import org.springframework.jdbc.datasource.DriverManagerDataSource;
++import org.springframework.transaction.support.TransactionTemplate;
++import org.testcontainers.containers.PostgreSQLContainer;
++
++import javax.sql.DataSource;
++import java.nio.file.Path;
++
++/** One Postgres 16 container for the whole test JVM, migrated with the real Flyway files (ADR-0018). */
++final class PostgresSupport {
++
++    static final Path MIGRATIONS = Path.of(System.getProperty("basedir", "."))
++            .resolve("../../infra/docker/db/migrations/loan").toAbsolutePath().normalize();
++
++    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
++    private static DataSource dataSource;
++
++    private PostgresSupport() {}
++
++    static synchronized DataSource dataSource() {
++        if (dataSource == null) {
++            POSTGRES.start();
++            Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
++                    .locations("filesystem:" + MIGRATIONS).load().migrate();
++            dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
++                    POSTGRES.getPassword());
++        }
++        return dataSource;
++    }
++
++    static JdbcClient jdbc() {
++        return JdbcClient.create(dataSource());
++    }
++
++    static TransactionTemplate transaction() {
++        return new TransactionTemplate(new DataSourceTransactionManager(dataSource()));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java
+index f38342f..694335b 100644
+--- a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java
+@@ -1,85 +1,92 @@
+-package dev.architecturelearner.loanservicing.loan.adapter.web;
+-
+-import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
+-import dev.architecturelearner.loanservicing.loan.domain.error.DomainException;
+-import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
+-import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
+-import dev.architecturelearner.loanservicing.loan.domain.error.LoanNotFound;
+-import jakarta.validation.ConstraintViolationException;
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+-import org.springframework.http.HttpHeaders;
+-import org.springframework.http.HttpStatus;
+-import org.springframework.http.HttpStatusCode;
+-import org.springframework.http.ProblemDetail;
+-import org.springframework.http.ResponseEntity;
+-import org.springframework.lang.Nullable;
+-import org.springframework.web.bind.annotation.ExceptionHandler;
+-import org.springframework.web.bind.annotation.RestControllerAdvice;
+-import org.springframework.web.context.request.WebRequest;
+-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+-
+-import java.net.URI;
+-
+-/**
+- * Maps errors to RFC 9457 Problem Details (ADR-0014). {@code type} is {@code /problems/<name>} and the body adds a
+- * {@code code} extension member; clients branch on {@code code}, never on message text.
+- */
+-@RestControllerAdvice
+-public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
+-
+-    private static final Logger LOG = LoggerFactory.getLogger(ProblemDetailsAdvice.class);
+-
+-    /** The switch is exhaustive over the sealed hierarchy: a new domain exception does not compile until mapped. */
+-    @ExceptionHandler(DomainException.class)
+-    ResponseEntity<Object> domain(DomainException e) {
+-        return switch (e) {
+-            case LoanNotFound x -> problem(HttpStatus.NOT_FOUND, "loan-not-found", x.code(), x.getMessage());
+-            case IllegalTransition x -> problem(HttpStatus.CONFLICT, "illegal-transition", x.code(), x.getMessage());
+-            case CurrencyMismatch x ->
+-                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
+-            case InvalidAmount x ->
+-                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
+-        };
+-    }
+-
+-    @ExceptionHandler(IdempotencyConflict.class)
+-    ResponseEntity<Object> idempotencyConflict(IdempotencyConflict e) {
+-        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "idempotency-conflict", "idempotency-conflict",
+-                e.getMessage());
+-    }
+-
+-    /** Bad header values (the generated interfaces are {@code @Validated}) and domain value-object checks. */
+-    @ExceptionHandler({ConstraintViolationException.class, IllegalArgumentException.class})
+-    ResponseEntity<Object> validation(RuntimeException e) {
+-        return problem(HttpStatus.BAD_REQUEST, "validation", "validation", e.getMessage());
+-    }
+-
+-    @ExceptionHandler(Exception.class)
+-    ResponseEntity<Object> unexpected(Exception e) {
+-        LOG.error("Unhandled exception", e);
+-        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "internal-error",
+-                "An unexpected error occurred");
+-    }
+-
+-    /** Every 400 raised by Spring MVC itself (unreadable body, bad parameter, missing header) is a validation error. */
+-    @Override
+-    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers,
+-                                                             HttpStatusCode statusCode, WebRequest request) {
+-        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
+-        if (response != null && response.getBody() instanceof ProblemDetail detail
+-                && statusCode.value() == HttpStatus.BAD_REQUEST.value()) {
+-            detail.setType(URI.create("/problems/validation"));
+-            detail.setProperty("code", "validation");
+-        }
+-        return response;
+-    }
+-
+-    private static ResponseEntity<Object> problem(HttpStatus status, String type, String code, String detail) {
+-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+-        problem.setType(URI.create("/problems/" + type));
+-        problem.setTitle(status.getReasonPhrase());
+-        problem.setProperty("code", code);
+-        return ResponseEntity.status(status).body(problem);
+-    }
+-}
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.error.ConcurrentModification;
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.DomainException;
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++import dev.architecturelearner.loanservicing.loan.domain.error.LoanNotFound;
++import jakarta.validation.ConstraintViolationException;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.HttpStatusCode;
++import org.springframework.http.ProblemDetail;
++import org.springframework.http.ResponseEntity;
++import org.springframework.lang.Nullable;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.RestControllerAdvice;
++import org.springframework.web.context.request.WebRequest;
++import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
++
++import java.net.URI;
++
++/**
++ * Maps errors to RFC 9457 Problem Details (ADR-0014). {@code type} is {@code /problems/<name>} and the body adds a
++ * {@code code} extension member; clients branch on {@code code}, never on message text.
++ */
++@RestControllerAdvice
++public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
++
++    private static final Logger LOG = LoggerFactory.getLogger(ProblemDetailsAdvice.class);
++
++    /** The switch is exhaustive over the sealed hierarchy: a new domain exception does not compile until mapped. */
++    @ExceptionHandler(DomainException.class)
++    ResponseEntity<Object> domain(DomainException e) {
++        return switch (e) {
++            case LoanNotFound x -> problem(HttpStatus.NOT_FOUND, "loan-not-found", x.code(), x.getMessage());
++            case IllegalTransition x -> problem(HttpStatus.CONFLICT, "illegal-transition", x.code(), x.getMessage());
++            case CurrencyMismatch x ->
++                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
++            case InvalidAmount x ->
++                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
++        };
++    }
++
++    /** ADR-0019: the request was valid but lost a race; the client may retry. Not a DomainException (ADR-0007). */
++    @ExceptionHandler(ConcurrentModification.class)
++    ResponseEntity<Object> concurrentModification(ConcurrentModification e) {
++        return problem(HttpStatus.CONFLICT, "concurrent-modification", "concurrent-modification", e.getMessage());
++    }
++
++    @ExceptionHandler(IdempotencyConflict.class)
++    ResponseEntity<Object> idempotencyConflict(IdempotencyConflict e) {
++        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "idempotency-conflict", "idempotency-conflict",
++                e.getMessage());
++    }
++
++    /** Bad header values (the generated interfaces are {@code @Validated}) and domain value-object checks. */
++    @ExceptionHandler({ConstraintViolationException.class, IllegalArgumentException.class})
++    ResponseEntity<Object> validation(RuntimeException e) {
++        return problem(HttpStatus.BAD_REQUEST, "validation", "validation", e.getMessage());
++    }
++
++    @ExceptionHandler(Exception.class)
++    ResponseEntity<Object> unexpected(Exception e) {
++        LOG.error("Unhandled exception", e);
++        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "internal-error",
++                "An unexpected error occurred");
++    }
++
++    /** Every 400 raised by Spring MVC itself (unreadable body, bad parameter, missing header) is a validation error. */
++    @Override
++    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers,
++                                                             HttpStatusCode statusCode, WebRequest request) {
++        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
++        if (response != null && response.getBody() instanceof ProblemDetail detail
++                && statusCode.value() == HttpStatus.BAD_REQUEST.value()) {
++            detail.setType(URI.create("/problems/validation"));
++            detail.setProperty("code", "validation");
++        }
++        return response;
++    }
++
++    private static ResponseEntity<Object> problem(HttpStatus status, String type, String code, String detail) {
++        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
++        problem.setType(URI.create("/problems/" + type));
++        problem.setTitle(status.getReasonPhrase());
++        problem.setProperty("code", code);
++        return ResponseEntity.status(status).body(problem);
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ConcurrentModificationAdviceTest.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ConcurrentModificationAdviceTest.java
+new file mode 100644
+index 0000000..1657cb4
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ConcurrentModificationAdviceTest.java
+@@ -0,0 +1,64 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.error.ConcurrentModification;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++
++import java.util.UUID;
++
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++/** ADR-0019: a lost optimistic-lock race is HTTP 409 Problem Details, distinct from an illegal transition. */
++@WebMvcTest({LoansController.class, PaymentsController.class, DelinquencyRunsController.class})
++@Import(WebTestSupport.class)
++class ConcurrentModificationAdviceTest {
++
++    private static final String LOAN = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
++
++    @Autowired MockMvc mvc;
++    @MockBean OriginateLoan originateLoan;
++    @MockBean GetLoan getLoan;
++    @MockBean ActivateLoan activateLoan;
++    @MockBean CloseLoan closeLoan;
++    @MockBean ApplyPayment applyPayment;
++    @MockBean EvaluateDelinquency evaluateDelinquency;
++
++    @Test
++    void aPaymentThatLosesTheRaceIs409() throws Exception {
++        when(applyPayment.execute(any())).thenThrow(new ConcurrentModification(new LoanId(UUID.fromString(LOAN))));
++        mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", UUID.randomUUID().toString())
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"amount\":{\"amount\":\"10.00\",\"currency\":\"EUR\"}}"))
++                .andExpect(status().isConflict())
++                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
++                .andExpect(jsonPath("$.type").value("/problems/concurrent-modification"))
++                .andExpect(jsonPath("$.status").value(409))
++                .andExpect(jsonPath("$.code").value("concurrent-modification"));
++    }
++
++    @Test
++    void aDelinquencyRunThatLosesTheRaceIs409() throws Exception {
++        when(evaluateDelinquency.execute(any())).thenThrow(new ConcurrentModification(new LoanId(UUID.fromString(LOAN))));
++        mvc.perform(post("/v1/delinquency-runs").contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"loanId\":\"" + LOAN + "\"}"))
++                .andExpect(status().isConflict())
++                .andExpect(jsonPath("$.code").value("concurrent-modification"));
++    }
++}
+diff --git a/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/error/ConcurrentModification.java b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/error/ConcurrentModification.java
+new file mode 100644
+index 0000000..f2d8e3d
+--- /dev/null
++++ b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/error/ConcurrentModification.java
+@@ -0,0 +1,14 @@
++package dev.architecturelearner.loanservicing.loan.application.error;
++
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++
++/**
++ * The loan was changed by someone else since it was loaded (ADR-0019). Not a domain error: the request was valid,
++ * so it is retried or answered with 409 rather than rejected (ADR-0007).
++ */
++public final class ConcurrentModification extends RuntimeException {
++
++    public ConcurrentModification(LoanId id) {
++        super("Loan " + id + " was modified concurrently");
++    }
++}
+diff --git a/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/OutboxStore.java b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/OutboxStore.java
+new file mode 100644
+index 0000000..c03bdb4
+--- /dev/null
++++ b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/OutboxStore.java
+@@ -0,0 +1,40 @@
++package dev.architecturelearner.loanservicing.loan.application.port.out;
++
++import java.time.Instant;
++import java.util.List;
++import java.util.UUID;
++
++/**
++ * The relay's view of the transactional outbox (ADR-0020), so the messaging adapter needs no database access.
++ * Rows are written by {@link LoanEventPublisher}, never through this port.
++ */
++public interface OutboxStore {
++
++    /**
++     * Locks up to {@code limit} unpublished messages (skipping rows another relay holds), hands them to
++     * {@code handler} in order and commits what the handler reported. If the handler throws, nothing is
++     * committed. A loan's message is never offered while an earlier unpublished message of that loan is held
++     * elsewhere, so replicas cannot overtake each other.
++     */
++    void relayBatch(int limit, BatchHandler handler);
++
++    /** Deletes messages published before {@code cutoff}; returns how many. */
++    int deletePublishedBefore(Instant cutoff);
++
++    interface BatchHandler {
++
++        void handle(List<OutboxMessage> messages, Outcomes outcomes);
++    }
++
++    interface Outcomes {
++
++        void published(UUID messageId);
++
++        /** Counts one more failed attempt. */
++        void failed(UUID messageId);
++    }
++
++    /** {@code payload} is the event's {@code data} as JSON; {@code eventType} looks like {@code loan.PaymentApplied.v1}. */
++    record OutboxMessage(UUID id, String aggregateType, UUID aggregateId, String eventType, String payload,
++                         Instant occurredAt, int attempts) {}
++}
+diff --git a/loan-service/loan-bootstrap/pom.xml b/loan-service/loan-bootstrap/pom.xml
+index c1a39c5..914cd1e 100644
+--- a/loan-service/loan-bootstrap/pom.xml
++++ b/loan-service/loan-bootstrap/pom.xml
+@@ -1,62 +1,98 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<project xmlns="http://maven.apache.org/POM/4.0.0"
+-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+-    <modelVersion>4.0.0</modelVersion>
+-
+-    <parent>
+-        <groupId>dev.architecturelearner.loanservicing</groupId>
+-        <artifactId>loan-servicing-parent</artifactId>
+-        <version>0.2.0-SNAPSHOT</version>
+-        <relativePath>../../pom.xml</relativePath>
+-    </parent>
+-
+-    <artifactId>loan-bootstrap</artifactId>
+-    <name>Loan Bootstrap</name>
+-    <packaging>jar</packaging>
+-
+-    <dependencies>
+-        <dependency>
+-            <groupId>dev.architecturelearner.loanservicing</groupId>
+-            <artifactId>loan-adapter-web</artifactId>
+-        </dependency>
+-        <dependency>
+-            <groupId>org.springframework.boot</groupId>
+-            <artifactId>spring-boot-starter-actuator</artifactId>
+-        </dependency>
+-        <dependency>
+-            <groupId>org.springframework.boot</groupId>
+-            <artifactId>spring-boot-starter-test</artifactId>
+-            <scope>test</scope>
+-        </dependency>
+-        <dependency>
+-            <groupId>com.tngtech.archunit</groupId>
+-            <artifactId>archunit-junit5</artifactId>
+-            <scope>test</scope>
+-        </dependency>
+-    </dependencies>
+-
+-    <build>
+-        <plugins>
+-            <plugin>
+-                <groupId>org.springframework.boot</groupId>
+-                <artifactId>spring-boot-maven-plugin</artifactId>
+-                <executions>
+-                    <execution>
+-                        <goals>
+-                            <goal>repackage</goal>
+-                        </goals>
+-                    </execution>
+-                </executions>
+-            </plugin>
+-            <plugin>
+-                <groupId>org.apache.maven.plugins</groupId>
+-                <artifactId>maven-compiler-plugin</artifactId>
+-            </plugin>
+-            <plugin>
+-                <groupId>org.apache.maven.plugins</groupId>
+-                <artifactId>maven-surefire-plugin</artifactId>
+-            </plugin>
+-        </plugins>
+-    </build>
+-</project>
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++
++    <parent>
++        <groupId>dev.architecturelearner.loanservicing</groupId>
++        <artifactId>loan-servicing-parent</artifactId>
++        <version>0.2.0-SNAPSHOT</version>
++        <relativePath>../../pom.xml</relativePath>
++    </parent>
++
++    <artifactId>loan-bootstrap</artifactId>
++    <name>Loan Bootstrap</name>
++    <packaging>jar</packaging>
++
++    <dependencies>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-adapter-web</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-adapter-persistence</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-adapter-messaging</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.flywaydb</groupId>
++            <artifactId>flyway-core</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.flywaydb</groupId>
++            <artifactId>flyway-database-postgresql</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>postgresql</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>kafka</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>com.networknt</groupId>
++            <artifactId>json-schema-validator</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-actuator</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>com.tngtech.archunit</groupId>
++            <artifactId>archunit-junit5</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.springframework.boot</groupId>
++                <artifactId>spring-boot-maven-plugin</artifactId>
++                <executions>
++                    <execution>
++                        <goals>
++                            <goal>repackage</goal>
++                        </goals>
++                    </execution>
++                </executions>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-compiler-plugin</artifactId>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessor.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessor.java
+new file mode 100644
+index 0000000..4356215
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessor.java
+@@ -0,0 +1,75 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.env.EnvironmentPostProcessor;
++import org.springframework.core.Ordered;
++import org.springframework.core.env.ConfigurableEnvironment;
++import org.springframework.core.env.MapPropertySource;
++
++import java.net.URI;
++import java.net.URISyntaxException;
++import java.net.URLDecoder;
++import java.nio.charset.StandardCharsets;
++import java.util.LinkedHashMap;
++import java.util.Map;
++
++/**
++ * Translates the runtime contract's {@code DATABASE_URL} ({@code postgres://user:password@host:5432/db}) into the
++ * Spring datasource properties (ADR-0016). Without the variable nothing changes, so local runs and tests use the
++ * defaults in {@code application.yml}.
++ */
++public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
++
++    static final String VARIABLE = "DATABASE_URL";
++    static final String SOURCE_NAME = "databaseUrl";
++
++    @Override
++    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
++        String url = environment.getProperty(VARIABLE);
++        if (url == null || url.isBlank()) {
++            return;
++        }
++        environment.getPropertySources().addFirst(new MapPropertySource(SOURCE_NAME, translate(url.trim())));
++    }
++
++    /** Never put the URL in an error message: it contains the password. */
++    static Map<String, Object> translate(String databaseUrl) {
++        URI uri;
++        try {
++            uri = new URI(databaseUrl);
++        } catch (URISyntaxException e) {
++            throw new IllegalArgumentException(VARIABLE + " is not a valid URI");
++        }
++        String scheme = uri.getScheme();
++        if (!"postgres".equals(scheme) && !"postgresql".equals(scheme)) {
++            throw new IllegalArgumentException(VARIABLE + " must start with postgres:// or postgresql://");
++        }
++        if (uri.getHost() == null || uri.getPath() == null || uri.getPath().length() < 2) {
++            throw new IllegalArgumentException(VARIABLE + " must name a host and a database");
++        }
++        Map<String, Object> properties = new LinkedHashMap<>();
++        int port = uri.getPort() == -1 ? 5432 : uri.getPort();
++        String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
++        properties.put("spring.datasource.url",
++                "jdbc:postgresql://" + uri.getHost() + ":" + port + uri.getRawPath() + query);
++        String userInfo = uri.getRawUserInfo();
++        if (userInfo != null) {
++            int colon = userInfo.indexOf(':');
++            properties.put("spring.datasource.username", decode(colon < 0 ? userInfo : userInfo.substring(0, colon)));
++            if (colon >= 0) {
++                properties.put("spring.datasource.password", decode(userInfo.substring(colon + 1)));
++            }
++        }
++        return properties;
++    }
++
++    /** Percent-decoding only: a literal '+' in a password stays a '+'. */
++    private static String decode(String raw) {
++        return URLDecoder.decode(raw.replace("+", "%2B"), StandardCharsets.UTF_8);
++    }
++
++    @Override
++    public int getOrder() {
++        return Ordered.LOWEST_PRECEDENCE;
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/TransactionBoundary.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/TransactionBoundary.java
+new file mode 100644
+index 0000000..c033965
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/TransactionBoundary.java
+@@ -0,0 +1,21 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import org.springframework.stereotype.Component;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.util.function.Supplier;
++
++/**
++ * Runs one use case in one database transaction, so the use-case services stay free of framework annotations
++ * (ADR-0012). The loan save and the outbox insert of ADR-0020 commit or roll back together here. It joins a
++ * transaction that is already open, such as the idempotency store's, so the stored response shares the fate of
++ * the use case.
++ */
++@Component
++public class TransactionBoundary {
++
++    @Transactional
++    public <T> T required(Supplier<T> work) {
++        return work.get();
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java
+index 43fc762..7133dc9 100644
+--- a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java
+@@ -1,101 +1,91 @@
+-package dev.architecturelearner.loanservicing.loan.bootstrap;
+-
+-import dev.architecturelearner.loanservicing.loan.adapter.web.WebAdapterConfiguration;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
+-import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
+-import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
+-import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
+-import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
+-import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
+-import dev.architecturelearner.loanservicing.loan.application.service.ActivateLoanService;
+-import dev.architecturelearner.loanservicing.loan.application.service.ApplyPaymentService;
+-import dev.architecturelearner.loanservicing.loan.application.service.CloseLoanService;
+-import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDelinquencyService;
+-import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
+-import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
+-import dev.architecturelearner.loanservicing.loan.bootstrap.memory.InMemoryIdempotencyStore;
+-import dev.architecturelearner.loanservicing.loan.bootstrap.memory.InMemoryLoanRepository;
+-import dev.architecturelearner.loanservicing.loan.bootstrap.memory.LoggingEventPublisher;
+-import dev.architecturelearner.loanservicing.loan.bootstrap.memory.NoExchangeRates;
+-import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
+-import org.springframework.context.annotation.Bean;
+-import org.springframework.context.annotation.Configuration;
+-import org.springframework.context.annotation.Import;
+-
+-import java.time.Clock;
+-import java.time.Duration;
+-
+-/** Wires the framework-free use-case services and, until P5, the in-memory adapters. */
+-@Configuration(proxyBeanMethods = false)
+-@Import(WebAdapterConfiguration.class)
+-public class UseCaseConfiguration {
+-
+-    /** ADR-0015: keys expire after 24 hours. */
+-    static final Duration IDEMPOTENCY_TTL = Duration.ofHours(24);
+-
+-    @Bean
+-    Clock clock() {
+-        return Clock.systemUTC();
+-    }
+-
+-    @Bean
+-    DelinquencyPolicy delinquencyPolicy() {
+-        return DelinquencyPolicy.standard();
+-    }
+-
+-    @Bean
+-    LoanRepository loanRepository() {
+-        return new InMemoryLoanRepository();
+-    }
+-
+-    @Bean
+-    LoanEventPublisher loanEventPublisher() {
+-        return new LoggingEventPublisher();
+-    }
+-
+-    @Bean
+-    ExchangeRates exchangeRates() {
+-        return new NoExchangeRates();
+-    }
+-
+-    @Bean
+-    IdempotencyStore idempotencyStore(Clock clock) {
+-        return new InMemoryIdempotencyStore(clock, IDEMPOTENCY_TTL);
+-    }
+-
+-    @Bean
+-    OriginateLoan originateLoan(LoanRepository repository, LoanEventPublisher publisher) {
+-        return new OriginateLoanService(repository, publisher);
+-    }
+-
+-    @Bean
+-    GetLoan getLoan(LoanRepository repository) {
+-        return new GetLoanService(repository);
+-    }
+-
+-    @Bean
+-    ActivateLoan activateLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
+-        return new ActivateLoanService(repository, publisher, clock);
+-    }
+-
+-    @Bean
+-    CloseLoan closeLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
+-        return new CloseLoanService(repository, publisher, clock);
+-    }
+-
+-    @Bean
+-    ApplyPayment applyPayment(LoanRepository repository, LoanEventPublisher publisher, ExchangeRates rates,
+-                              Clock clock) {
+-        return new ApplyPaymentService(repository, publisher, rates, clock);
+-    }
+-
+-    @Bean
+-    EvaluateDelinquency evaluateDelinquency(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
+-                                            DelinquencyPolicy policy) {
+-        return new EvaluateDelinquencyService(repository, publisher, clock, policy);
+-    }
+-}
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import dev.architecturelearner.loanservicing.loan.adapter.messaging.MessagingAdapterConfiguration;
++import dev.architecturelearner.loanservicing.loan.adapter.persistence.PersistenceAdapterConfiguration;
++import dev.architecturelearner.loanservicing.loan.adapter.web.WebAdapterConfiguration;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
++import dev.architecturelearner.loanservicing.loan.application.service.ActivateLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.ApplyPaymentService;
++import dev.architecturelearner.loanservicing.loan.application.service.CloseLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDelinquencyService;
++import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
++import dev.architecturelearner.loanservicing.loan.bootstrap.memory.NoExchangeRates;
++import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.context.annotation.Import;
++
++import java.time.Clock;
++
++/**
++ * Wires the framework-free use-case services to the adapters. Each use case runs inside {@link TransactionBoundary},
++ * so saving the loan and writing its events to the outbox are one transaction (ADR-0020).
++ */
++@Configuration(proxyBeanMethods = false)
++@Import({WebAdapterConfiguration.class, PersistenceAdapterConfiguration.class, MessagingAdapterConfiguration.class})
++public class UseCaseConfiguration {
++
++    @Bean
++    Clock clock() {
++        return Clock.systemUTC();
++    }
++
++    @Bean
++    DelinquencyPolicy delinquencyPolicy() {
++        return DelinquencyPolicy.standard();
++    }
++
++    @Bean
++    ExchangeRates exchangeRates() {
++        return new NoExchangeRates();
++    }
++
++    @Bean
++    OriginateLoan originateLoan(LoanRepository repository, LoanEventPublisher publisher, TransactionBoundary tx) {
++        OriginateLoan service = new OriginateLoanService(repository, publisher);
++        return command -> tx.required(() -> service.execute(command));
++    }
++
++    @Bean
++    GetLoan getLoan(LoanRepository repository, TransactionBoundary tx) {
++        GetLoan service = new GetLoanService(repository);
++        return command -> tx.required(() -> service.execute(command));
++    }
++
++    @Bean
++    ActivateLoan activateLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
++                              TransactionBoundary tx) {
++        ActivateLoan service = new ActivateLoanService(repository, publisher, clock);
++        return command -> tx.required(() -> service.execute(command));
++    }
++
++    @Bean
++    CloseLoan closeLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
++                        TransactionBoundary tx) {
++        CloseLoan service = new CloseLoanService(repository, publisher, clock);
++        return command -> tx.required(() -> service.execute(command));
++    }
++
++    @Bean
++    ApplyPayment applyPayment(LoanRepository repository, LoanEventPublisher publisher, ExchangeRates rates,
++                              Clock clock, TransactionBoundary tx) {
++        ApplyPayment service = new ApplyPaymentService(repository, publisher, rates, clock);
++        return command -> tx.required(() -> service.execute(command));
++    }
++
++    @Bean
++    EvaluateDelinquency evaluateDelinquency(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
++                                            DelinquencyPolicy policy, TransactionBoundary tx) {
++        EvaluateDelinquency service = new EvaluateDelinquencyService(repository, publisher, clock, policy);
++        return command -> tx.required(() -> service.execute(command));
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java
+deleted file mode 100644
+index 43e99be..0000000
+--- a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java
++++ /dev/null
+@@ -1,29 +0,0 @@
+-package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
+-
+-import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
+-import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
+-import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
+-
+-import java.util.Optional;
+-import java.util.concurrent.ConcurrentHashMap;
+-
+-/** Thread-safe; stores and returns copies, so callers never share a mutable aggregate. Replaced by JDBC in P5. */
+-public final class InMemoryLoanRepository implements LoanRepository {
+-
+-    private final ConcurrentHashMap<LoanId, Loan> stored = new ConcurrentHashMap<>();
+-
+-    @Override
+-    public Optional<Loan> findById(LoanId id) {
+-        return Optional.ofNullable(stored.get(id)).map(InMemoryLoanRepository::copy);
+-    }
+-
+-    @Override
+-    public void save(Loan loan) {
+-        stored.put(loan.id(), copy(loan));
+-    }
+-
+-    private static Loan copy(Loan loan) {
+-        return Loan.restore(loan.id(), loan.borrower(), loan.principal(), loan.rate(), loan.term(),
+-                loan.schedule(), loan.state(), loan.version());
+-    }
+-}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java
+deleted file mode 100644
+index 954c251..0000000
+--- a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java
++++ /dev/null
+@@ -1,19 +0,0 @@
+-package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
+-
+-import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
+-import dev.architecturelearner.loanservicing.loan.domain.event.LoanEvent;
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+-
+-import java.util.List;
+-
+-/** Logs events; the outbox and the broker arrive in P5. */
+-public final class LoggingEventPublisher implements LoanEventPublisher {
+-
+-    private static final Logger LOG = LoggerFactory.getLogger(LoggingEventPublisher.class);
+-
+-    @Override
+-    public void publish(List<LoanEvent> events) {
+-        events.forEach(event -> LOG.info("Loan event: {}", event));
+-    }
+-}
+diff --git a/loan-service/loan-bootstrap/src/main/resources/META-INF/spring.factories b/loan-service/loan-bootstrap/src/main/resources/META-INF/spring.factories
+new file mode 100644
+index 0000000..daaed49
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/resources/META-INF/spring.factories
+@@ -0,0 +1 @@
++org.springframework.boot.env.EnvironmentPostProcessor=dev.architecturelearner.loanservicing.loan.bootstrap.DatabaseUrlEnvironmentPostProcessor
+diff --git a/loan-service/loan-bootstrap/src/main/resources/application.yml b/loan-service/loan-bootstrap/src/main/resources/application.yml
+index bde76ec..c061421 100644
+--- a/loan-service/loan-bootstrap/src/main/resources/application.yml
++++ b/loan-service/loan-bootstrap/src/main/resources/application.yml
+@@ -1,30 +1,46 @@
+-# Runtime contract (ADR-0016): PORT, /health/live and /health/ready.
+-server:
+-  port: ${PORT:8080}
+-
+-spring:
+-  jackson:
+-    default-property-inclusion: non_null
+-  application:
+-    name: loan-service
+-  mvc:
+-    problemdetails:
+-      enabled: true
+-
+-management:
+-  endpoints:
+-    web:
+-      base-path: /
+-      exposure:
+-        include: health
+-      path-mapping:
+-        health: health
+-  endpoint:
+-    health:
+-      probes:
+-        enabled: true
+-      group:
+-        live:
+-          include: livenessState
+-        ready:
+-          include: readinessState
++# Runtime contract (ADR-0016): PORT, /health/live and /health/ready; DATABASE_URL is translated by
++# DatabaseUrlEnvironmentPostProcessor.
++server:
++  port: ${PORT:8080}
++
++spring:
++  jackson:
++    default-property-inclusion: non_null
++  application:
++    name: loan-service
++  mvc:
++    problemdetails:
++      enabled: true
++  # Local defaults match infra/docker/compose.yaml; DATABASE_URL overrides them.
++  datasource:
++    url: jdbc:postgresql://localhost:5432/loans
++    username: loan
++    password: loan
++  # ADR-0018: local runs and tests read the shared migration files from the filesystem (from the workspace root);
++  # deployed environments run Flyway as a separate job and set spring.flyway.enabled=false.
++  flyway:
++    locations: filesystem:infra/docker/db/migrations/loan
++  kafka:
++    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
++    producer:
++      acks: all
++      properties:
++        enable.idempotence: true
++
++management:
++  endpoints:
++    web:
++      base-path: /
++      exposure:
++        include: health
++      path-mapping:
++        health: health
++  endpoint:
++    health:
++      probes:
++        enabled: true
++      group:
++        live:
++          include: livenessState
++        ready:
++          include: readinessState
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/AtomicityTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/AtomicityTest.java
+new file mode 100644
+index 0000000..d7e183e
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/AtomicityTest.java
+@@ -0,0 +1,114 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++
++import javax.sql.DataSource;
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++/** ADR-0020: the loan rows and the outbox rows commit together or not at all. */
++@SpringBootTest
++class AtomicityTest {
++
++    @Autowired OriginateLoan originateLoan;
++    @Autowired ActivateLoan activateLoan;
++    @Autowired ApplyPayment applyPayment;
++    @Autowired DataSource dataSource;
++
++    private TestDb db;
++    private final BorrowerId borrower = new BorrowerId(UUID.randomUUID());
++
++    @BeforeEach
++    void setUp() {
++        db = new TestDb(dataSource);
++        db.execute("CREATE OR REPLACE FUNCTION force_failure() RETURNS trigger AS $$ "
++                + "BEGIN RAISE EXCEPTION 'forced failure'; END $$ LANGUAGE plpgsql");
++    }
++
++    @AfterEach
++    void removeTriggers() {
++        db.execute("DROP TRIGGER IF EXISTS force_failure ON installments");
++        db.execute("DROP TRIGGER IF EXISTS force_failure ON outbox");
++    }
++
++    private void failInsertsInto(String table) {
++        db.execute("CREATE TRIGGER force_failure BEFORE INSERT ON " + table
++                + " FOR EACH ROW EXECUTE FUNCTION force_failure()");
++    }
++
++    private Loan originate() {
++        return originateLoan.execute(new OriginateLoan.Command(borrower,
++                new Money(new BigDecimal("1000.00"), Currency.getInstance("EUR")), InterestRate.ofPercent("12"),
++                new Term(3), LocalDate.now().plusMonths(1)));
++    }
++
++    @Test
++    void aFailureWritingInstallmentsLeavesNoLoanAndNoEvents() {
++        long outboxBefore = db.count("SELECT count(*) FROM outbox");
++        failInsertsInto("installments");
++
++        assertThatThrownBy(this::originate).hasMessageContaining("forced failure");
++
++        assertThat(db.count("SELECT count(*) FROM loans WHERE borrower_id = ?", borrower.value())).isZero();
++        assertThat(db.count("SELECT count(*) FROM outbox")).isEqualTo(outboxBefore);
++    }
++
++    @Test
++    void aFailureWritingTheOutboxLeavesNoLoanAndNoInstallments() {
++        long outboxBefore = db.count("SELECT count(*) FROM outbox");
++        long installmentsBefore = db.count("SELECT count(*) FROM installments");
++        failInsertsInto("outbox");
++
++        assertThatThrownBy(this::originate).hasMessageContaining("forced failure");
++
++        assertThat(db.count("SELECT count(*) FROM loans WHERE borrower_id = ?", borrower.value())).isZero();
++        assertThat(db.count("SELECT count(*) FROM installments")).isEqualTo(installmentsBefore);
++        assertThat(db.count("SELECT count(*) FROM outbox")).isEqualTo(outboxBefore);
++    }
++
++    @Test
++    void aFailureWritingTheOutboxDuringAPaymentRollsTheLoanBack() {
++        Loan loan = originate();
++        activateLoan.execute(new ActivateLoan.Command(loan.id()));
++        long outboxBefore = db.count("SELECT count(*) FROM outbox");
++        failInsertsInto("outbox");
++
++        assertThatThrownBy(() -> applyPayment.execute(new ApplyPayment.Command(loan.id(), PaymentId.newId(),
++                new Money(new BigDecimal("100.00"), Currency.getInstance("EUR"))))).hasMessageContaining("forced failure");
++
++        assertThat(db.count("SELECT count(*) FROM installments WHERE loan_id = ? AND (principal_paid > 0 OR interest_paid > 0)",
++                loan.id().value())).isZero();
++        assertThat(db.count("SELECT version FROM loans WHERE id = ?", loan.id().value())).isEqualTo(1);
++        assertThat(db.count("SELECT count(*) FROM outbox")).isEqualTo(outboxBefore);
++    }
++
++    @Test
++    void aSuccessfulCommandWritesLoanAndEventsTogether() {
++        long outboxBefore = db.count("SELECT count(*) FROM outbox");
++        Loan loan = originate();
++
++        assertThat(db.count("SELECT count(*) FROM loans WHERE id = ?", loan.id().value())).isEqualTo(1);
++        assertThat(db.count("SELECT count(*) FROM installments WHERE loan_id = ?", loan.id().value())).isEqualTo(3);
++        assertThat(db.count("SELECT count(*) FROM outbox WHERE aggregate_id = ? AND published_at IS NULL",
++                loan.id().value())).isEqualTo(1);
++        assertThat(db.count("SELECT count(*) FROM outbox")).isEqualTo(outboxBefore + 1);
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/ConcurrentModificationHttpTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/ConcurrentModificationHttpTest.java
+new file mode 100644
+index 0000000..5aa170f
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/ConcurrentModificationHttpTest.java
+@@ -0,0 +1,155 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.context.TestConfiguration;
++import org.springframework.boot.test.web.client.TestRestTemplate;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Primary;
++import org.springframework.http.HttpEntity;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.http.ResponseEntity;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.UUID;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.atomic.AtomicReference;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/** ADR-0019 over HTTP: a lost race is a 409 Problem Details, and retried parallel payments lose nothing. */
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
++class ConcurrentModificationHttpTest {
++
++    /**
++     * A foreign-currency payment asks for a rate after the loan is loaded and before it is saved. The hook runs
++     * another payment in that gap, which makes the outer save deterministically stale.
++     */
++    @TestConfiguration
++    static class RaceConfiguration {
++        static final AtomicReference<Runnable> BETWEEN_LOAD_AND_SAVE = new AtomicReference<>();
++
++        @Bean
++        @Primary
++        ExchangeRates racingRates() {
++            return (from, to) -> {
++                Runnable hook = BETWEEN_LOAD_AND_SAVE.getAndSet(null);
++                if (hook != null) {
++                    hook.run();
++                }
++                return Optional.of(BigDecimal.ONE);
++            };
++        }
++    }
++
++    @Autowired TestRestTemplate rest;
++    @Autowired ObjectMapper mapper;
++
++    private ResponseEntity<String> post(String path, String key, String body) {
++        HttpHeaders headers = new HttpHeaders();
++        headers.setContentType(MediaType.APPLICATION_JSON);
++        if (key != null) {
++            headers.set("Idempotency-Key", key);
++        }
++        return rest.postForEntity(path, new HttpEntity<>(body, headers), String.class);
++    }
++
++    private JsonNode json(ResponseEntity<String> response) throws Exception {
++        return mapper.readTree(response.getBody());
++    }
++
++    private static String payment(String amount, String currency) {
++        return "{\"amount\":{\"amount\":\"" + amount + "\",\"currency\":\"" + currency + "\"}}";
++    }
++
++    /** An ACTIVE EUR loan of 1000.00 over three months; returns its URL path. */
++    private String activeLoan() throws Exception {
++        String originate = """
++                {"borrowerId":"%s","principal":{"amount":"1000.00","currency":"EUR"},
++                 "annualInterestRatePercent":"12","termMonths":3,"firstDueDate":"%s"}
++                """.formatted(UUID.randomUUID(), LocalDate.now().plusMonths(1));
++        String location = post("/v1/loans", UUID.randomUUID().toString(), originate)
++                .getHeaders().getLocation().toString();
++        assertThat(post(location + "/activation", null, null).getStatusCode()).isEqualTo(HttpStatus.OK);
++        return location;
++    }
++
++    private BigDecimal totalPaid(String location) throws Exception {
++        BigDecimal total = BigDecimal.ZERO;
++        for (JsonNode installment : json(rest.getForEntity(location + "/schedule", String.class)).get("installments")) {
++            total = total.add(new BigDecimal(installment.get("principalPaid").get("amount").asText()))
++                    .add(new BigDecimal(installment.get("interestPaid").get("amount").asText()));
++        }
++        return total;
++    }
++
++    @Test
++    void aLostRaceIs409ProblemDetailsAndChangesNothing() throws Exception {
++        String location = activeLoan();
++        RaceConfiguration.BETWEEN_LOAD_AND_SAVE.set(
++                () -> assertThat(post(location + "/payments", "inner-" + UUID.randomUUID(), payment("100.00", "EUR"))
++                        .getStatusCode()).isEqualTo(HttpStatus.OK));
++
++        ResponseEntity<String> lost = post(location + "/payments", "outer-" + UUID.randomUUID(),
++                payment("10.00", "USD"));
++
++        assertThat(lost.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
++        assertThat(lost.getHeaders().getContentType().isCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)).isTrue();
++        JsonNode problem = json(lost);
++        assertThat(problem.get("type").asText()).isEqualTo("/problems/concurrent-modification");
++        assertThat(problem.get("status").asInt()).isEqualTo(409);
++        assertThat(problem.get("code").asText()).isEqualTo("concurrent-modification");
++        // Only the winner's 100.00 is stored.
++        assertThat(totalPaid(location)).isEqualByComparingTo("100.00");
++    }
++
++    @Test
++    void parallelPaymentsRetriedOn409LeaveTheRightBalance() throws Exception {
++        String location = activeLoan();
++        int payers = 6;
++        ExecutorService pool = Executors.newFixedThreadPool(payers);
++        try {
++            List<Future<Integer>> conflicts = new ArrayList<>();
++            for (int i = 0; i < payers; i++) {
++                String key = "parallel-" + UUID.randomUUID();
++                conflicts.add(pool.submit(() -> {
++                    int lost = 0;
++                    for (int attempt = 0; attempt < 100; attempt++) {
++                        HttpStatus status = (HttpStatus) post(location + "/payments", key, payment("20.00", "EUR"))
++                                .getStatusCode();
++                        if (status == HttpStatus.OK) {
++                            return lost;
++                        }
++                        assertThat(status).isEqualTo(HttpStatus.CONFLICT);
++                        lost++;
++                    }
++                    throw new AssertionError("payment never went through");
++                }));
++            }
++            for (Future<Integer> result : conflicts) {
++                result.get();
++            }
++        } finally {
++            pool.shutdownNow();
++        }
++
++        assertThat(totalPaid(location)).isEqualByComparingTo("120.00");
++        JsonNode loan = json(rest.getForEntity(location, String.class));
++        BigDecimal principalPaid = new BigDecimal("1000.00")
++                .subtract(new BigDecimal(loan.get("outstanding").get("amount").asText()));
++        assertThat(principalPaid.signum()).isPositive();
++        assertThat(principalPaid).isLessThan(new BigDecimal("120.00"));
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/CrashRecoveryTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/CrashRecoveryTest.java
+new file mode 100644
+index 0000000..b7341ed
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/CrashRecoveryTest.java
+@@ -0,0 +1,55 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++import org.apache.kafka.clients.consumer.ConsumerRecord;
++import org.junit.jupiter.api.Test;
++import org.springframework.boot.builder.SpringApplicationBuilder;
++import org.springframework.context.ConfigurableApplicationContext;
++
++import java.math.BigDecimal;
++import java.time.Duration;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.List;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/** "Done when": killing the app between commit and publish loses no event. */
++class CrashRecoveryTest {
++
++    /** Arguments, not {@code properties(...)}: those are defaults and the test's application.properties wins. */
++    private ConfigurableApplicationContext start(boolean messaging) {
++        return new SpringApplicationBuilder(LoanServiceApplication.class)
++                .run("--server.port=0", "--loan.messaging.enabled=" + messaging,
++                        "--loan.outbox.relay.interval=PT0.1S",
++                        "--spring.kafka.bootstrap-servers=" + KafkaSupport.bootstrapServers());
++    }
++
++    @Test
++    void anEventCommittedBeforeTheAppStoppedIsPublishedAfterTheRestart() {
++        String loanId;
++        // The first run commits the loan and its event, but its relay never runs: the app "dies" before publishing.
++        try (ConfigurableApplicationContext firstRun = start(false)) {
++            Loan loan = firstRun.getBean(OriginateLoan.class).execute(new OriginateLoan.Command(
++                    new BorrowerId(UUID.randomUUID()), new Money(new BigDecimal("800.00"), Currency.getInstance("EUR")),
++                    InterestRate.ofPercent("9"), new Term(4), LocalDate.now().plusMonths(1)));
++            loanId = loan.id().toString();
++        }
++
++        try (ConfigurableApplicationContext secondRun = start(true)) {
++            List<ConsumerRecord<String, String>> received = KafkaSupport.consume(
++                    records -> records.stream().anyMatch(r -> loanId.equals(r.key())), Duration.ofSeconds(60));
++
++            List<ConsumerRecord<String, String>> mine = received.stream().filter(r -> loanId.equals(r.key())).toList();
++            assertThat(mine).hasSize(1);
++            assertThat(KafkaSupport.envelope(mine.get(0)).get("type").asText()).isEqualTo("loan.LoanOriginated.v1");
++            assertThat(KafkaSupport.envelope(mine.get(0)).get("subject").asText()).isEqualTo(loanId);
++        }
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessorTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessorTest.java
+new file mode 100644
+index 0000000..5da0d87
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessorTest.java
+@@ -0,0 +1,68 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.mock.env.MockEnvironment;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class DatabaseUrlEnvironmentPostProcessorTest {
++
++    private final DatabaseUrlEnvironmentPostProcessor processor = new DatabaseUrlEnvironmentPostProcessor();
++
++    private MockEnvironment process(String databaseUrl) {
++        MockEnvironment env = new MockEnvironment()
++                .withProperty("spring.datasource.url", "jdbc:postgresql://default:5432/default");
++        if (databaseUrl != null) {
++            env.setProperty("DATABASE_URL", databaseUrl);
++        }
++        processor.postProcessEnvironment(env, null);
++        return env;
++    }
++
++    @Test
++    void translatesTheContractUrlIntoDatasourceProperties() {
++        MockEnvironment env = process("postgres://loan:s3cret@db.internal:6543/loans");
++        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://db.internal:6543/loans");
++        assertThat(env.getProperty("spring.datasource.username")).isEqualTo("loan");
++        assertThat(env.getProperty("spring.datasource.password")).isEqualTo("s3cret");
++    }
++
++    @Test
++    void decodesPercentEncodedCredentialsAndKeepsAPlus() {
++        MockEnvironment env = process("postgresql://us%40er:p%40ss%3Aw%2Frd+1%25@host/loans?sslmode=require");
++        assertThat(env.getProperty("spring.datasource.url"))
++                .isEqualTo("jdbc:postgresql://host:5432/loans?sslmode=require");
++        assertThat(env.getProperty("spring.datasource.username")).isEqualTo("us@er");
++        assertThat(env.getProperty("spring.datasource.password")).isEqualTo("p@ss:w/rd+1%");
++    }
++
++    @Test
++    void aMissingVariableLeavesTheDefaultsAlone() {
++        MockEnvironment env = process(null);
++        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://default:5432/default");
++        assertThat(env.getProperty("spring.datasource.username")).isNull();
++    }
++
++    @Test
++    void aBlankVariableIsTreatedAsMissing() {
++        assertThat(process("  ").getProperty("spring.datasource.url"))
++                .isEqualTo("jdbc:postgresql://default:5432/default");
++    }
++
++    @Test
++    void aUrlWithoutUserInfoSetsOnlyTheUrl() {
++        MockEnvironment env = process("postgres://host:5432/loans");
++        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://host:5432/loans");
++        assertThat(env.getProperty("spring.datasource.username")).isNull();
++    }
++
++    @Test
++    void anUnsupportedUrlIsRefusedWithoutEchoingThePassword() {
++        assertThatThrownBy(() -> process("mysql://user:topsecret@host/db"))
++                .isInstanceOf(IllegalArgumentException.class)
++                .hasMessageContaining("DATABASE_URL").hasMessageNotContaining("topsecret");
++        assertThatThrownBy(() -> process("postgres://user:topsecret@host"))
++                .isInstanceOf(IllegalArgumentException.class).hasMessageNotContaining("topsecret");
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/KafkaSupport.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/KafkaSupport.java
+new file mode 100644
+index 0000000..ddf0352
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/KafkaSupport.java
+@@ -0,0 +1,83 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.apache.kafka.clients.admin.AdminClient;
++import org.apache.kafka.clients.admin.NewTopic;
++import org.apache.kafka.clients.consumer.ConsumerConfig;
++import org.apache.kafka.clients.consumer.ConsumerRecord;
++import org.apache.kafka.clients.consumer.KafkaConsumer;
++import org.apache.kafka.common.errors.TopicExistsException;
++import org.apache.kafka.common.serialization.StringDeserializer;
++import org.testcontainers.kafka.KafkaContainer;
++
++import java.time.Duration;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import java.util.concurrent.ExecutionException;
++import java.util.function.Predicate;
++
++/** One Kafka 3.8 broker for the whole test JVM, plus a tiny consumer for reading what the relay sent. */
++final class KafkaSupport {
++
++    static final String TOPIC = "loan.events.v1";
++
++    private static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.8.0");
++    private static final ObjectMapper MAPPER = new ObjectMapper();
++
++    private KafkaSupport() {}
++
++    static synchronized String bootstrapServers() {
++        if (!KAFKA.isRunning()) {
++            KAFKA.start();
++        }
++        return KAFKA.getBootstrapServers();
++    }
++
++    static void createTopic(int partitions) {
++        try (AdminClient admin = AdminClient.create(Map.of("bootstrap.servers", bootstrapServers()))) {
++            admin.createTopics(List.of(new NewTopic(TOPIC, partitions, (short) 1))).all().get();
++        } catch (ExecutionException e) {
++            if (!(e.getCause() instanceof TopicExistsException)) {
++                throw new IllegalStateException(e);
++            }
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        }
++    }
++
++    static int partitionCount() throws Exception {
++        try (AdminClient admin = AdminClient.create(Map.of("bootstrap.servers", bootstrapServers()))) {
++            return admin.describeTopics(List.of(TOPIC)).allTopicNames().get().get(TOPIC).partitions().size();
++        }
++    }
++
++    /** Reads {@code loan.events.v1} from the start until {@code done} accepts what was read, or the time is up. */
++    static List<ConsumerRecord<String, String>> consume(Predicate<List<ConsumerRecord<String, String>>> done,
++                                                         Duration timeout) {
++        List<ConsumerRecord<String, String>> records = new ArrayList<>();
++        try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(Map.of(
++                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers(),
++                ConsumerConfig.GROUP_ID_CONFIG, "test-" + UUID.randomUUID(),
++                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
++                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
++                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class))) {
++            consumer.subscribe(List.of(TOPIC));
++            long deadline = System.nanoTime() + timeout.toNanos();
++            while (System.nanoTime() < deadline && !done.test(records)) {
++                consumer.poll(Duration.ofMillis(300)).forEach(records::add);
++            }
++        }
++        return records;
++    }
++
++    static JsonNode envelope(ConsumerRecord<String, String> record) {
++        try {
++            return MAPPER.readTree(record.value());
++        } catch (Exception e) {
++            throw new IllegalStateException(e);
++        }
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/OutboxRelayKafkaTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/OutboxRelayKafkaTest.java
+new file mode 100644
+index 0000000..88ef74b
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/OutboxRelayKafkaTest.java
+@@ -0,0 +1,139 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.networknt.schema.JsonSchemaFactory;
++import com.networknt.schema.SpecVersion;
++import org.apache.kafka.clients.consumer.ConsumerRecord;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.web.client.TestRestTemplate;
++import org.springframework.http.HttpEntity;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.MediaType;
++import org.springframework.http.ResponseEntity;
++import org.springframework.test.annotation.DirtiesContext;
++import org.springframework.test.context.DynamicPropertyRegistry;
++import org.springframework.test.context.DynamicPropertySource;
++
++import javax.sql.DataSource;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++import java.util.UUID;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.stream.Collectors;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/**
++ * The running relay (ADR-0020, ADR-0021) against a real Kafka broker. The context is closed afterwards: a cached
++ * context would keep relaying the shared database and steal rows from later tests.
++ */
++@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
++        "loan.messaging.enabled=true", "loan.outbox.relay.interval=PT0.1S"})
++class OutboxRelayKafkaTest {
++
++    private static final Path SCHEMAS = Path.of(System.getProperty("basedir", "."))
++            .resolve("../../contracts/events/loan").toAbsolutePath().normalize();
++
++    @DynamicPropertySource
++    static void kafka(DynamicPropertyRegistry registry) {
++        registry.add("spring.kafka.bootstrap-servers", KafkaSupport::bootstrapServers);
++    }
++
++    @Autowired TestRestTemplate rest;
++    @Autowired ObjectMapper mapper;
++    @Autowired DataSource dataSource;
++
++    private ResponseEntity<String> post(String path, String key, String body) {
++        HttpHeaders headers = new HttpHeaders();
++        headers.setContentType(MediaType.APPLICATION_JSON);
++        if (key != null) {
++            headers.set("Idempotency-Key", key);
++        }
++        return rest.postForEntity(path, new HttpEntity<>(body, headers), String.class);
++    }
++
++    /** Originate, activate and pay twice; returns the loan id. */
++    private String lifecycle() throws Exception {
++        String originate = """
++                {"borrowerId":"%s","principal":{"amount":"1000.00","currency":"EUR"},
++                 "annualInterestRatePercent":"12","termMonths":3,"firstDueDate":"%s"}
++                """.formatted(UUID.randomUUID(), LocalDate.now().plusMonths(1));
++        ResponseEntity<String> created = post("/v1/loans", UUID.randomUUID().toString(), originate);
++        String location = created.getHeaders().getLocation().toString();
++        post(location + "/activation", null, null);
++        String payment = "{\"amount\":{\"amount\":\"100.00\",\"currency\":\"EUR\"}}";
++        post(location + "/payments", UUID.randomUUID().toString(), payment);
++        post(location + "/payments", UUID.randomUUID().toString(), payment);
++        return mapper.readTree(created.getBody()).get("id").asText();
++    }
++
++    @Test
++    void eventsArriveInOrderPerLoanOnOnePartitionKeyedByLoanId() throws Exception {
++        ExecutorService pool = Executors.newFixedThreadPool(3);
++        Set<String> loans;
++        try {
++            List<Future<String>> futures = new ArrayList<>();
++            for (int i = 0; i < 3; i++) {
++                futures.add(pool.submit(this::lifecycle));
++            }
++            loans = new java.util.HashSet<>();
++            for (Future<String> future : futures) {
++                loans.add(future.get());
++            }
++        } finally {
++            pool.shutdownNow();
++        }
++
++        List<ConsumerRecord<String, String>> all = KafkaSupport.consume(records -> records.stream()
++                .filter(r -> loans.contains(r.key())).count() >= 12, Duration.ofSeconds(60));
++        Map<String, List<ConsumerRecord<String, String>>> byLoan = all.stream().filter(r -> loans.contains(r.key()))
++                .collect(Collectors.groupingBy(ConsumerRecord::key, TreeMap::new, Collectors.toList()));
++
++        assertThat(byLoan.keySet()).isEqualTo(new TreeMap<>(loans.stream().collect(Collectors.toMap(l -> l, l -> 1))).keySet());
++        var schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
++        for (var entry : byLoan.entrySet()) {
++            List<ConsumerRecord<String, String>> records = entry.getValue();
++            assertThat(records.stream().map(r -> KafkaSupport.envelope(r).get("type").asText()).toList())
++                    .containsExactly("loan.LoanOriginated.v1", "loan.LoanActivated.v1", "loan.PaymentApplied.v1",
++                            "loan.PaymentApplied.v1");
++            assertThat(records.stream().map(ConsumerRecord::partition).distinct()).hasSize(1);
++            List<Instant> times = records.stream()
++                    .map(r -> Instant.parse(KafkaSupport.envelope(r).get("time").asText())).toList();
++            assertThat(times).isSorted();
++            for (ConsumerRecord<String, String> record : records) {
++                JsonNode envelope = KafkaSupport.envelope(record);
++                assertThat(envelope.get("subject").asText()).isEqualTo(entry.getKey());
++                assertThat(envelope.get("source").asText()).isEqualTo("/loan-service");
++                String type = envelope.get("type").asText().replaceFirst("^loan\\.", "");
++                var schema = schemaFactory.getSchema(Files.readString(SCHEMAS.resolve(type + ".json")));
++                assertThat(schema.validate(envelope.get("data"))).as(record.value()).isEmpty();
++            }
++        }
++        assertThat(KafkaSupport.partitionCount()).isEqualTo(6);
++
++        TestDb db = new TestDb(dataSource);
++        for (String loan : loans) {
++            long deadline = System.nanoTime() + Duration.ofSeconds(20).toNanos();
++            while (db.count("SELECT count(*) FROM outbox WHERE aggregate_id = ?::uuid AND published_at IS NULL", loan) > 0
++                    && System.nanoTime() < deadline) {
++                Thread.sleep(100);
++            }
++            assertThat(db.count("SELECT count(*) FROM outbox WHERE aggregate_id = ?::uuid AND published_at IS NOT NULL",
++                    loan)).isEqualTo(4);
++        }
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/RelayCrashTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/RelayCrashTest.java
+new file mode 100644
+index 0000000..0f4ca7d
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/RelayCrashTest.java
+@@ -0,0 +1,106 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.adapter.messaging.EventEnvelopeSerializer;
++import dev.architecturelearner.loanservicing.loan.adapter.messaging.KafkaEventSender;
++import dev.architecturelearner.loanservicing.loan.adapter.messaging.KafkaTopics;
++import dev.architecturelearner.loanservicing.loan.adapter.messaging.OutboxRelay;
++import dev.architecturelearner.loanservicing.loan.application.port.out.OutboxStore;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++import org.apache.kafka.clients.consumer.ConsumerRecord;
++import org.apache.kafka.clients.producer.ProducerConfig;
++import org.apache.kafka.common.serialization.StringSerializer;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.kafka.core.DefaultKafkaProducerFactory;
++import org.springframework.kafka.core.KafkaTemplate;
++
++import javax.sql.DataSource;
++import java.math.BigDecimal;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/**
++ * At-least-once (ADR-0020): if the relay dies after a send but before the batch commits, the event is sent again
++ * with the same envelope {@code id}. This test documents that duplicate; consumers dedupe on {@code id} (ADR-0024).
++ */
++@SpringBootTest
++class RelayCrashTest {
++
++    @Autowired OriginateLoan originateLoan;
++    @Autowired OutboxStore outboxStore;
++    @Autowired ObjectMapper mapper;
++    @Autowired DataSource dataSource;
++
++    private TestDb db;
++
++    @BeforeEach
++    void setUp() {
++        db = new TestDb(dataSource);
++        db.execute("TRUNCATE outbox");
++        KafkaSupport.createTopic(KafkaTopics.PARTITIONS);
++    }
++
++    @Test
++    void aCrashAfterSendingButBeforeMarkingPublishedGivesADuplicateWithTheSameId() {
++        Loan loan = originateLoan.execute(new OriginateLoan.Command(new BorrowerId(UUID.randomUUID()),
++                new Money(new BigDecimal("500.00"), Currency.getInstance("EUR")), InterestRate.ofPercent("5"),
++                new Term(2), LocalDate.now().plusMonths(1)));
++        String loanId = loan.id().toString();
++
++        KafkaTemplate<String, String> kafka = new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(Map.of(
++                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KafkaSupport.bootstrapServers(),
++                ProducerConfig.ACKS_CONFIG, "all",
++                ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
++                ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)));
++        EventEnvelopeSerializer serializer = new EventEnvelopeSerializer(mapper);
++
++        // The "process" dies once the whole batch was sent: the transaction never commits.
++        OutboxStore dyingAfterSend = new OutboxStore() {
++            @Override
++            public void relayBatch(int limit, BatchHandler handler) {
++                outboxStore.relayBatch(limit, (messages, outcomes) -> {
++                    handler.handle(messages, outcomes);
++                    throw new IllegalStateException("crash after send, before commit");
++                });
++            }
++
++            @Override
++            public int deletePublishedBefore(Instant cutoff) {
++                return outboxStore.deletePublishedBefore(cutoff);
++            }
++        };
++        new OutboxRelay(dyingAfterSend, new KafkaEventSender(kafka), serializer, KafkaTopics.LOAN_EVENTS).relay();
++        assertThat(db.count("SELECT count(*) FROM outbox WHERE aggregate_id = ?::uuid AND published_at IS NULL",
++                loanId)).isEqualTo(1);
++
++        // The restarted relay finds the row still unpublished and sends it again.
++        new OutboxRelay(outboxStore, new KafkaEventSender(kafka), serializer, KafkaTopics.LOAN_EVENTS).relay();
++        assertThat(db.count("SELECT count(*) FROM outbox WHERE aggregate_id = ?::uuid AND published_at IS NOT NULL",
++                loanId)).isEqualTo(1);
++
++        List<ConsumerRecord<String, String>> received = KafkaSupport.consume(records -> records.stream()
++                .filter(r -> loanId.equals(r.key())).count() >= 2, Duration.ofSeconds(60));
++        List<JsonNode> envelopes = received.stream().filter(r -> loanId.equals(r.key()))
++                .map(KafkaSupport::envelope).toList();
++
++        assertThat(envelopes).hasSize(2);
++        assertThat(envelopes.get(0).get("id").asText()).isEqualTo(envelopes.get(1).get("id").asText());
++        assertThat(envelopes).extracting(e -> e.get("type").asText()).containsOnly("loan.LoanOriginated.v1");
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/TestDb.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/TestDb.java
+new file mode 100644
+index 0000000..2654de0
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/TestDb.java
+@@ -0,0 +1,44 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import javax.sql.DataSource;
++import java.sql.Connection;
++import java.sql.PreparedStatement;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++
++/** Plain JDBC for assertions: only the persistence adapter may use Spring JDBC (ArchUnit). */
++final class TestDb {
++
++    private final DataSource dataSource;
++
++    TestDb(DataSource dataSource) {
++        this.dataSource = dataSource;
++    }
++
++    void execute(String sql, Object... params) {
++        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
++            bind(s, params);
++            s.execute();
++        } catch (SQLException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++
++    long count(String sql, Object... params) {
++        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
++            bind(s, params);
++            try (ResultSet rs = s.executeQuery()) {
++                rs.next();
++                return rs.getLong(1);
++            }
++        } catch (SQLException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++
++    private static void bind(PreparedStatement s, Object[] params) throws SQLException {
++        for (int i = 0; i < params.length; i++) {
++            s.setObject(i + 1, params[i]);
++        }
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+similarity index 90%
+rename from loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+rename to loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+index 5f07584..af2b222 100644
+--- a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+@@ -1,39 +1,39 @@
+-package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
+-
+-import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
+-
+-import java.time.Clock;
+-import java.time.Duration;
+-import java.time.Instant;
+-import java.util.concurrent.ConcurrentHashMap;
+-import java.util.function.Supplier;
+-
+-/** Thread-safe, expiring store (ADR-0015). Replaced by the {@code idempotency_keys} table in P5. */
+-public final class InMemoryIdempotencyStore implements IdempotencyStore {
+-
+-    private record Entry(StoredResponse response, Instant expiresAt) {}
+-
+-    private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
+-    private final Clock clock;
+-    private final Duration ttl;
+-
+-    public InMemoryIdempotencyStore(Clock clock, Duration ttl) {
+-        this.clock = clock;
+-        this.ttl = ttl;
+-    }
+-
+-    /**
+-     * {@code compute} holds the key's lock while {@code action} runs, so concurrent calls with one key run it
+-     * once. If {@code action} throws, the map is left unchanged and nothing is stored.
+-     */
+-    @Override
+-    public StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action) {
+-        Instant now = clock.instant();
+-        return entries.compute(key, (k, existing) -> {
+-            if (existing != null && now.isBefore(existing.expiresAt())) {
+-                return existing;
+-            }
+-            return new Entry(action.get(), now.plus(ttl));
+-        }).response();
+-    }
+-}
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.Supplier;
++
++/** Thread-safe, expiring store (ADR-0015). Test double: production uses the {@code idempotency_keys} table (P5). */
++public final class InMemoryIdempotencyStore implements IdempotencyStore {
++
++    private record Entry(StoredResponse response, Instant expiresAt) {}
++
++    private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
++    private final Clock clock;
++    private final Duration ttl;
++
++    public InMemoryIdempotencyStore(Clock clock, Duration ttl) {
++        this.clock = clock;
++        this.ttl = ttl;
++    }
++
++    /**
++     * {@code compute} holds the key's lock while {@code action} runs, so concurrent calls with one key run it
++     * once. If {@code action} throws, the map is left unchanged and nothing is stored.
++     */
++    @Override
++    public StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action) {
++        Instant now = clock.instant();
++        return entries.compute(key, (k, existing) -> {
++            if (existing != null && now.isBefore(existing.expiresAt())) {
++                return existing;
++            }
++            return new Entry(action.get(), now.plus(ttl));
++        }).response();
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/resources/application.properties b/loan-service/loan-bootstrap/src/test/resources/application.properties
+new file mode 100644
+index 0000000..5ea1269
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/resources/application.properties
+@@ -0,0 +1,6 @@
++# Tests run against a throwaway Postgres 16 (Testcontainers JDBC URL; TC_DAEMON keeps it alive across contexts),
++# with the real migration files and no broker unless a test turns messaging on.
++spring.datasource.url=jdbc:tc:postgresql:16-alpine:///loans?TC_DAEMON=true
++spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver
++spring.flyway.locations=filesystem:../../infra/docker/db/migrations/loan
++loan.messaging.enabled=false
+diff --git a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java
+index e090611..b0be8da 100644
+--- a/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java
++++ b/loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java
+@@ -33,10 +33,12 @@ public final class Loan {
+     private RepaymentSchedule schedule;
+     private LoanState state;
+     private long version;
++    /** Version as loaded from the store; -1 for a loan that was never stored. */
++    private final long storedVersion;
+     private final List<LoanEvent> events = new ArrayList<>();
+ 
+     private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+-                 RepaymentSchedule schedule, LoanState state, long version) {
++                 RepaymentSchedule schedule, LoanState state, long version, long storedVersion) {
+         this.id = Objects.requireNonNull(id, "id");
+         this.borrower = Objects.requireNonNull(borrower, "borrower");
+         this.principal = Objects.requireNonNull(principal, "principal");
+@@ -45,6 +47,7 @@ public final class Loan {
+         this.schedule = Objects.requireNonNull(schedule, "schedule");
+         this.state = Objects.requireNonNull(state, "state");
+         this.version = version;
++        this.storedVersion = storedVersion;
+     }
+ 
+     public static Loan originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+@@ -59,7 +62,7 @@ public final class Loan {
+             throw new InvalidAmount("Principal must be positive");
+         }
+         RepaymentSchedule schedule = RepaymentSchedule.annuity(principal, rate, term, firstDue);
+-        Loan loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0);
++        Loan loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0, -1);
+         loan.record(new LoanOriginated(id, borrower, principal, rate, term, firstDue));
+         return loan;
+     }
+@@ -67,7 +70,7 @@ public final class Loan {
+     /** Rebuilds a stored loan. Records no events; used by repositories (in-memory now, JDBC in P5). */
+     public static Loan restore(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+                                RepaymentSchedule schedule, LoanState state, long version) {
+-        return new Loan(id, borrower, principal, rate, term, schedule, state, version);
++        return new Loan(id, borrower, principal, rate, term, schedule, state, version, version);
+     }
+ 
+     public void activate(LocalDate on) {
+@@ -193,6 +196,14 @@ public final class Loan {
+         return version;
+     }
+ 
++    /**
++     * The version this loan had when it was loaded, or -1 if it was never stored. Unlike {@link #version()} it
++     * does not move with commands, so a repository can use it as the expected version in its lock check.
++     */
++    public long storedVersion() {
++        return storedVersion;
++    }
++
+     public LoanId id() {
+         return id;
+     }
+diff --git a/pom.xml b/pom.xml
+index 0adb2d8..1111b97 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -13,6 +13,8 @@
+         <module>loan-service/loan-domain</module>
+         <module>loan-service/loan-application</module>
+         <module>loan-service/loan-adapter-web</module>
++        <module>loan-service/loan-adapter-persistence</module>
++        <module>loan-service/loan-adapter-messaging</module>
+         <module>loan-service/loan-bootstrap</module>
+     </modules>
+ 
+@@ -21,6 +23,8 @@
+         <maven.compiler.release>21</maven.compiler.release>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+         <spring-boot.version>3.3.5</spring-boot.version>
++        <!-- Boot 3.3 manages 1.19.8, which cannot talk to Docker 29; this BOM is imported before Boot's. -->
++        <testcontainers.version>1.21.4</testcontainers.version>
+     </properties>
+ 
+     <dependencyManagement>
+@@ -40,6 +44,28 @@
+                 <artifactId>loan-adapter-web</artifactId>
+                 <version>${project.version}</version>
+             </dependency>
++            <dependency>
++                <groupId>dev.architecturelearner.loanservicing</groupId>
++                <artifactId>loan-adapter-persistence</artifactId>
++                <version>${project.version}</version>
++            </dependency>
++            <dependency>
++                <groupId>dev.architecturelearner.loanservicing</groupId>
++                <artifactId>loan-adapter-messaging</artifactId>
++                <version>${project.version}</version>
++            </dependency>
++            <dependency>
++                <groupId>org.testcontainers</groupId>
++                <artifactId>testcontainers-bom</artifactId>
++                <version>${testcontainers.version}</version>
++                <type>pom</type>
++                <scope>import</scope>
++            </dependency>
++            <dependency>
++                <groupId>com.networknt</groupId>
++                <artifactId>json-schema-validator</artifactId>
++                <version>1.5.6</version>
++            </dependency>
+             <dependency>
+                 <groupId>net.jqwik</groupId>
+                 <artifactId>jqwik</artifactId>

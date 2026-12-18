@@ -1,0 +1,141 @@
+{
+  "arm": "graphify",
+  "task": "P6N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P6N__1-a",
+  "env": {
+    "cli": "2.1.352 (Claude Code)",
+    "subject_epoch": "dotnet-p5",
+    "valid": false,
+    "capped": "plan:turns",
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": null
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "plan_source": "reply",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 162.26000000000002,
+    "turns": 61
+  },
+  "tokens": {
+    "input": 122,
+    "output": 828,
+    "cache_write": 356711,
+    "cache_read": 6074010
+  },
+  "context": {
+    "peak": 251367,
+    "per_turn": [
+      28207,
+      36365,
+      37678,
+      41196,
+      57056,
+      63575,
+      66279,
+      74505,
+      81811,
+      86151,
+      87971,
+      15279,
+      16901,
+      97011,
+      26838,
+      102982,
+      28028,
+      28288,
+      30531,
+      113624,
+      35194,
+      40210,
+      123651,
+      41558,
+      124962,
+      44139,
+      138077,
+      141455,
+      151027,
+      151483,
+      50667,
+      156915,
+      158486,
+      180669,
+      60019,
+      62675,
+      187449,
+      65037,
+      193146,
+      71146,
+      80366,
+      82930,
+      198254,
+      203146,
+      86997,
+      204376,
+      89061,
+      224123,
+      93761,
+      98235,
+      100756,
+      105387,
+      233015,
+      112087,
+      238347,
+      117840,
+      247798,
+      119008,
+      122424,
+      251367,
+      123324
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 55,
+      "Read": 7,
+      "Agent": 1,
+      "Grep": 2
+    },
+    "bytes_returned": {
+      "Bash": 545731,
+      "Read": 184458,
+      "Agent": 1066,
+      "Grep": 11026
+    },
+    "wasted_reads": 6
+  },
+  "cost": {
+    "api_equiv_usd": 3.0154049999999994,
+    "cli_usd": null,
+    "by_phase": {
+      "index": 0,
+      "plan": 3.0154049999999994,
+      "impl": 0,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.7787550000000005,
+      "editing": 0,
+      "verification": 0,
+      "context_carry": 1.214802,
+      "other": 0.021848
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 7.115
+  }
+}

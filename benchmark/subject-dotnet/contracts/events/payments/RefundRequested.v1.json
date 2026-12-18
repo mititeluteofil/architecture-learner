@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/payments/RefundRequested.v1.json",
+  "title": "payments.RefundRequested.v1",
+  "description": "A refund was requested: the excess of an overpayment, or the whole payment after a rejection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["refundId", "sagaId", "paymentId", "loanId", "amount", "reason"],
+  "properties": {
+    "refundId": { "type": "string", "format": "uuid" },
+    "sagaId": { "type": "string", "format": "uuid" },
+    "paymentId": { "type": "string", "format": "uuid" },
+    "loanId": { "type": "string", "format": "uuid" },
+    "amount": { "$ref": "#/$defs/money" },
+    "reason": { "enum": ["EXCESS", "REJECTED"] }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

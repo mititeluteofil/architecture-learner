@@ -1,0 +1,186 @@
+{
+  "arm": "graphify",
+  "task": "P5N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P5N__1-a",
+  "env": {
+    "cli": "2.1.352 (Claude Code)",
+    "subject_epoch": "dotnet-p4",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 1202.892,
+    "turns": 82
+  },
+  "tokens": {
+    "input": 164,
+    "output": 981,
+    "cache_write": 423658,
+    "cache_read": 11128791
+  },
+  "context": {
+    "peak": 245689,
+    "per_turn": [
+      28348,
+      33465,
+      42402,
+      45937,
+      49311,
+      58794,
+      68348,
+      80671,
+      85352,
+      88485,
+      92125,
+      100961,
+      103143,
+      108218,
+      114362,
+      119790,
+      121029,
+      138545,
+      142783,
+      150109,
+      152476,
+      155425,
+      157776,
+      158334,
+      159840,
+      163274,
+      164897,
+      168971,
+      170461,
+      172881,
+      185129,
+      190772,
+      192223,
+      192773,
+      194265,
+      198482,
+      213925,
+      34533,
+      35914,
+      49133,
+      62175,
+      66108,
+      72444,
+      77455,
+      82515,
+      84093,
+      86232,
+      92752,
+      100410,
+      104838,
+      110824,
+      112324,
+      114524,
+      117452,
+      126700,
+      129841,
+      131222,
+      137423,
+      147124,
+      151660,
+      155579,
+      161271,
+      164953,
+      166401,
+      173532,
+      185508,
+      191574,
+      194270,
+      195969,
+      206164,
+      206653,
+      207101,
+      212219,
+      223804,
+      231024,
+      237251,
+      238840,
+      239483,
+      239899,
+      241374,
+      242277,
+      245689
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "PowerShell": 22,
+      "Read": 14,
+      "Grep": 7,
+      "Bash": 49,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "PowerShell": 235300,
+      "Read": 82879,
+      "Grep": 15314,
+      "Bash": 268816,
+      "Write": 235
+    },
+    "wasted_reads": 11
+  },
+  "cost": {
+    "api_equiv_usd": 3.1329937,
+    "cli_usd": 6.0049812,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.9016632,
+      "impl": 1.2313305000000003,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.699948,
+      "editing": 0.021233,
+      "verification": 0.10871449999999998,
+      "context_carry": 1.5696852000000001,
+      "other": 0.7334130000000001
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 7.223
+  },
+  "quality": {
+    "acceptance": false,
+    "regression": false,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 90,
+      "lines": 3814,
+      "out_of_scope": 1
+    },
+    "blind": [],
+    "tests": {
+      "total": 401,
+      "passed": 400,
+      "failed": 1,
+      "skipped": 0,
+      "arch_total": 20,
+      "arch_failed": 0
+    }
+  }
+}

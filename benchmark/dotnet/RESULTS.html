@@ -1,0 +1,2561 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchmark results</title>
+<style>:root{color-scheme:light dark;font-family:system-ui,sans-serif}body{max-width:1200px;margin:2rem auto;padding:0 16px}table{border-collapse:collapse;margin:.5rem 0}td,th{border:1px solid #8886;padding:4px 8px;text-align:left;font-size:13px}
+.cols{display:flex;gap:12px;overflow-x:auto}.col{flex:1;min-width:320px}pre{font-size:11px;max-height:420px;overflow:auto;background:#8881;padding:8px}.bar{display:flex;align-items:center;gap:6px;font-size:12px}.bar span{width:110px}.bar i{height:10px;background:#4e79a7;display:inline-block}svg{max-width:100%;height:auto}</style></head><body>
+<h1>Benchmark results</h1><h2>Per arm (median over valid runs)</h2><table><tr><th>Arm</th><th>Runs (invalid)</th><th>Pass</th><th>Cost/run (IQR)</th><th>Cost/success</th><th>Tokens</th><th>Peak ctx</th><th>Turns</th><th>Wasted reads</th><th>Bytes read</th><th>Compactions</th></tr><tr><td>graphify</td><td>5 (0)</td><td>80%</td><td>$3.08 ($1.72–$3.13)</td><td>$5.02</td><td>11,553,594</td><td>245,689</td><td>69</td><td>5</td><td>602,544</td><td>0</td></tr></table><h2>Where the money goes (median $ per run)</h2><table><tr><th>Arm</th><th>index</th><th>navigation</th><th>editing</th><th>verification</th><th>context carry</th><th>other</th></tr><tr><td>graphify</td><td>$0.000</td><td>$0.784</td><td>$0.024</td><td>$0.267</td><td>$1.29</td><td>$0.055</td></tr></table><h2>Quality</h2><table><tr><th>Arm</th><th>Arch violations</th><th>Mutation</th><th>Lint</th><th>Diff lines</th><th>Out of scope</th><th>Blind (1–5)</th></tr><tr><td>graphify</td><td>0</td><td>n/a</td><td>n/a</td><td>3,723</td><td>0</td><td>n/a</td></tr></table><h2>Cumulative cost over the task sequence</h2><p>Tasks in order: P2N, P3N, P4N, P5N, P6N. Setup charged once; refresh charged when the epoch changes.</p><table><tr><th>Arm</th><th>Setup</th><th>after 1</th><th>after 2</th><th>after 3</th><th>after 4</th><th>after 5</th><th>Break-even N</th></tr><tr><td>graphify</td><td>$0.000</td><td>$0.866</td><td>$2.59</td><td>$5.67</td><td>$8.81</td><td>$20.08</td><td>not reached</td></tr></table><p>Refresh cost assumed equal to setup where bench overhead was not run.
+</p><h2>Curves</h2><svg viewBox="0 0 560 260" width="560" role="img" aria-label="Cumulative API-equivalent cost"><text x="64" y="16" font-size="13" font-weight="600" fill="currentColor">Cumulative API-equivalent cost</text>
+<line x1="64" y1="232" x2="548" y2="232" stroke="#888"/><line x1="64" y1="28" x2="64" y2="232" stroke="#888"/>
+<text x="58" y="32" font-size="11" text-anchor="end" fill="currentColor">$20.08</text><text x="58" y="232" font-size="11" text-anchor="end" fill="currentColor">0</text>
+<text x="548" y="252" font-size="11" text-anchor="end" fill="currentColor">tasks done</text><polygon fill="#4e79a7" opacity=".12" points="64,223.20222709870998 185,205.68585457938264 306,174.35562693715428 427,142.53034914511034 548,28 548,28 427,142.53034914511034 306,174.35562693715428 185,205.68585457938264 64,223.20222709870998"/><polyline fill="none" stroke="#4e79a7" stroke-width="2" points="64.0,223.2 185.0,205.7 306.0,174.4 427.0,142.5 548.0,28.0"/><text x="70" y="40" font-size="12"><tspan fill="#4e79a7">■ graphify  </tspan></text></svg><svg viewBox="0 0 560 260" width="560" role="img" aria-label="Context growth (median prompt size per turn)"><text x="64" y="16" font-size="13" font-weight="600" fill="currentColor">Context growth (median prompt size per turn)</text>
+<line x1="64" y1="232" x2="548" y2="232" stroke="#888"/><line x1="64" y1="28" x2="64" y2="232" stroke="#888"/>
+<text x="58" y="32" font-size="11" text-anchor="end" fill="currentColor">276,027</text><text x="58" y="232" font-size="11" text-anchor="end" fill="currentColor">0</text>
+<text x="548" y="252" font-size="11" text-anchor="end" fill="currentColor">turn</text><polyline fill="none" stroke="#4e79a7" stroke-width="2" points="64.0,211.0 65.4,203.7 66.8,191.8 68.3,177.4 69.7,172.3 71.1,164.0 72.5,159.1 74.0,163.3 75.4,168.9 76.8,166.6 78.2,163.9 79.7,157.4 81.1,184.8 82.5,176.7 83.9,170.0 85.4,166.4 86.8,162.6 88.2,150.9 89.6,165.2 91.0,156.8 92.5,153.5 93.9,143.6 95.3,151.8 96.7,150.6 98.2,149.9 99.6,147.0 101.0,138.7 102.4,136.5 103.9,127.8 105.3,122.3 106.7,105.5 108.1,104.4 109.6,103.9 111.0,103.4 112.4,102.6 113.8,100.9 115.2,99.4 116.7,139.1 118.1,151.5 119.5,148.5 120.9,141.1 122.4,129.6 123.8,125.9 125.2,133.6 126.6,131.2 128.1,169.9 129.5,168.3 130.9,155.0 132.3,157.8 133.8,99.2 135.2,150.1 136.6,149.0 138.0,94.8 139.4,145.2 140.9,138.4 142.3,136.0 143.7,93.8 145.1,130.4 146.6,92.3 148.0,119.9 149.4,117.0 150.8,91.8 152.3,110.1 153.7,109.0 155.1,103.7 156.5,94.9 158.0,90.4 159.4,88.4 160.8,87.2 162.2,111.5 163.6,108.6 165.1,105.5 166.5,102.0 167.9,96.0 169.3,102.1 170.8,113.7 172.2,97.1 173.6,89.2 175.0,88.7 176.5,95.8 177.9,87.8 179.3,86.4 180.7,122.2 182.2,121.8 183.6,121.4 185.0,137.3 186.4,121.2 187.8,120.3 189.3,115.0 190.7,113.6 192.1,112.5 193.5,111.8 195.0,109.3 196.4,102.4 197.8,97.5 199.2,94.4 200.7,90.0 202.1,85.1 203.5,81.4 204.9,79.4 206.4,74.7 207.8,71.4 209.2,68.7 210.6,67.2 212.0,64.9 213.5,59.4 214.9,57.7 216.3,53.0 217.7,52.0 219.2,50.6 220.6,49.6 222.0,74.1 223.4,47.6 224.9,45.4 226.3,71.8 227.7,44.7 229.1,40.6 230.6,39.4 232.0,35.4 233.4,49.5 234.8,46.1 236.2,45.2 237.7,45.0 239.1,43.9 240.5,32.1 241.9,28.0 243.4,205.6 244.8,204.5 246.2,203.6 247.6,196.8 249.1,192.8 250.5,190.3 251.9,188.3 253.3,181.3 254.8,218.5 256.2,210.8 257.6,179.3 259.0,201.4 260.4,218.6 261.9,179.1 263.3,205.6 264.7,198.4 266.1,194.3 267.6,187.9 269.0,193.9 270.4,182.1 271.8,205.2 273.3,204.9 274.7,204.5 276.1,193.7 277.5,192.6 279.0,192.7 280.4,188.5 281.8,185.5 283.2,190.9 284.6,192.5 286.1,190.8 287.5,181.6 288.9,189.8 290.3,190.5 291.8,178.0 293.2,188.9 294.6,185.0 296.0,173.6 297.5,170.5 298.9,183.2 300.3,166.8 301.7,176.9 303.2,186.4 304.6,175.7 306.0,174.8 307.4,170.1 308.8,184.4 310.3,183.8 311.7,183.2 313.1,160.7 314.5,169.3 316.0,156.5 317.4,167.5 318.8,160.0 320.2,153.0 321.7,150.2 323.1,148.5 324.5,146.3 325.9,144.1 327.4,143.5 328.8,141.3 330.2,140.0 331.6,140.5 333.0,140.3 334.5,137.1 335.9,136.0 337.3,182.7 338.7,136.3 340.2,135.7 341.6,129.8 343.0,124.8 344.4,129.9 345.9,122.1 347.3,121.6 348.7,124.7 350.1,121.2 351.6,182.6 353.0,120.7 354.4,120.3 355.8,120.1 357.2,119.4 358.7,118.9 360.1,118.4 361.5,113.6 362.9,119.1 364.4,108.9 365.8,107.1 367.2,103.9 368.6,103.0 370.1,101.3 371.5,110.1 372.9,182.4 374.3,109.2 375.8,108.8 377.2,108.5 378.6,95.7 380.0,95.4 381.4,107.4 382.9,187.2 384.3,186.4 385.7,185.7 387.1,186.2 388.6,184.8 390.0,181.9 391.4,177.9 392.8,171.8 394.3,178.9 395.7,175.9 397.1,167.2 398.5,170.7 400.0,165.6 401.4,159.7 402.8,161.6 404.2,158.4 405.6,158.0 407.1,156.9 408.5,155.1 409.9,153.0 411.3,155.9 412.8,94.6 414.2,151.7 415.6,181.6 417.0,180.0 418.5,149.9 419.9,179.8 421.3,148.9 422.7,145.8 424.2,94.3 425.6,184.3 427.0,183.4 428.4,183.6 429.8,149.2 431.3,181.8 432.7,145.3 434.1,172.1 435.5,163.3 437.0,147.0 438.4,161.2 439.8,159.4 441.2,158.8 442.7,143.9 444.1,140.4 445.5,182.4 446.9,143.5 448.4,181.0 449.8,153.4 451.2,178.9 452.6,178.2 454.0,150.2 455.5,179.2 456.9,178.5 458.3,178.5 459.7,174.3 461.2,176.8 462.6,174.3 464.0,175.9 465.4,175.5 466.9,166.8 468.3,172.8 469.7,167.7 471.1,165.3 472.6,164.8 474.0,162.0 475.4,159.5 476.8,164.0 478.2,146.5 479.7,162.6 481.1,170.4 482.5,175.1 483.9,141.9 485.4,138.9 486.8,158.3 488.2,135.6 489.6,131.9 491.1,157.9 492.5,174.3 493.9,128.6 495.3,127.3 496.8,127.2 498.2,123.1 499.6,121.3 501.0,117.7 502.4,113.6 503.9,113.0 505.3,112.5 506.7,111.5 508.1,109.2 509.6,107.6 511.0,105.0 512.4,102.8 513.8,96.8 515.3,96.6 516.7,172.5 518.1,171.8 519.5,171.4 521.0,163.8 522.4,159.9 523.8,157.9 525.2,156.3 526.6,154.6 528.1,148.5 529.5,147.7 530.9,145.2 532.3,144.4 533.8,143.4 535.2,142.9 536.6,142.7 538.0,141.9 539.5,141.4 540.9,140.9 542.3,140.3 543.7,139.4 545.2,138.5 546.6,170.4 548.0,169.5"/><text x="70" y="40" font-size="12"><tspan fill="#4e79a7">■ graphify  </tspan></text></svg><h2>Tool-call mix</h2><h3>graphify</h3><div class="bar"><span>Bash</span><i style="width:236.60030627871365px"></i>515</div><div class="bar"><span>Read</span><i style="width:29.402756508422666px"></i>64</div><div class="bar"><span>PowerShell</span><i style="width:12.404287901990811px"></i>27</div><div class="bar"><span>Grep</span><i style="width:7.3506891271056665px"></i>16</div><div class="bar"><span>Agent</span><i style="width:6.891271056661562px"></i>15</div><div class="bar"><span>Write</span><i style="width:2.7565084226646253px"></i>6</div><div class="bar"><span>Edit</span><i style="width:2.7565084226646253px"></i>6</div><div class="bar"><span>Glob</span><i style="width:0.9188361408882083px"></i>2</div><div class="bar"><span>ScheduleWakeup</span><i style="width:0.45941807044410415px"></i>1</div><div class="bar"><span>Monitor</span><i style="width:0.45941807044410415px"></i>1</div><h2>Side by side</h2><h3>P2N</h3><div class="cols"><div class="col"><h4>graphify</h4><p>$0.866 · 1,826,670 tok · pass true · arch 0 · blind n/a</p><pre>diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..62d1e79
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++bin/
++obj/
++TestResults/
+diff --git a/Directory.Build.props b/Directory.Build.props
+new file mode 100644
+index 0000000..fbeb854
+--- /dev/null
++++ b/Directory.Build.props
+@@ -0,0 +1,10 @@
++&lt;Project&gt;
++  &lt;PropertyGroup&gt;
++    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
++    &lt;LangVersion&gt;14&lt;/LangVersion&gt;
++    &lt;Nullable&gt;enable&lt;/Nullable&gt;
++    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
++    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
++    &lt;Version&gt;0.2.0-SNAPSHOT&lt;/Version&gt;
++  &lt;/PropertyGroup&gt;
++&lt;/Project&gt;
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+new file mode 100644
+index 0000000..338fc3f
+--- /dev/null
++++ b/Directory.Packages.props
+@@ -0,0 +1,12 @@
++&lt;Project&gt;
++  &lt;PropertyGroup&gt;
++    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
++  &lt;/PropertyGroup&gt;
++  &lt;ItemGroup&gt;
++    &lt;PackageVersion Include="xunit" Version="2.9.3" /&gt;
++    &lt;PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" /&gt;
++    &lt;PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" /&gt;
++    &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
++    &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
++  &lt;/ItemGroup&gt;
++&lt;/Project&gt;
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+new file mode 100644
+index 0000000..978e231
+--- /dev/null
++++ b/LoanServicing.slnx
+@@ -0,0 +1,4 @@
++&lt;Solution&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" /&gt;
++&lt;/Solution&gt;
+diff --git a/curriculum/vectors/money-rounding.json b/curriculum/vectors/money-rounding.json
+new file mode 100644
+index 0000000..4592460
+--- /dev/null
++++ b/curriculum/vectors/money-rounding.json
+@@ -0,0 +1,26 @@
++[
++  {"currency":"EUR","amount":"10.00","factor":"0.125","mode":"HALF_EVEN","expected":"1.25"},
++  {"currency":"EUR","amount":"10.00","factor":"0.1255","mode":"HALF_UP","expected":"1.26"},
++  {"currency":"EUR","amount":"10.00","factor":"0.1245","mode":"HALF_EVEN","expected":"1.24"},
++  {"currency":"EUR","amount":"0.05","factor":"0.5","mode":"HALF_EVEN","expected":"0.02"},
++  {"currency":"EUR","amount":"0.05","factor":"0.5","mode":"HALF_UP","expected":"0.03"},
++  {"currency":"EUR","amount":"0.05","factor":"0.5","mode":"HALF_DOWN","expected":"0.02"},
++  {"currency":"EUR","amount":"0.03","factor":"0.5","mode":"UP","expected":"0.02"},
++  {"currency":"EUR","amount":"0.03","factor":"0.5","mode":"DOWN","expected":"0.01"},
++  {"currency":"EUR","amount":"100.00","factor":"0.0333","mode":"CEILING","expected":"3.33"},
++  {"currency":"EUR","amount":"100.00","factor":"0.03331","mode":"CEILING","expected":"3.34"},
++  {"currency":"EUR","amount":"100.00","factor":"0.03339","mode":"FLOOR","expected":"3.33"},
++  {"currency":"EUR","amount":"2.50","factor":"2","mode":"UNNECESSARY","expected":"5.00"},
++  {"currency":"JPY","amount":"1000","factor":"0.0005","mode":"HALF_EVEN","expected":"0"},
++  {"currency":"JPY","amount":"1000","factor":"0.0015","mode":"HALF_EVEN","expected":"2"},
++  {"currency":"JPY","amount":"1000","factor":"0.0025","mode":"HALF_EVEN","expected":"2"},
++  {"currency":"JPY","amount":"1000","factor":"0.0025","mode":"HALF_UP","expected":"3"},
++  {"currency":"JPY","amount":"999","factor":"0.1","mode":"DOWN","expected":"99"},
++  {"currency":"JPY","amount":"999","factor":"0.1","mode":"UP","expected":"100"},
++  {"currency":"KWD","amount":"1.000","factor":"0.3335","mode":"HALF_EVEN","expected":"0.334"},
++  {"currency":"KWD","amount":"1.000","factor":"0.3345","mode":"HALF_EVEN","expected":"0.334"},
++  {"currency":"KWD","amount":"1.000","factor":"0.3345","mode":"HALF_UP","expected":"0.335"},
++  {"currency":"KWD","amount":"1.000","factor":"0.3341","mode":"CEILING","expected":"0.335"},
++  {"currency":"KWD","amount":"1.000","factor":"0.3349","mode":"FLOOR","expected":"0.334"},
++  {"currency":"KWD","amount":"12.500","factor":"3","mode":"HALF_EVEN","expected":"37.500"}
++]
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Error/CurrencyMismatch.cs b/loan-service/src/LoanServicing.LoanDomain/Error/CurrencyMismatch.cs
+new file mode 100644
+index 0000000..cd85ce3
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Error/CurrencyMismatch.cs
+@@ -0,0 +1,10 @@
++namespace LoanServicing.LoanDomain.Error;
++
++public sealed class CurrencyMismatch : DomainException
++{
++    public CurrencyMismatch(string message) : base(message)
++    {
++    }
++
++    public override string Code =&gt; "currency-mismatch";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Error/DomainException.cs b/loan-service/src/LoanServicing.LoanDomain/Error/DomainException.cs
+new file mode 100644
+index 0000000..0d6bf1c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Error/DomainException.cs
+@@ -0,0 +1,12 @@
++namespace LoanServicing.LoanDomain.Error;
++
++/// &lt;summary&gt;Root of the domain error hierarchy (ADR-0007). Each subtype has a stable code.&lt;/summary&gt;
++public abstract class DomainException : Exception
++{
++    private protected DomainException(string message) : base(message)
++    {
++    }
++
++    /// &lt;summary&gt;Stable machine-readable code; part of the public API.&lt;/summary&gt;
++    public abstract string Code { get; }
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Error/IllegalTransition.cs b/loan-service/src/LoanServicing.LoanDomain/Error/IllegalTransition.cs
+new file mode 100644
+index 0000000..1c71256
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Error/IllegalTransition.cs
+@@ -0,0 +1,16 @@
++namespace LoanServicing.LoanDomain.Error;
++
++public sealed class IllegalTransition : DomainException
++{
++    public IllegalTransition(string from, string to) : base("Cannot move loan from " + from + " to " + to)
++    {
++        From = from;
++        To = to;
++    }
++
++    public string From { get; }
++
++    public string To { get; }
++
++    public override string Code =&gt; "illegal-transition";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Error/InvalidAmount.cs b/loan-service/src/LoanServicing.LoanDomain/Error/InvalidAmount.cs
+new file mode 100644
+index 0000000..026331f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Error/InvalidAmount.cs
+@@ -0,0 +1,10 @@
++namespace LoanServicing.LoanDomain.Error;
++
++public sealed class InvalidAmount : DomainException
++{
++    public InvalidAmount(string message) : base(message)
++    {
++    }
++
++    public override string Code =&gt; "invalid-amount";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Error/LoanNotFound.cs b/loan-service/src/LoanServicing.LoanDomain/Error/LoanNotFound.cs
+new file mode 100644
+index 0000000..9624181
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Error/LoanNotFound.cs
+@@ -0,0 +1,10 @@
++namespace LoanServicing.LoanDomain.Error;
++
++public sealed class LoanNotFound : DomainException
++{
++    public LoanNotFound(string message) : base(message)
++    {
++    }
++
++    public override string Code =&gt; "loan-not-found";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj b/loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj
+new file mode 100644
+index 0000000..9faad17
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj
+@@ -0,0 +1,8 @@
++&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
++  &lt;PropertyGroup&gt;
++    &lt;RootNamespace&gt;LoanServicing.LoanDomain&lt;/RootNamespace&gt;
++  &lt;/PropertyGroup&gt;
++  &lt;ItemGroup&gt;
++    &lt;InternalsVisibleTo Include="LoanServicing.LoanDomain.Tests" /&gt;
++  &lt;/ItemGroup&gt;
++&lt;/Project&gt;
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Active.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Active.cs
+new file mode 100644
+index 0000000..21b9f7e
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Active.cs
+@@ -0,0 +1,15 @@
++namespace LoanServicing.LoanDomain.Model;
++
++public sealed record Active(DateOnly Since) : LoanState
++{
++    internal override string Name =&gt; "ACTIVE";
++
++    public override T Match&lt;T&gt;(
++        Func&lt;Draft, T&gt; draft,
++        Func&lt;Active, T&gt; active,
++        Func&lt;Delinquent, T&gt; delinquent,
++        Func&lt;PaidInFull, T&gt; paidInFull,
++        Func&lt;Closed, T&gt; closed) =&gt; active(this);
++
++    public override string ToString() =&gt; "Active[since=" + Iso(Since) + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/BorrowerId.cs b/loan-service/src/LoanServicing.LoanDomain/Model/BorrowerId.cs
+new file mode 100644
+index 0000000..207db13
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/BorrowerId.cs
+@@ -0,0 +1,6 @@
++namespace LoanServicing.LoanDomain.Model;
++
++public sealed record BorrowerId(Guid Value)
++{
++    public override string ToString() =&gt; "BorrowerId[value=" + Value + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Closed.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Closed.cs
+new file mode 100644
+index 0000000..beec66c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Closed.cs
+@@ -0,0 +1,15 @@
++namespace LoanServicing.LoanDomain.Model;
++
++public sealed record Closed(DateOnly On) : LoanState
++{
++    internal override string Name =&gt; "CLOSED";
++
++    public override T Match&lt;T&gt;(
++        Func&lt;Draft, T&gt; draft,
++        Func&lt;Active, T&gt; active,
++        Func&lt;Delinquent, T&gt; delinquent,
++        Func&lt;PaidInFull, T&gt; paidInFull,
++        Func&lt;Closed, T&gt; closed) =&gt; closed(this);
++
++    public override string ToString() =&gt; "Closed[on=" + Iso(On) + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Currency.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Currency.cs
+new file mode 100644
+index 0000000..1cf6f83
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Currency.cs
+@@ -0,0 +1,75 @@
++namespace LoanServicing.LoanDomain.Model;
++
++/// &lt;summary&gt;ISO 4217 currency, with the default fraction digits of the JDK 21 currency table.&lt;/summary&gt;
++public sealed class Currency : IEquatable&lt;Currency&gt;
++{
++    private static readonly string[] ZeroDigits =
++        "ADP BEF BIF BYB BYR CLP DJF ESP GNF GRD ISK ITL JPY KMF KRW LUF MGF PYG PTE ROL RWF TPE TRL UGX UYI VND VUV XAF XOF XPF".Split(' ');
++
++    private static readonly string[] ThreeDigits = "BHD IQD JOD KWD LYD OMR TND".Split(' ');
++
++    private static readonly string[] Undefined = "XAG XAU XBA XBB XBC XBD XDR XFO XFU XPD XPT XSU XTS XUA XXX".Split(' ');
++
++    private static readonly string[] TwoDigits = (
++        "AED AFA AFN ALL AMD ANG AOA ARS ATS AUD AWG AZM AZN BAM BBD BDT BGL BGN BMD BND BOB BOV BRL BSD BTN BWP BYN BZD "
++        + "CAD CDF CHE CHF CHW CNY COP COU CRC CSD CUC CUP CVE CYP CZK DEM DKK DOP DZD EEK EGP ERN ETB EUR FIM FJD FKP FRF "
++        + "GBP GEL GHC GHS GIP GMD GTQ GWP GYD HKD HNL HRK HTG HUF IDR IEP ILS INR IRR JMD KES KGS KHR KPW KYD KZT LAK LBP "
++        + "LKR LRD LSL LTL LVL MAD MDL MGA MKD MMK MNT MOP MRO MRU MTL MUR MVR MWK MXN MXV MYR MZM MZN NAD NGN NIO NLG NOK "
++        + "NPR NZD PAB PEN PGK PHP PKR PLN PLZ QAR RON RSD RUB SAR SBD SCR SDD SDG SEK SGD SHP SIT SKK SLE SLL SOS SRD SRG "
++        + "SSP STD STN SVC SYP SZL THB TJS TMM TMT TOP TRY TTD TWD TZS UAH USD USN UYU UYW UZS VED VEF VES WST XCD YER YUM "
++        + "ZAR ZMK ZMW ZWD ZWL ZWN ZWR").Split(' ');
++
++    private static readonly Dictionary&lt;string, Currency&gt; Instances = Build();
++
++    private Currency(string code, int defaultFractionDigits)
++    {
++        CurrencyCode = code;
++        DefaultFractionDigits = defaultFractionDigits;
++    }
++
++    public string CurrencyCode { get; }
++
++    /// &lt;summary&gt;Default number of fraction digits; -1 when the currency has none defined (like java.util.Currency).&lt;/summary&gt;
++    public int DefaultFractionDigits { get; }
++
++    public static Currency GetInstance(string currencyCode)
++    {
++        ArgumentNullException.ThrowIfNull(currencyCode);
++        return Instances.TryGetValue(currencyCode, out Currency? currency) ? currency : throw new ArgumentException();
++    }
++
++    public bool Equals(Currency? other) =&gt; other is not null &amp;&amp; CurrencyCode == other.CurrencyCode;
++
++    public override bool Equals(object? obj) =&gt; Equals(obj as Currency);
++
++    public override int GetHashCode() =&gt; CurrencyCode.GetHashCode(StringComparison.Ordinal);
++
++    public override string ToString() =&gt; CurrencyCode;
++
++    private static Dictionary&lt;string, Currency&gt; Build()
++    {
++        var map = new Dictionary&lt;string, Currency&gt;(StringComparer.Ordinal);
++        foreach (string code in TwoDigits)
++        {
++            map[code] = new Currency(code, 2);
++        }
++
++        foreach (string code in ZeroDigits)
++        {
++            map[code] = new Currency(code, 0);
++        }
++
++        foreach (string code in ThreeDigits)
++        {
++            map[code] = new Currency(code, 3);
++        }
++
++        foreach (string code in Undefined)
++        {
++            map[code] = new Currency(code, -1);
++        }
++
++        map["CLF"] = new Currency("CLF", 4);
++        return map;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Delinquent.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Delinquent.cs
+new file mode 100644
+index 0000000..fae7a53
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Delinquent.cs
+@@ -0,0 +1,15 @@
++namespace LoanServicing.LoanDomain.Model;
++
++public sealed record Delinquent(DateOnly Since, int DaysPastDue) : LoanState
++{
++    internal override string Name =&gt; "DELINQUENT";
++
++    public override T Match&lt;T&gt;(
++        Func&lt;Draft, T&gt; draft,
++        Func&lt;Active, T&gt; active,
++        Func&lt;Delinquent, T&gt; delinquent,
++        Func&lt;PaidInFull, T&gt; paidInFull,
++        Func&lt;Closed, T&gt; closed) =&gt; delinquent(this);
++
++    public override string ToString() =&gt; "Delinquent[since=" + Iso(Since) + ", daysPastDue=" + DaysPastDue + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Draft.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Draft.cs
+new file mode 100644
+index 0000000..a430021
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Draft.cs
+@@ -0,0 +1,15 @@
++namespace LoanServicing.LoanDomain.Model;
++
++public sealed record Draft : LoanState
++{
++    internal override string Name =&gt; "DRAFT";
++
++    public override T Match&lt;T&gt;(
++        Func&lt;Draft, T&gt; draft,
++        Func&lt;Active, T&gt; active,
++        Func&lt;Delinquent, T&gt; delinquent,
++        Func&lt;PaidInFull, T&gt; paidInFull,
++        Func&lt;Closed, T&gt; closed) =&gt; draft(this);
++
++    public override string ToString() =&gt; "Draft[]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/ExactDecimal.cs b/loan-service/src/LoanServicing.LoanDomain/Model/ExactDecimal.cs
+new file mode 100644
+index 0000000..a9fcfbd
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/ExactDecimal.cs
+@@ -0,0 +1,114 @@
++using System.Numerics;
++
++namespace LoanServicing.LoanDomain.Model;
++
++/// &lt;summary&gt;
++/// Exact decimal arithmetic on top of &lt;see cref="decimal"/&gt;. Products and sums are computed on the
++/// unscaled integers as &lt;see cref="BigInteger"/&gt; and rounded once, so nothing is rounded silently.
++/// A result that does not fit in 96 bits throws &lt;see cref="OverflowException"/&gt;.
++/// &lt;/summary&gt;
++internal static class ExactDecimal
++{
++    private const int MaxScale = 28;
++    private static readonly BigInteger MaxMagnitude = (BigInteger.One &lt;&lt; 96) - 1;
++
++    internal static (BigInteger Unscaled, int Scale) Decompose(decimal value)
++    {
++        int[] bits = decimal.GetBits(value);
++        BigInteger magnitude = ((BigInteger)(uint)bits[2] &lt;&lt; 64) | ((BigInteger)(uint)bits[1] &lt;&lt; 32) | (uint)bits[0];
++        int scale = (bits[3] &gt;&gt; 16) &amp; 0xFF;
++        return (bits[3] &lt; 0 ? -magnitude : magnitude, scale);
++    }
++
++    internal static decimal Compose(BigInteger unscaled, int scale)
++    {
++        if (scale is &lt; 0 or &gt; MaxScale)
++        {
++            throw new OverflowException("Scale " + scale + " is outside the range of decimal");
++        }
++
++        BigInteger magnitude = BigInteger.Abs(unscaled);
++        if (magnitude &gt; MaxMagnitude)
++        {
++            throw new OverflowException("Value is too large for decimal");
++        }
++
++        return new decimal(
++            (int)(uint)(magnitude &amp; uint.MaxValue),
++            (int)(uint)((magnitude &gt;&gt; 32) &amp; uint.MaxValue),
++            (int)(uint)((magnitude &gt;&gt; 64) &amp; uint.MaxValue),
++            unscaled.Sign &lt; 0,
++            (byte)scale);
++    }
++
++    /// &lt;summary&gt;Scale after removing trailing zeros (zero has scale 0), like BigDecimal.stripTrailingZeros().scale().&lt;/summary&gt;
++    internal static int StrippedScale(decimal value)
++    {
++        (BigInteger unscaled, int scale) = Decompose(value);
++        if (unscaled.IsZero)
++        {
++            return 0;
++        }
++
++        while (scale &gt; 0 &amp;&amp; (unscaled % 10).IsZero)
++        {
++            unscaled /= 10;
++            scale--;
++        }
++
++        return scale;
++    }
++
++    internal static decimal SetScale(decimal value, int scale, RoundingMode mode)
++    {
++        (BigInteger unscaled, int current) = Decompose(value);
++        return Compose(Rescale(unscaled, current, scale, mode), scale);
++    }
++
++    internal static decimal Times(decimal left, decimal right, int scale, RoundingMode mode)
++    {
++        (BigInteger a, int scaleA) = Decompose(left);
++        (BigInteger b, int scaleB) = Decompose(right);
++        return Compose(Rescale(a * b, scaleA + scaleB, scale, mode), scale);
++    }
++
++    internal static decimal Add(decimal left, decimal right)
++    {
++        (BigInteger a, int scaleA) = Decompose(left);
++        (BigInteger b, int scaleB) = Decompose(right);
++        int scale = Math.Max(scaleA, scaleB);
++        BigInteger sum = (a * BigInteger.Pow(10, scale - scaleA)) + (b * BigInteger.Pow(10, scale - scaleB));
++        return Compose(sum, scale);
++    }
++
++    private static BigInteger Rescale(BigInteger unscaled, int current, int target, RoundingMode mode)
++    {
++        if (target &gt;= current)
++        {
++            return unscaled * BigInteger.Pow(10, target - current);
++        }
++
++        BigInteger divisor = BigInteger.Pow(10, current - target);
++        BigInteger quotient = BigInteger.DivRem(unscaled, divisor, out BigInteger remainder);
++        if (remainder.IsZero)
++        {
++            return quotient;
++        }
++
++        int sign = unscaled.Sign;
++        int half = (BigInteger.Abs(remainder) * 2).CompareTo(divisor);
++        bool away = mode switch
++        {
++            RoundingMode.Up =&gt; true,
++            RoundingMode.Down =&gt; false,
++            RoundingMode.Ceiling =&gt; sign &gt; 0,
++            RoundingMode.Floor =&gt; sign &lt; 0,
++            RoundingMode.HalfUp =&gt; half &gt;= 0,
++            RoundingMode.HalfDown =&gt; half &gt; 0,
++            RoundingMode.HalfEven =&gt; half &gt; 0 || (half == 0 &amp;&amp; !quotient.IsEven),
++            RoundingMode.Unnecessary =&gt; throw new ArithmeticException("Rounding necessary"),
++            _ =&gt; throw new ArgumentOutOfRangeException(nameof(mode)),
++        };
++        return away ? quotient + sign : quotient;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs
+new file mode 100644
+index 0000000..2a8339c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs
+@@ -0,0 +1,146 @@
++using LoanServicing.LoanDomain.Error;
++
++namespace LoanServicing.LoanDomain.Model;
++
++/// &lt;summary&gt;Loan aggregate. Immutable: every command returns a new instance (ADR-0005, ADR-0003, ADR-0006).&lt;/summary&gt;
++public sealed class Loan : IEquatable&lt;Loan&gt;
++{
++    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstanding, LoanState state)
++    {
++        ArgumentNullException.ThrowIfNull(id);
++        ArgumentNullException.ThrowIfNull(borrower);
++        ArgumentNullException.ThrowIfNull(principal);
++        ArgumentNullException.ThrowIfNull(outstandin</pre></div></div><h3>P3N</h3><div class="cols"><div class="col"><h4>graphify</h4><p>$1.72 · 5,632,522 tok · pass true · arch 0 · blind n/a</p><pre>diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 8604437..a89f01d 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -1,12 +1,13 @@
+-&lt;Project&gt;
+-  &lt;PropertyGroup&gt;
+-    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+-  &lt;/PropertyGroup&gt;
+-  &lt;ItemGroup&gt;
+-    &lt;PackageVersion Include="xunit" Version="2.9.3" /&gt;
+-    &lt;PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" /&gt;
+-    &lt;PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" /&gt;
+-    &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
+-    &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
+-  &lt;/ItemGroup&gt;
+-&lt;/Project&gt;
++&lt;Project&gt;
++  &lt;PropertyGroup&gt;
++    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
++  &lt;/PropertyGroup&gt;
++  &lt;ItemGroup&gt;
++    &lt;PackageVersion Include="xunit" Version="2.9.3" /&gt;
++    &lt;PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" /&gt;
++    &lt;PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" /&gt;
++    &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
++    &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
++    &lt;PackageVersion Include="FsCheck.Xunit" Version="3.6.0" /&gt;
++  &lt;/ItemGroup&gt;
++&lt;/Project&gt;
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index c731629..d18192e 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -1,4 +1,6 @@
+-&lt;Solution&gt;
+-  &lt;Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
+-  &lt;Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" /&gt;
+-&lt;/Solution&gt;
++&lt;Solution&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" /&gt;
++&lt;/Solution&gt;
+diff --git a/loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj b/loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj
+new file mode 100644
+index 0000000..974a8be
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj
+@@ -0,0 +1,8 @@
++&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
++  &lt;PropertyGroup&gt;
++    &lt;RootNamespace&gt;LoanServicing.LoanApplication&lt;/RootNamespace&gt;
++  &lt;/PropertyGroup&gt;
++  &lt;ItemGroup&gt;
++    &lt;ProjectReference Include="../LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
++  &lt;/ItemGroup&gt;
++&lt;/Project&gt;
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/IActivateLoan.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/IActivateLoan.cs
+new file mode 100644
+index 0000000..b8af435
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/IActivateLoan.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface IActivateLoan
++{
++    Loan Execute(Command command);
++
++    sealed record Command(LoanId LoanId)
++    {
++        public override string ToString() =&gt; "Command[loanId=" + LoanId + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/IApplyPayment.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/IApplyPayment.cs
+new file mode 100644
+index 0000000..d380f32
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/IApplyPayment.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface IApplyPayment
++{
++    PaymentApplication Execute(Command command);
++
++    sealed record Command(LoanId LoanId, PaymentId PaymentId, Money Amount)
++    {
++        public override string ToString() =&gt; "Command[loanId=" + LoanId + ", paymentId=" + PaymentId + ", amount=" + Amount + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/ICloseLoan.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/ICloseLoan.cs
+new file mode 100644
+index 0000000..20487d8
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/ICloseLoan.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface ICloseLoan
++{
++    Loan Execute(Command command);
++
++    sealed record Command(LoanId LoanId)
++    {
++        public override string ToString() =&gt; "Command[loanId=" + LoanId + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/IEvaluateDelinquency.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/IEvaluateDelinquency.cs
+new file mode 100644
+index 0000000..73d4d64
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/IEvaluateDelinquency.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface IEvaluateDelinquency
++{
++    Loan Execute(Command command);
++
++    sealed record Command(LoanId LoanId)
++    {
++        public override string ToString() =&gt; "Command[loanId=" + LoanId + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/IGetLoan.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/IGetLoan.cs
+new file mode 100644
+index 0000000..ba7077a
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/IGetLoan.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface IGetLoan
++{
++    Loan Execute(Command command);
++
++    sealed record Command(LoanId LoanId)
++    {
++        public override string ToString() =&gt; "Command[loanId=" + LoanId + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/In/IOriginateLoan.cs b/loan-service/src/LoanServicing.LoanApplication/Port/In/IOriginateLoan.cs
+new file mode 100644
+index 0000000..0360915
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/In/IOriginateLoan.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.In;
++
++public interface IOriginateLoan
++{
++    Loan Execute(Command command);
++
++    sealed record Command(BorrowerId Borrower, Money Principal, InterestRate Rate, Term Term, DateOnly FirstDue)
++    {
++        public override string ToString() =&gt; "Command[borrower=" + Borrower + ", principal=" + Principal + ", rate=" + Rate + ", term=" + Term + ", firstDue=" + FirstDue.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + "]";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/Out/IExchangeRates.cs b/loan-service/src/LoanServicing.LoanApplication/Port/Out/IExchangeRates.cs
+new file mode 100644
+index 0000000..9156f9c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/Out/IExchangeRates.cs
+@@ -0,0 +1,9 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.Out;
++
++/// &lt;summary&gt;Rate to convert one unit of &lt;c&gt;from&lt;/c&gt; into &lt;c&gt;to&lt;/c&gt; (ADR-0001). Null when none is available.&lt;/summary&gt;
++public interface IExchangeRates
++{
++    decimal? Rate(Currency from, Currency to);
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanEventPublisher.cs b/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanEventPublisher.cs
+new file mode 100644
+index 0000000..c7140b7
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanEventPublisher.cs
+@@ -0,0 +1,8 @@
++using LoanServicing.LoanDomain.Event;
++
++namespace LoanServicing.LoanApplication.Port.Out;
++
++public interface ILoanEventPublisher
++{
++    void Publish(IReadOnlyList&lt;LoanEvent&gt; events);
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanRepository.cs b/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanRepository.cs
+new file mode 100644
+index 0000000..be6e1f5
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/Out/ILoanRepository.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Port.Out;
++
++public interface ILoanRepository
++{
++    Loan? FindById(LoanId id);
++
++    void Save(Loan loan);
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/ActivateLoanService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/ActivateLoanService.cs
+new file mode 100644
+index 0000000..c687419
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/ActivateLoanService.cs
+@@ -0,0 +1,28 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++public sealed class ActivateLoanService : IActivateLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _clock;
++
++    public ActivateLoanService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider clock)
++    {
++        _repository = repository;
++        _publisher = publisher;
++        _clock = clock;
++    }
++
++    public Loan Execute(IActivateLoan.Command command)
++    {
++        Loan loan = LoanLookup.Load(_repository, command.LoanId);
++        loan.Activate(_clock.Today());
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/ApplyPaymentService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/ApplyPaymentService.cs
+new file mode 100644
+index 0000000..cc9804e
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/ApplyPaymentService.cs
+@@ -0,0 +1,57 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Error;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++public sealed class ApplyPaymentService : IApplyPayment
++{
++    /// &lt;summary&gt;Rounding for converted payments (ADR-0004: the application layer chooses it).&lt;/summary&gt;
++    private const RoundingMode ConversionRounding = RoundingMode.HalfEven;
++
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly IExchangeRates _rates;
++    private readonly TimeProvider _clock;
++
++    public ApplyPaymentService(ILoanRepository repository, ILoanEventPublisher publisher, IExchangeRates rates, TimeProvider clock)
++    {
++        _repository = repository;
++        _publisher = publisher;
++        _rates = rates;
++        _clock = clock;
++    }
++
++    public PaymentApplication Execute(IApplyPayment.Command command)
++    {
++        Loan loan = LoanLookup.Load(_repository, command.LoanId);
++        DateOnly today = _clock.Today();
++        PaymentApplication result;
++        try
++        {
++            result = loan.ApplyPayment(command.PaymentId, command.Amount, today);
++        }
++        catch (CurrencyMismatch)
++        {
++            // ADR-0001: the domain refuses, the application fetches a rate, converts and retries once.
++            Money? converted = ConvertToLoanCurrency(command.Amount, loan);
++            if (converted is null)
++            {
++                throw;
++            }
++
++            result = loan.ApplyPayment(command.PaymentId, converted, today);
++        }
++
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return result;
++    }
++
++    private Money? ConvertToLoanCurrency(Money amount, Loan loan)
++    {
++        decimal? rate = _rates.Rate(amount.Currency, loan.Principal.Currency);
++        return rate is null ? null : amount.ConvertTo(loan.Principal.Currency, rate.Value, ConversionRounding);
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/CloseLoanService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/CloseLoanService.cs
+new file mode 100644
+index 0000000..7fd64de
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/CloseLoanService.cs
+@@ -0,0 +1,28 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++public sealed class CloseLoanService : ICloseLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _clock;
++
++    public CloseLoanService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider clock)
++    {
++        _repository = repository;
++        _publisher = publisher;
++        _clock = clock;
++    }
++
++    public Loan Execute(ICloseLoan.Command command)
++    {
++        Loan loan = LoanLookup.Load(_repository, command.LoanId);
++        loan.Close(_clock.Today());
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/EvaluateDelinquencyService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/EvaluateDelinquencyService.cs
+new file mode 100644
+index 0000000..0156a4f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/EvaluateDelinquencyService.cs
+@@ -0,0 +1,32 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++using LoanServicing.LoanDomain.Service;
++
++namespace LoanServicing.LoanApplication.Service;
++
++/// &lt;summary&gt;Evaluates one loan per command: the repository has no "find all" (ADR-0010).&lt;/summary&gt;
++public sealed class EvaluateDelinquencyService : IEvaluateDelinquency
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _clock;
++    private readonly DelinquencyPolicy _policy;
++
++    public EvaluateDelinquencyService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider clock, DelinquencyPolicy policy)
++    {
++        _repository = repository;
++        _publisher = publisher;
++        _clock = clock;
++        _policy = policy;
++    }
++
++    public Loan Execute(IEvaluateDelinquency.Command command)
++    {
++        Loan loan = LoanLookup.Load(_repository, command.LoanId);
++        loan.EvaluateDelinquency(_clock.Today(), _policy);
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/GetLoanService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/GetLoanService.cs
+new file mode 100644
+index 0000000..8da778a
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/GetLoanService.cs
+@@ -0,0 +1,17 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++public sealed class GetLoanService : IGetLoan
++{
++    private readonly ILoanRepository _repository;
++
++    public GetLoanService(ILoanRepository repository)
++    {
++        _repository = repository;
++    }
++
++    public Loan Execute(IGetLoan.Command command) =&gt; LoanLookup.Load(_repository, command.LoanId);
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/LoanLookup.cs b/loan-service/src/LoanServicing.LoanApplication/Service/LoanLookup.cs
+new file mode 100644
+index 0000000..61bfb70
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/LoanLookup.cs
+@@ -0,0 +1,12 @@
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Error;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++/// &lt;summary&gt;Shared by the services: load a loan or fail with &lt;see cref="LoanNotFound"/&gt;.&lt;/summary&gt;
++internal static class LoanLookup
++{
++    internal static Loan Load(ILoanRepository repository, LoanId id) =&gt;
++        repository.FindById(id) ?? throw new LoanNotFound("Loan " + id + " not found");
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/OriginateLoanService.cs b/loan-service/src/LoanServicing.LoanApplication/Service/OriginateLoanService.cs
+new file mode 100644
+index 0000000..ec1de40
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/OriginateLoanService.cs
+@@ -0,0 +1,25 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Service;
++
++public sealed class OriginateLoanService : IOriginateLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++
++    public OriginateLoanService(ILoanRepository repository, ILoanEventPublisher publisher)
++    {
++        _repository = repository;
++        _publisher = publisher;
++    }
++
++    public Loan Execute(IOriginateLoan.Command command)
++    {
++        Loan loan = Loan.Originate(LoanId.NewId(), command.Borrower, command.Principal, command.Rate, command.Term, command.FirstDue);
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Service/TimeProviderExtensions.cs b/loan-service/src/LoanServicing.LoanApplication/Service/TimeProviderExtensions.cs
+new file mode 100644
+index 0000000..71b8e28
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Service/TimeProviderExtensions.cs
+@@ -0,0 +1,7 @@
++namespace LoanServicing.LoanApplication.Service;
++
++internal static class TimeProviderExtensions
++{
++    /// &lt;summary&gt;The date on the provider's clock in its own time zone, like LocalDate.now(clock).&lt;/summary&gt;
++    internal static DateOnly Today(this TimeProvider clock) =&gt; DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Event/LoanActivated.cs b/loan-service/src/LoanServicing.LoanDomain/Event/LoanActivated.cs
+new file mode 100644
+index 0000000..7816ab0
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Event/LoanActivated.cs
+@@ -0,0 +1,15 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanDomain.Event;
++
++public sealed record LoanActivated : LoanEvent
++{
++    public LoanActivated(LoanId loanId, DateOnly on) : base(loanId)
++    {
++        On = on;
++    }
++
++    public DateOnly On { get; }
++
++    public override string ToString() =&gt; "LoanActivated[loanId=" + LoanId + ", on=" + LoanState.Iso(On) + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Event/LoanClosed.cs b/loan-service/src/LoanServicing.LoanDomain/Event/LoanClosed.cs
+new file mode 100644
+index 0000000..ca09275
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Event/LoanClosed.cs
+@@ -0,0 +1,15 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanDomain.Event;
++
++public sealed record LoanClosed : LoanEvent
++{
++    public LoanClosed(LoanId loanId, DateOnly on) : base(loanId)
++    {
++        On = on;
++    }
++
++    public DateOnly On { get; }
++
++    public override string ToString() =&gt; "LoanClosed[loanId=" + LoanId + ", on=" + LoanState.Iso(On) + "]";
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Event/LoanCured.cs b/loan-service/src/LoanServicing.LoanDomain/Event/LoanCured.cs
+new file mode 100644
+index 0000000..a8b7c61
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanDomain/Event/LoanCured.cs
+@@ -0,0 +1,15 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanDomain.Event;
++
++public sealed record LoanCu</pre></div></div><h3>P4N</h3><div class="cols"><div class="col"><h4>graphify</h4><p>$3.08 · 12,609,793 tok · pass true · arch 0 · blind n/a</p><pre>diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 0428777..6f3d0a6 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -9,5 +9,9 @@
+     &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
+     &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
+     &lt;PackageVersion Include="FsCheck.Xunit" Version="3.6.0" /&gt;
++    &lt;PackageVersion Include="NSwag.MSBuild" Version="14.8.0" /&gt;
++    &lt;PackageVersion Include="NSubstitute" Version="5.3.0" /&gt;
++    &lt;PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" /&gt;
++    &lt;PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" /&gt;
+   &lt;/ItemGroup&gt;
+ &lt;/Project&gt;
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 40f2173..67570d2 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -1,6 +1,10 @@
+-&lt;Solution&gt;
+-  &lt;Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
+-  &lt;Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" /&gt;
+-  &lt;Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" /&gt;
+-  &lt;Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" /&gt;
+-&lt;/Solution&gt;
++&lt;Solution&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" /&gt;
++&lt;/Solution&gt;
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+new file mode 100644
+index 0000000..180e1d4
+--- /dev/null
++++ b/contracts/openapi/loan-api.yaml
+@@ -0,0 +1,373 @@
++openapi: 3.0.3
++info:
++  title: Loan Servicing API
++  version: 1.0.0
++  description: |
++    Contract for the loan service (ADR-0013). This file is the source of truth: the server
++    interfaces and DTOs are generated from it. Errors are RFC 9457 Problem Details (ADR-0014).
++servers:
++  - url: http://localhost:8080
++tags:
++  - name: loans
++    description: Loan lifecycle
++  - name: payments
++    description: Payments on a loan
++  - name: delinquency-runs
++    description: Delinquency evaluation
++paths:
++  /v1/loans:
++    post:
++      tags: [loans]
++      operationId: originateLoan
++      summary: Originate a loan (draft)
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/OriginateLoanRequest'
++      responses:
++        '201':
++          description: Loan created
++          headers:
++            Location:
++              description: URL of the new loan
++              schema:
++                type: string
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}:
++    get:
++      tags: [loans]
++      operationId: getLoan
++      summary: Get a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/schedule:
++    get:
++      tags: [loans]
++      operationId: getLoanSchedule
++      summary: Get the repayment schedule of a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The schedule
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/LoanSchedule'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/activation:
++    post:
++      tags: [loans]
++      operationId: activateLoan
++      summary: Activate a draft loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The activated loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/payments:
++    post:
++      tags: [payments]
++      operationId: applyPayment
++      summary: Apply a payment to a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/PaymentRequest'
++      responses:
++        '200':
++          description: How the payment was applied
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/PaymentResult'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/closure:
++    post:
++      tags: [loans]
++      operationId: closeLoan
++      summary: Close a paid-in-full loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The closed loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/delinquency-runs:
++    post:
++      tags: [delinquency-runs]
++      operationId: runDelinquencyEvaluation
++      summary: Evaluate delinquency of one loan
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/DelinquencyRunRequest'
++      responses:
++        '202':
++          description: Evaluation accepted; the loan as evaluated
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++components:
++  parameters:
++    LoanId:
++      name: loanId
++      in: path
++      required: true
++      description: Loan id, a UUID version 7
++      schema:
++        type: string
++        format: uuid
++    IdempotencyKeyRequired:
++      name: Idempotency-Key
++      in: header
++      required: true
++      description: Client-chosen key; a replay with the same body returns the first response (ADR-0015)
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++    IdempotencyKeyOptional:
++      name: Idempotency-Key
++      in: header
++      required: false
++      description: Client-chosen key; a replay with the same body returns the first response (ADR-0015)
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++  responses:
++    Problem:
++      description: RFC 9457 Problem Details
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/Problem'
++  schemas:
++    Money:
++      type: object
++      required: [amount, currency]
++      properties:
++        amount:
++          type: string
++          description: Decimal string, never a JSON number. Bounded so exponents are impossible.
++          pattern: '^-?[0-9]{1,15}(\.[0-9]{1,18})?$'
++          example: '1250.00'
++        currency:
++          type: string
++          description: ISO 4217 code
++          pattern: '^[A-Z]{3}$'
++          example: EUR
++    OriginateLoanRequest:
++      type: object
++      required: [borrowerId, principal, annualInterestRatePercent, termMonths, firstDueDate]
++      properties:
++        borrowerId:
++          type: string
++          format: uuid
++        principal:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: string
++          description: Nominal annual rate in percent, 0 to 100
++          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
++          example: '12.5'
++        termMonths:
++          type: integer
++          format: int32
++          minimum: 1
++          maximum: 360
++        firstDueDate:
++          type: string
++          format: date
++    LoanState:
++      type: string
++      enum: [DRAFT, ACTIVE, DELINQUENT, PAID_IN_FULL, CLOSED]
++    Loan:
++      type: object
++      required: [id, borrowerId, state, principal, outstanding, annualInterestRatePercent, termMonths]
++      properties:
++        id:
++          type: string
++          format: uuid
++        borrowerId:
++          type: string
++          format: uuid
++        state:
++          $ref: '#/components/schemas/LoanState'
++        principal:
++          $ref: '#/components/schemas/Money'
++        outstanding:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: string
++        termMonths:
++          type: integer
++          format: int32
++        daysPastDue:
++          type: integer
++          format: int32
++          description: Present only while the loan is delinquent
++    Installment:
++      type: object
++      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, settled]
++      properties:
++        number:
++          type: integer
++          format: int32
++        dueDate:
++          type: string
++          format: date
++        principalDue:
++          $ref: '#/components/schemas/Money'
++        interestDue:
++          $ref: '#/components/schemas/Money'
++        principalPaid:
++          $ref: '#/components/schemas/Money'
++        interestPaid:
++          $ref: '#/components/schemas/Money'
++        settled:
++          type: boolean
++    LoanSchedule:
++      type: object
++      required: [loanId, installments]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++        installments:
++          type: array
++          items:
++            $ref: '#/components/schemas/Installment'
++    PaymentRequest:
++      type: object
++      required: [amount]
++      properties:
++        amount:
++          $ref: '#/components/schemas/Money'
++    InstallmentAllocation:
++      type: object
++      required: [installmentNumber, interest, principal]
++      properties:
++        installmentNumber:
++          type: integer
++          format: int32
++        interest:
++          $ref: '#/components/schemas/Money'
++        principal:
++          $ref: '#/components/schemas/Money'
++    PaymentResult:
++      type: object
++      required: [paymentId, applied, excess, lines]
++      properties:
++        paymentId:
++          type: string
++          format: uuid
++        applied:
++          $ref: '#/components/schemas/Money'
++        excess:
++          $ref: '#/components/schemas/Money'
++        lines:
++          type: array
++          items:
++            $ref: '#/components/schemas/InstallmentAllocation'
++    DelinquencyRunRequest:
++      type: object
++      required: [loanId]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++    Problem:
++      type: object
++      description: RFC 9457 Problem Details with a stable `code` extension member
++      required: [type, title, status, code]
++      properties:
++        type:
++          type: string
++          example: /problems/loan-not-found
++        title:
++          type: string
++        status:
++          type: integer
++          format: int32
++        detail:
++          type: string
++        instance:
++          type: string
++        code:
++          type: string
++          example: loan-not-found
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/CodeGen/.keep b/loan-service/src/LoanServicing.LoanAdapterWeb/CodeGen/.keep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/CodeGen/Class.liquid b/loan-service/src/LoanServicing.LoanAdapterWeb/CodeGen/Class.liquid
+new file mode 100644
+index 0000000..c601d0a
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/CodeGen/Class.liquid
+@@ -0,0 +1,113 @@
++{%- if HasDescription -%}
++/// &lt;summary&gt;
++/// {{ Description | csharpdocs }}
++/// &lt;/summary&gt;
++{%- endif -%}
++{%- if HasDiscriminator -%}
++{%- if UseSystemTextJson -%}
++{%- if UseSystemTextJsonPolymorphicSerialization -%}
++[System.Text.Json.Serialization.JsonPolymorphic(TypeDiscriminatorPropertyName = "{{ Discriminator }}")]
++{%- else -%}
++[JsonInheritanceConverter(typeof({{ ClassName }}), "{{ Discriminator }}")]
++{%- endif -%}
++{%- else -%}
++[Newtonsoft.Json.JsonConverter(typeof(JsonInheritanceConverter), "{{ Discriminator }}")]
++{%- endif -%}
++{%- for derivedClass in DerivedClasses -%}
++{%- if derivedClass.IsAbstract != true -%}
++{%- if UseSystemTextJson and UseSystemTextJsonPolymorphicSerialization -%}
++[System.Text.Json.Serialization.JsonDerivedType(typeof({{ derivedClass.ClassName }}), typeDiscriminator: "{{ derivedClass.Discriminator }}")]
++{%- else -%}
++[JsonInheritanceAttribute("{{ derivedClass.Discriminator }}", typeof({{ derivedClass.ClassName }}))]
++{%- endif -%}
++{%- endif -%}
++{%- endfor -%}
++{%- endif -%}
++[System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "{{ ToolchainVersion }}")]
++{%- if IsDeprecated -%}
++[System.Obsolete{% if HasDeprecatedMessage %}({{ DeprecatedMessage | literal }}){% endif %}]
++{% endif -%}
++{%- template Class.Annotations %}
++{{ TypeAccessModifier }} {% if IsAbstract %}abstract {% endif %}partial {{ ClassType }} {{ClassName}} {%- template Class.Inheritance %}
++{
++{%- if IsTuple -%}
++    public {{ ClassName }}({%- for tupleType in TupleTypes %}{{ tupleType }} item{{ forloop.index }}{%- if forloop.last == false %}, {% endif %}{% endfor %}) : base({%- for tupleType in TupleTypes %}item{{ forloop.index }}{%- if forloop.last == false %}, {% endif %}{% endfor %})
++    {
++    }
++
++{%- endif -%}
++{%- if RenderInpc or RenderPrism -%}
++{%- for property in Properties -%}
++    private {{ property.Type }} {{ property.FieldName }}{%- if property.HasDefaultValue %} = {{ property.DefaultValue }}{% elsif GenerateNullableReferenceTypes %} = default!{%- endif %};
++{%- endfor -%}
++
++{%- endif -%}
++    {% template Class.Constructor %}
++{%- if RenderRecord -%}
++    {% template Class.Constructor.Record %}
++{%- endif %}
++{%- for property in Properties -%}
++{%-   if property.HasDescription -%}
++    /// &lt;summary&gt;
++    /// {{ property.Description | csharpdocs }}
++    /// &lt;/summary&gt;
++{%-   endif -%}
++{%- if UseSystemTextJson -%}
++    [System.Text.Json.Serialization.JsonPropertyName("{{ property.Name }}")]
++{%- else -%}
++    [Newtonsoft.Json.JsonProperty("{{ property.Name }}", Required = {{ property.JsonPropertyRequiredCode }}{% if property.IsStringEnumArray %}, ItemConverterType = typeof(Newtonsoft.Json.Converters.StringEnumConverter){% endif %})]
++{%- endif -%}
++{%-   if property.IsRequired -%}
++    [System.ComponentModel.DataAnnotations.Required{% if property.AllowEmptyStrings %}(AllowEmptyStrings = true){% endif %}]
++{%-   endif -%}
++{%-   if property.RenderRangeAttribute -%}
++    {%-   if property.RangeType -%}
++    [System.ComponentModel.DataAnnotations.Range(typeof({{ property.RangeType }}), "{{ property.RangeMinimumValue }}", "{{ property.RangeMaximumValue }}")]
++    {%-   else -%}
++    [System.ComponentModel.DataAnnotations.Range({{ property.RangeMinimumValue }}, {{ property.RangeMaximumValue }})]
++    {%-   endif -%}
++{%-   endif -%}
++{%-   if property.RenderStringLengthAttribute -%}
++    [System.ComponentModel.DataAnnotations.StringLength({{ property.StringLengthMaximumValue }}{% if property.StringLengthMinimumValue &gt; 0 %}, MinimumLength = {{ property.StringLengthMinimumValue }}{% endif %})]
++{%-   endif -%}
++{%-   if property.RenderMinLengthAttribute -%}
++    [System.ComponentModel.DataAnnotations.MinLength({{ property.MinLengthAttribute }})]
++{%-   endif -%}
++{%-   if property.RenderMaxLengthAttribute -%}
++    [System.ComponentModel.DataAnnotations.MaxLength({{ property.MaxLengthAttribute }})]
++{%-   endif -%}
++{%-   if property.RenderRegularExpressionAttribute -%}
++    [LoanServicing.LoanAdapterWeb.ContractPattern(@"{{ property.RegularExpressionValue }}")]
++{%-   endif -%}
++{%-   if property.IsStringEnum -%}
++{%-     if UseSystemTextJson -%}
++    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter&lt;{{ property.Type | rtrimquestionmark }}&gt;))]
++{%-     else -%}
++    [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
++{%-     endif -%}
++{%-  endif -%}
++{%-   if property.IsDate and UseDateFormatConverter -%}
++{%-     if UseSystemTextJson -%}
++    [System.Text.Json.Serialization.JsonConverter(typeof(DateFormatConverter))]
++{%-     else -%}
++    [Newtonsoft.Json.JsonConverter(typeof(DateFormatConverter))]
++{%-     endif -%}
++{%-   endif -%}
++{%-   if property.IsDeprecated -%}
++    [System.Obsolete{% if property.HasDeprecatedMessage %}({{ property.DeprecatedMessage | literal }}){% endif %}]
++{%-   endif -%}
++{%-   for attribute in property.AdditionalAttributes -%}
++    {{ attribute }}
++{%-   endfor -%}
++    {%- template Class.Property.Annotations %}
++    public {{ property.Type | rtrimquestionmark }}? {{ property.PropertyName }} { get; set; }
++{%- endfor -%}
++{%- if GenerateJsonMethods -%}
++    {% template Class.ToJson %}
++    {% template Class.FromJson %}
++{%- endif -%}
++{%- if RenderInpc -%}
++    {% template Class.Inpc %}
++{%- endif -%}
++    {% template Class.Body %}
++}
+\ No newline at end of file
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/ContractFilter.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/ContractFilter.cs
+new file mode 100644
+index 0000000..86c1b13
+--- /dev/null
++++</pre></div></div><h3>P5N</h3><div class="cols"><div class="col"><h4>graphify</h4><p>$3.13 · 11,553,594 tok · pass false · arch 0 · blind n/a</p><pre>diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 6f3d0a6..47aaa28 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -13,5 +13,11 @@
+     &lt;PackageVersion Include="NSubstitute" Version="5.3.0" /&gt;
+     &lt;PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" /&gt;
+     &lt;PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" /&gt;
++    &lt;PackageVersion Include="Npgsql" Version="10.0.4" /&gt;
++    &lt;PackageVersion Include="dbup-postgresql" Version="7.0.1" /&gt;
++    &lt;PackageVersion Include="Confluent.Kafka" Version="2.16.0" /&gt;
++    &lt;PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" /&gt;
++    &lt;PackageVersion Include="Testcontainers.Kafka" Version="4.17.0" /&gt;
++    &lt;PackageVersion Include="JsonSchema.Net" Version="7.4.0" /&gt;
+   &lt;/ItemGroup&gt;
+ &lt;/Project&gt;
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 60fcb15..5f28a6e 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -7,4 +7,8 @@
+   &lt;Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" /&gt;
+   &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" /&gt;
+   &lt;Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" /&gt;
++  &lt;Project Path="loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj" /&gt;
++  &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj" /&gt;
+ &lt;/Solution&gt;
+diff --git a/contracts/events/loan/LoanActivated.v1.json b/contracts/events/loan/LoanActivated.v1.json
+new file mode 100644
+index 0000000..7c00196
+--- /dev/null
++++ b/contracts/events/loan/LoanActivated.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanActivated.v1.json",
++  "title": "loan.LoanActivated.v1",
++  "description": "A draft loan became active.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanClosed.v1.json b/contracts/events/loan/LoanClosed.v1.json
+new file mode 100644
+index 0000000..6d73d09
+--- /dev/null
++++ b/contracts/events/loan/LoanClosed.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanClosed.v1.json",
++  "title": "loan.LoanClosed.v1",
++  "description": "A paid-in-full loan was closed.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanCured.v1.json b/contracts/events/loan/LoanCured.v1.json
+new file mode 100644
+index 0000000..a54ae22
+--- /dev/null
++++ b/contracts/events/loan/LoanCured.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanCured.v1.json",
++  "title": "loan.LoanCured.v1",
++  "description": "A delinquent loan is no longer past due.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanDelinquent.v1.json b/contracts/events/loan/LoanDelinquent.v1.json
+new file mode 100644
+index 0000000..ba27cea
+--- /dev/null
++++ b/contracts/events/loan/LoanDelinquent.v1.json
+@@ -0,0 +1,25 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanDelinquent.v1.json",
++  "title": "loan.LoanDelinquent.v1",
++  "description": "An active loan passed the delinquency threshold.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on", "daysPastDue"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" },
++    "daysPastDue": { "type": "integer", "minimum": 0 }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanOriginated.v1.json b/contracts/events/loan/LoanOriginated.v1.json
+new file mode 100644
+index 0000000..baf3d9c
+--- /dev/null
++++ b/contracts/events/loan/LoanOriginated.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanOriginated.v1.json",
++  "title": "loan.LoanOriginated.v1",
++  "description": "A draft loan was created.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "borrowerId", "principal", "annualInterestRatePercent", "termMonths", "firstDueDate"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "borrowerId": { "type": "string", "format": "uuid" },
++    "principal": { "$ref": "#/$defs/money" },
++    "annualInterestRatePercent": { "type": "string", "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$" },
++    "termMonths": { "type": "integer", "minimum": 1, "maximum": 360 },
++    "firstDueDate": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanPaidInFull.v1.json b/contracts/events/loan/LoanPaidInFull.v1.json
+new file mode 100644
+index 0000000..8bdefb1
+--- /dev/null
++++ b/contracts/events/loan/LoanPaidInFull.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanPaidInFull.v1.json",
++  "title": "loan.LoanPaidInFull.v1",
++  "description": "The schedule is fully settled.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/PaymentApplied.v1.json b/contracts/events/loan/PaymentApplied.v1.json
+new file mode 100644
+index 0000000..abfbaf0
+--- /dev/null
++++ b/contracts/events/loan/PaymentApplied.v1.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentApplied.v1.json",
++  "title": "loan.PaymentApplied.v1",
++  "description": "A payment was applied to the schedule.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "paymentId", "applied", "excess", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "applied": { "$ref": "#/$defs/money" },
++    "excess": { "$ref": "#/$defs/money" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+index 180e1d4..fd10f93 100644
+--- a/contracts/openapi/loan-api.yaml
++++ b/contracts/openapi/loan-api.yaml
+@@ -179,6 +179,8 @@ paths:
+           $ref: '#/components/responses/Problem'
+         '404':
+           $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
+         '422':
+           $ref: '#/components/responses/Problem'
+ components:
+@@ -242,8 +244,8 @@ components:
+           $ref: '#/components/schemas/Money'
+         annualInterestRatePercent:
+           type: string
+-          description: Nominal annual rate in percent, 0 to 100
+-          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
++          description: Nominal annual rate in percent, 0 to 100, at most 4 decimals (the stored precision)
++          pattern: '^[0-9]{1,3}(\.[0-9]{1,4})?$'
+           example: '12.5'
+         termMonths:
+           type: integer
+diff --git a/infra/docker/compose.yaml b/infra/docker/compose.yaml
+new file mode 100644
+index 0000000..6fadae4
+--- /dev/null
++++ b/infra/docker/compose.yaml
+@@ -0,0 +1,37 @@
++# Local dependencies for the loan service (P5): Postgres 16 and Kafka 3.8 (KRaft, single node).
++services:
++  postgres:
++    image: postgres:16-alpine
++    environment:
++      POSTGRES_DB: loans
++      POSTGRES_USER: loan
++      POSTGRES_PASSWORD: loan
++    ports:
++      - "5432:5432"
++    healthcheck:
++      test: ["CMD-SHELL", "pg_isready -U loan -d loans"]
++      interval: 5s
++      timeout: 3s
++      retries: 10
++
++  kafka:
++    image: apache/kafka:3.8.0
++    ports:
++      - "9092:9092"
++    environment:
++      KAFKA_NODE_ID: 1
++      KAFKA_PROCESS_ROLES: broker,controller
++      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
++      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
++      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
++      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
++      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
++      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
++      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
++    healthcheck:
++      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 &gt;/dev/null 2&gt;&amp;1"]
++      interval: 10s
++      timeout: 10s
++      retries: 10
+diff --git a/infra/docker/db/migrations/loan/V001__loans.sql b/infra/docker/db/migrations/loan/V001__loans.sql
+new file mode 100644
+index 0000000..67ec69b
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V001__loans.sql
+@@ -0,0 +1,25 @@
++CREATE TABLE loans (
++    id               uuid          PRIMARY KEY,
++    borrower_id      uuid          NOT NULL,
++    principal_amount numeric(19,4) NOT NULL,
++    currency         char(3)       NOT NULL,
++    annual_rate      numeric(7,4)  NOT NULL,
++    term_months      int           NOT NULL,
++    state            text          NOT NULL,
++    state_since      date,
++    days_past_due    int,
++    version          bigint        NOT NULL,
++    created_at       timestamptz   NOT NULL,
++    updated_at       timestamptz   NOT NULL
++);
++
++CREATE TABLE installments (
++    loan_id        uuid          NOT NULL REFERENCES loans (id),
++    number         int           NOT NULL,
++    due_date       date          NOT NULL,
++    principal_due  numeric(19,4) NOT NULL,
++    interest_due   numeric(19,4) NOT NULL,
++    principal_paid numeric(19,4) NOT NULL,
++    interest_paid  numeric(19,4) NOT NULL,
++    PRIMARY KEY (loan_id, number)
++);
+diff --git a/infra/docker/db/migrations/loan/V002__outbox.sql b/infra/docker/db/migrations/loan/V002__outbox.sql
+new file mode 100644
+index 0000000..5a4096f
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V002__outbox.sql
+@@ -0,0 +1,14 @@
++CREATE TABLE outbox (
++    id             uuid        PRIMARY KEY,
++    aggregate_type text        NOT NULL,
++    aggregate_id   uuid        NOT NULL,
++    event_type     text        NOT NULL,
++    payload        jsonb       NOT NULL,
++    headers        jsonb       NOT NULL DEFAULT '{}'::jsonb,
++    occurred_at    timestamptz NOT NULL,
++    published_at   timestamptz,
++    attempts       int         NOT NULL DEFAULT 0
++);
++
++CREATE INDEX outbox_unpublished ON outbox (occurred_at) WHERE published_at IS NULL;
++CREATE INDEX outbox_published ON outbox (published_at) WHERE published_at IS NOT NULL;
+diff --git a/infra/docker/db/migrations/loan/V003__idempotency.sql b/infra/docker/db/migrations/loan/V003__idempotency.sql
+new file mode 100644
+index 0000000..fd4c586
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V003__idempotency.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE idempotency_keys (
++    key             text        PRIMARY KEY,
++    request_hash    text        NOT NULL,
++    response_status int         NOT NULL,
++    response_body   jsonb       NOT NULL,
++    created_at      timestamptz NOT NULL
++);
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs
+new file mode 100644
+index 0000000..7e2f070
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs
+@@ -0,0 +1,51 @@
++using System.Text.Encodings.Web;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// &lt;summary&gt;
++/// Builds the CloudEvents-attribute JSON envelope (ADR-0021) from an outbox row. The envelope &lt;c&gt;id&lt;/c&gt; is the row id,
++/// so a redelivery after a crash carries the same &lt;c&gt;id&lt;/c&gt; and consumers can drop the duplicate (ADR-0024).
++/// &lt;/summary&gt;
++public sealed class EventEnvelopeSerializer
++{
++    internal const string Source = "/loan-service";
++    internal const string SchemaBase = "https://schemas.loan-servicing.example/events/loan/";
++
++    private static readonly JsonSerializerOptions Options = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
++
++    public string Serialize(OutboxMessage message)
++    {
++        ArgumentNullException.ThrowIfNull(message);
++        JsonNode? data;
++        try
++        {
++            data = JsonNode.Parse(message.Payload);
++        }
++        catch (JsonException e)
++        {
++            throw new InvalidOperationException("Outbox row " + message.Id + " has an unreadable payload", e);
++        }
++
++        var envelope = new JsonObject
++        {
++            ["id"] = message.Id.ToString(),
++            ["type"] = message.EventType,
++            ["source"] = Source,
++            ["subject"] = message.AggregateId.ToString(),
++            ["time"] = InstantText.Format(message.OccurredAt),
++            ["dataschema"] = SchemaBase + SchemaFile(message.EventType),
++            ["data"] = data,
++        };
++        return envelope.ToJsonString(Options);
++    }
++
++    /// &lt;summary&gt;&lt;c&gt;loan.PaymentApplied.v1&lt;/c&gt; is described by &lt;c&gt;PaymentApplied.v1.json&lt;/c&gt;.&lt;/summary&gt;
++    internal static string SchemaFile(string eventType)
++    {
++        int dot = eventType.IndexOf('.', StringComparison.Ordinal);
++        return eventType[(dot + 1)..] + ".json";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs
+new file mode 100644
+index 0000000..6fb1982
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs
+@@ -0,0 +1,7 @@
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// &lt;summary&gt;Sends one record and returns only once the broker has acknowledged it.&lt;/summary&gt;
++public interface IEventSender
++{
++    void Send(string topic, string key, string value);
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs
+new file mode 100644
+index 0000000..a3a6993
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs
+@@ -0,0 +1,23 @@
++using System.Globalization;
++using System.Text;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// &lt;summary&gt;Formats a time like Java's &lt;c&gt;Instant.toString()&lt;/c&gt;: ISO-8601 in UTC, the fraction in groups of three digits.&lt;/summary&gt;
++internal static class InstantText
++{
++    internal static string Format(DateTimeOffset time)
++    {
++        DateTime utc = time.UtcDateTime;
++        var text = new StringBuilder(utc.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture));
++        long nanos = (utc.Ticks % TimeSpan.TicksPerSecond) * 100;
++        if (nanos != 0)
++        {
++            string digits = nanos.ToString("D9", CultureInfo.InvariantCulture);
++            int length = nanos % 1_000_000 == 0 ? 3 : nanos % 1_000 == 0 ? 6 : 9;
++            text.Append('.').Append(digits, 0, length);
++        }
++
++        return text.Append('Z').ToString();
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs
+new file mode 100644
+index 0000000..0e28af3
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs
+@@ -0,0 +1,22 @@
++using Confluent.Kafka;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// &lt;summary&gt;Waits for the ack (&lt;c&gt;acks=all&lt;/c&gt; comes from the producer settings, ADR-0020).&lt;/summary&gt;
++public sealed class KafkaEventSender : IEventSender
++{
++    private static readonly TimeSpan AckTimeout = TimeSpan.FromSeconds(15);
++
++    private readonly IProducer&lt;string, string&gt; _producer;
++
++    public KafkaEventSender(IProducer&lt;string, string&gt; producer)
++    {
++        _producer = producer;
++    }
++
++    public void Send(string topic, string key, string value) =&gt;
++        _producer.ProduceAsync(topic, new Message&lt;string, string&gt; { Key = key, Value = value })
++            .WaitAsync(AckTimeout)
++            .GetAwaiter()
++            .GetResult();
++}
+diff --git a/loan-service/src/Lo</pre></div></div><h3>P6N</h3><div class="cols"><div class="col"><h4>graphify</h4><p>$11.27 · 38,709,488 tok · pass true · arch 0 · blind n/a</p><pre>diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 47aaa28..ae82704 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -1,23 +1,25 @@
+-&lt;Project&gt;
+-  &lt;PropertyGroup&gt;
+-    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+-  &lt;/PropertyGroup&gt;
+-  &lt;ItemGroup&gt;
+-    &lt;PackageVersion Include="xunit" Version="2.9.3" /&gt;
+-    &lt;PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" /&gt;
+-    &lt;PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" /&gt;
+-    &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
+-    &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
+-    &lt;PackageVersion Include="FsCheck.Xunit" Version="3.6.0" /&gt;
+-    &lt;PackageVersion Include="NSwag.MSBuild" Version="14.8.0" /&gt;
+-    &lt;PackageVersion Include="NSubstitute" Version="5.3.0" /&gt;
+-    &lt;PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" /&gt;
+-    &lt;PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" /&gt;
+-    &lt;PackageVersion Include="Npgsql" Version="10.0.4" /&gt;
+-    &lt;PackageVersion Include="dbup-postgresql" Version="7.0.1" /&gt;
+-    &lt;PackageVersion Include="Confluent.Kafka" Version="2.16.0" /&gt;
+-    &lt;PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" /&gt;
+-    &lt;PackageVersion Include="Testcontainers.Kafka" Version="4.17.0" /&gt;
+-    &lt;PackageVersion Include="JsonSchema.Net" Version="7.4.0" /&gt;
+-  &lt;/ItemGroup&gt;
+-&lt;/Project&gt;
++&lt;Project&gt;
++  &lt;PropertyGroup&gt;
++    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
++  &lt;/PropertyGroup&gt;
++  &lt;ItemGroup&gt;
++    &lt;PackageVersion Include="xunit" Version="2.9.3" /&gt;
++    &lt;PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" /&gt;
++    &lt;PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" /&gt;
++    &lt;PackageVersion Include="FluentAssertions" Version="7.2.2" /&gt;
++    &lt;PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /&gt;
++    &lt;PackageVersion Include="FsCheck.Xunit" Version="3.6.0" /&gt;
++    &lt;PackageVersion Include="NSwag.MSBuild" Version="14.8.0" /&gt;
++    &lt;PackageVersion Include="NSubstitute" Version="5.3.0" /&gt;
++    &lt;PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" /&gt;
++    &lt;PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" /&gt;
++    &lt;PackageVersion Include="Npgsql" Version="10.0.4" /&gt;
++    &lt;PackageVersion Include="dbup-postgresql" Version="7.0.1" /&gt;
++    &lt;PackageVersion Include="Confluent.Kafka" Version="2.16.0" /&gt;
++    &lt;PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" /&gt;
++    &lt;PackageVersion Include="Testcontainers.Kafka" Version="4.17.0" /&gt;
++    &lt;PackageVersion Include="JsonSchema.Net" Version="7.4.0" /&gt;
++    &lt;PackageVersion Include="PactNet" Version="5.1.0" /&gt;
++    &lt;PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" /&gt;
++  &lt;/ItemGroup&gt;
++&lt;/Project&gt;
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 5f28a6e..a81aac5 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -11,4 +11,17 @@
+   &lt;Project Path="loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" /&gt;
+   &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj" /&gt;
+   &lt;Project Path="loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsDomain/LoanServicing.PaymentsDomain.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsApplication/LoanServicing.PaymentsApplication.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsDomain.Tests/LoanServicing.PaymentsDomain.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsApplication.Tests/LoanServicing.PaymentsApplication.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsAdapterWeb/LoanServicing.PaymentsAdapterWeb.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsAdapterWeb.Tests/LoanServicing.PaymentsAdapterWeb.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsAdapterPersistence/LoanServicing.PaymentsAdapterPersistence.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsAdapterPersistence.Tests/LoanServicing.PaymentsAdapterPersistence.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsAdapterMessaging/LoanServicing.PaymentsAdapterMessaging.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsAdapterMessaging.Tests/LoanServicing.PaymentsAdapterMessaging.Tests.csproj" /&gt;
++  &lt;Project Path="payments-service/src/LoanServicing.PaymentsBootstrap/LoanServicing.PaymentsBootstrap.csproj" /&gt;
++  &lt;Project Path="payments-service/tests/LoanServicing.PaymentsBootstrap.Tests/LoanServicing.PaymentsBootstrap.Tests.csproj" /&gt;
++  &lt;Project Path="system-tests/tests/LoanServicing.SystemTests/LoanServicing.SystemTests.csproj" /&gt;
+ &lt;/Solution&gt;
+diff --git a/contracts/events/loan/PaymentAppliedToLoan.v1.json b/contracts/events/loan/PaymentAppliedToLoan.v1.json
+new file mode 100644
+index 0000000..51098c1
+--- /dev/null
++++ b/contracts/events/loan/PaymentAppliedToLoan.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentAppliedToLoan.v1.json",
++  "title": "loan.PaymentAppliedToLoan.v1",
++  "description": "Reply to ApplyPaymentToLoan: the payment was applied; excess is what the loan could not take.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["sagaId", "commandId", "paymentId", "loanId", "applied", "excess"],
++  "properties": {
++    "sagaId": { "type": "string", "format": "uuid" },
++    "commandId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "applied": { "$ref": "#/$defs/money" },
++    "excess": { "$ref": "#/$defs/money" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/PaymentRejectedByLoan.v1.json b/contracts/events/loan/PaymentRejectedByLoan.v1.json
+new file mode 100644
+index 0000000..564aa25
+--- /dev/null
++++ b/contracts/events/loan/PaymentRejectedByLoan.v1.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentRejectedByLoan.v1.json",
++  "title": "loan.PaymentRejectedByLoan.v1",
++  "description": "Reply to ApplyPaymentToLoan: the loan refused the payment; nothing was applied.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["sagaId", "commandId", "paymentId", "loanId", "reason"],
++  "properties": {
++    "sagaId": { "type": "string", "format": "uuid" },
++    "commandId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "reason": { "enum": ["LOAN_CLOSED", "CURRENCY_MISMATCH", "NOT_FOUND"] }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/payments/ApplyPaymentToLoan.v1.json b/contracts/events/payments/ApplyPaymentToLoan.v1.json
+new file mode 100644
+index 0000000..e572d1a
+--- /dev/null
++++ b/contracts/events/payments/ApplyPaymentToLoan.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/payments/ApplyPaymentToLoan.v1.json",
++  "title": "payments.ApplyPaymentToLoan.v1",
++  "description": "Command from the payment allocation saga. A resend carries the same commandId, which is the dedupe key.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["sagaId", "commandId", "paymentId", "loanId", "amount", "receivedOn"],
++  "properties": {
++    "sagaId": { "type": "string", "format": "uuid" },
++    "commandId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "amount": { "$ref": "#/$defs/money" },
++    "receivedOn": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/payments/PaymentCompleted.v1.json b/contracts/events/payments/PaymentCompleted.v1.json
+new file mode 100644
+index 0000000..49b83e2
+--- /dev/null
++++ b/contracts/events/payments/PaymentCompleted.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/payments/PaymentCompleted.v1.json",
++  "title": "payments.PaymentCompleted.v1",
++  "description": "The payment was applied to the loan, and any excess was refunded.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["paymentId", "sagaId", "loanId", "amount", "applied", "refunded"],
++  "properties": {
++    "paymentId": { "type": "string", "format": "uuid" },
++    "sagaId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "amount": { "$ref": "#/$defs/money" },
++    "applied": { "$ref": "#/$defs/money" },
++    "refunded": { "$ref": "#/$defs/money" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/payments/PaymentRefunded.v1.json b/contracts/events/payments/PaymentRefunded.v1.json
+new file mode 100644
+index 0000000..1187e62
+--- /dev/null
++++ b/contracts/events/payments/PaymentRefunded.v1.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/payments/PaymentRefunded.v1.json",
++  "title": "payments.PaymentRefunded.v1",
++  "description": "The loan refused the payment and the whole amount was refunded.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["paymentId", "sagaId", "loanId", "amount", "reason"],
++  "properties": {
++    "paymentId": { "type": "string", "format": "uuid" },
++    "sagaId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "amount": { "$ref": "#/$defs/money" },
++    "reason": { "enum": ["LOAN_CLOSED", "CURRENCY_MISMATCH", "NOT_FOUND"] }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/payments/RefundRequested.v1.json b/contracts/events/payments/RefundRequested.v1.json
+new file mode 100644
+index 0000000..3f79590
+--- /dev/null
++++ b/contracts/events/payments/RefundRequested.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/payments/RefundRequested.v1.json",
++  "title": "payments.RefundRequested.v1",
++  "description": "A refund was requested: the excess of an overpayment, or the whole payment after a rejection.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["refundId", "sagaId", "paymentId", "loanId", "amount", "reason"],
++  "properties": {
++    "refundId": { "type": "string", "format": "uuid" },
++    "sagaId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "loanId": { "type": "string", "format": "uuid" },
++    "amount": { "$ref": "#/$defs/money" },
++    "reason": { "enum": ["EXCESS", "REJECTED"] }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+index fd10f93..9e556aa 100644
+--- a/contracts/openapi/loan-api.yaml
++++ b/contracts/openapi/loan-api.yaml
+@@ -107,30 +107,16 @@ paths:
+     post:
+       tags: [payments]
+       operationId: applyPayment
+-      summary: Apply a payment to a loan
++      deprecated: true
++      summary: Removed in P6; payments are taken by payments-service
++      description: |
++        Always answers 410 Gone with the problem type `/problems/payments-moved`. Use `POST /v1/payments`
++        on payments-service (contracts/openapi/payments-api.yaml). Header and body are ignored.
+       parameters:
+         - $ref: '#/components/parameters/LoanId'
+-        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+-      requestBody:
+-        required: true
+-        content:
+-          application/json:
+-            schema:
+-              $ref: '#/components/schemas/PaymentRequest'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
+       responses:
+-        '200':
+-          description: How the payment was applied
+-          content:
+-            application/json:
+-              schema:
+-                $ref: '#/components/schemas/PaymentResult'
+-        '400':
+-          $ref: '#/components/responses/Problem'
+-        '404':
+-          $ref: '#/components/responses/Problem'
+-        '409':
+-          $ref: '#/components/responses/Problem'
+-        '422':
++        '410':
+           $ref: '#/components/responses/Problem'
+   /v1/loans/{loanId}/closure:
+     post:
+@@ -314,38 +300,6 @@ components:
+           type: array
+           items:
+             $ref: '#/components/schemas/Installment'
+-    PaymentRequest:
+-      type: object
+-      required: [amount]
+-      properties:
+-        amount:
+-          $ref: '#/components/schemas/Money'
+-    InstallmentAllocation:
+-      type: object
+-      required: [installmentNumber, interest, principal]
+-      properties:
+-        installmentNumber:
+-          type: integer
+-          format: int32
+-        interest:
+-          $ref: '#/components/schemas/Money'
+-        principal:
+-          $ref: '#/components/schemas/Money'
+-    PaymentResult:
+-      type: object
+-      required: [paymentId, applied, excess, lines]
+-      properties:
+-        paymentId:
+-          type: string
+-          format: uuid
+-        applied:
+-          $ref: '#/components/schemas/Money'
+-        excess:
+-          $ref: '#/components/schemas/Money'
+-        lines:
+-          type: array
+-          items:
+-            $ref: '#/components/schemas/InstallmentAllocation'
+     DelinquencyRunRequest:
+       type: object
+       required: [loanId]
+diff --git a/contracts/openapi/payments-api.yaml b/contracts/openapi/payments-api.yaml
+new file mode 100644
+index 0000000..fe1e6ee
+--- /dev/null
++++ b/contracts/openapi/payments-api.yaml
+@@ -0,0 +1,162 @@
++openapi: 3.0.3
++info:
++  title: Payments API
++  version: 1.0.0
++  description: |
++    Payment intake of the payments bounded context (ADR-0022). Incoming money is simulated: `POST /v1/payments`
++    stands in for a payment provider. Applying the payment to the loan is asynchronous (ADR-0023), so the POST only
++    accepts it; poll `GET /v1/payments/{paymentId}` for the outcome.
++tags:
++  - name: payments
++    description: Payments received for loans
++paths:
++  /v1/payments:
++    post:
++      tags: [payments]
++      operationId: receivePayment
++      summary: Receive a payment for a loan
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/ReceivePaymentRequest'
++      responses:
++        '202':
++          description: Accepted; the payment is being applied to the loan
++          headers:
++            Location:
++              description: URL of the payment
++              schema:
++                type: string
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Payment'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/payments/{paymentId}:
++    get:
++      tags: [payments]
++      operationId: getPayment
++      summary: Get a payment and the state of its allocation
++      parameters:
++        - name: paymentId
++          in: path
++          required: true
++          description: Payment id, a UUID version 7
++          schema:
++            type: string
++            format: uuid
++      responses:
++        '200':
++          description: The payment
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Payment'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++components:
++  parameters:
++    IdempotencyKeyRequired:
++      name: Idempotency-Key
++      in: header
++      required: true
++      description: Client-chosen key; a replay with the same body returns the first response (ADR-0015)
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++  responses:
++    Problem:
++      description: RFC 9457 Problem Details
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/Problem'
++  schemas:
++    Money:
++      type: object
++      required: [amount, currency]
++      properties:
++        amount:
++          type: string
++          description: Decimal string, never a JSON number. Bounded so exponents are impossible.
++          pattern: '^-?[0-9]{1,15}(\.[0-9]{1,18})?$'
++          example: '400.00'
++        currency:
++          type: string
++          description: ISO 4217 code
++          pattern: '^[A-Z]{3}$'
++          example: EUR
++    ReceivePaymentRequest:
++      type: object
++      required: [loanId, amount]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++        amount:
++          $ref: '#/components/schemas/Money'
++        receivedOn:
++          type: string
++          format: date
++          description: Defaults to today (UTC)
++    PaymentStatus:
++      type: string
++      description: |
++        Where the allocation saga stands. RECEIVED, AWAITING_LOAN and REFUND_PEN</pre></div></div></body></html>

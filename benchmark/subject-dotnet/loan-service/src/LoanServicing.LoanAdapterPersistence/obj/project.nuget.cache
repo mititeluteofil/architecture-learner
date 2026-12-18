@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "VmH0EbLNuc8=",
+  "success": true,
+  "projectFilePath": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterPersistence\\LoanServicing.LoanAdapterPersistence.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mtoma\\.nuget\\packages\\npgsql\\10.0.4\\npgsql.10.0.4.nupkg.sha512"
+  ],
+  "logs": []
+}

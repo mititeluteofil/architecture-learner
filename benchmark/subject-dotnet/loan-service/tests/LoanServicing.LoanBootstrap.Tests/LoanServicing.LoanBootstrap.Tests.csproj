@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Kafka" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="PactNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <None Include="../../../contracts/pact/*.json" Link="contracts/pact/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../contracts/events/payments/*.json" Link="contracts/events/payments/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../contracts/events/loan/*.json" Link="contracts/events/loan/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

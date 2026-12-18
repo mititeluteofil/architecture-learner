@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.PaymentsAdapterWeb</RootNamespace>
+    <GeneratedApi>$(MSBuildProjectDirectory)/obj/Generated/PaymentsApi.g.cs</GeneratedApi>
+    <ContractFile>$(MSBuildProjectDirectory)/../../../contracts/openapi/payments-api.yaml</ContractFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../LoanServicing.PaymentsApplication/LoanServicing.PaymentsApplication.csproj" />
+    <PackageReference Include="NSwag.MSBuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LoanServicing.PaymentsAdapterWeb.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <GeneratorInput Include="nswag.json;CodeGen/*.liquid;$(ContractFile)" />
+    <None Include="nswag.json;CodeGen/*.liquid" />
+  </ItemGroup>
+
+  <!-- ADR-0013: the server base classes and DTOs come from contracts/openapi/payments-api.yaml. Nothing generated is
+       committed, and an invalid YAML makes NSwag fail, so the build fails. -->
+  <Target Name="GeneratePaymentsApi" Inputs="@(GeneratorInput)" Outputs="$(GeneratedApi)">
+    <MakeDir Directories="$(MSBuildProjectDirectory)/obj/Generated" />
+    <Exec Command="$(NSwagExe_Net100) run nswag.json" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+  <Target Name="CompilePaymentsApi" DependsOnTargets="GeneratePaymentsApi" BeforeTargets="CoreCompile;BeforeCompile">
+    <ItemGroup>
+      <Compile Include="$(GeneratedApi)" />
+    </ItemGroup>
+  </Target>
+</Project>

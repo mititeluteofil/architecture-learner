@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LoanServicing.PaymentsBootstrap</RootNamespace>
+    <AssemblyName>LoanServicing.PaymentsBootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LoanServicing.PaymentsBootstrap.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.PaymentsAdapterWeb/LoanServicing.PaymentsAdapterWeb.csproj" />
+    <ProjectReference Include="../LoanServicing.PaymentsAdapterPersistence/LoanServicing.PaymentsAdapterPersistence.csproj" />
+    <ProjectReference Include="../LoanServicing.PaymentsAdapterMessaging/LoanServicing.PaymentsAdapterMessaging.csproj" />
+    <PackageReference Include="dbup-postgresql" />
+  </ItemGroup>
+  <!-- The settings file is payments-service.json, not appsettings.json (the analogue of spring.config.name): the
+       two-service system test puts both services' files in one output folder. -->
+  <ItemGroup>
+    <Content Update="payments-service.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- ADR-0018: the migration files have one source of truth, infra/docker/db/migrations/payments; they are linked into the output. -->
+  <ItemGroup>
+    <Content Include="../../../infra/docker/db/migrations/payments/*.sql" Link="migrations/payments/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

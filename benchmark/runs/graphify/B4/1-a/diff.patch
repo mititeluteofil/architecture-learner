@@ -1,0 +1,2291 @@
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+new file mode 100644
+index 0000000..b6f50c4
+--- /dev/null
++++ b/contracts/openapi/loan-api.yaml
+@@ -0,0 +1,373 @@
++openapi: 3.0.3
++info:
++  title: Loan Servicing API
++  version: 1.0.0
++  description: |
++    Contract for the loan service (ADR-0013). This file is the source of truth: the server
++    interfaces and DTOs are generated from it. Errors are RFC 9457 Problem Details (ADR-0014).
++servers:
++  - url: http://localhost:8080
++tags:
++  - name: loans
++    description: Loan lifecycle
++  - name: payments
++    description: Payments on a loan
++  - name: delinquency-runs
++    description: Delinquency evaluation
++paths:
++  /v1/loans:
++    post:
++      tags: [loans]
++      operationId: originateLoan
++      summary: Originate a loan (draft)
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/OriginateLoanRequest'
++      responses:
++        '201':
++          description: Loan created
++          headers:
++            Location:
++              description: URL of the new loan
++              schema:
++                type: string
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}:
++    get:
++      tags: [loans]
++      operationId: getLoan
++      summary: Get a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/schedule:
++    get:
++      tags: [loans]
++      operationId: getLoanSchedule
++      summary: Get the repayment schedule of a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++      responses:
++        '200':
++          description: The schedule
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/LoanSchedule'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/activation:
++    post:
++      tags: [loans]
++      operationId: activateLoan
++      summary: Activate a draft loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The activated loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/payments:
++    post:
++      tags: [payments]
++      operationId: applyPayment
++      summary: Apply a payment to a loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyRequired'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/PaymentRequest'
++      responses:
++        '200':
++          description: How the payment was applied
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/PaymentResult'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/loans/{loanId}/closure:
++    post:
++      tags: [loans]
++      operationId: closeLoan
++      summary: Close a paid-in-full loan
++      parameters:
++        - $ref: '#/components/parameters/LoanId'
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      responses:
++        '200':
++          description: The closed loan
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++  /v1/delinquency-runs:
++    post:
++      tags: [delinquency-runs]
++      operationId: runDelinquencyEvaluation
++      summary: Evaluate delinquency of one loan
++      parameters:
++        - $ref: '#/components/parameters/IdempotencyKeyOptional'
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              $ref: '#/components/schemas/DelinquencyRunRequest'
++      responses:
++        '202':
++          description: Evaluation accepted; the loan as evaluated
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Loan'
++        '400':
++          $ref: '#/components/responses/Problem'
++        '404':
++          $ref: '#/components/responses/Problem'
++        '422':
++          $ref: '#/components/responses/Problem'
++components:
++  parameters:
++    LoanId:
++      name: loanId
++      in: path
++      required: true
++      description: Loan id, a UUID version 7
++      schema:
++        type: string
++        format: uuid
++    IdempotencyKeyRequired:
++      name: Idempotency-Key
++      in: header
++      required: true
++      description: Client-chosen key; a replay with the same body returns the first response (ADR-0015)
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++    IdempotencyKeyOptional:
++      name: Idempotency-Key
++      in: header
++      required: false
++      description: Client-chosen key; a replay with the same body returns the first response (ADR-0015)
++      schema:
++        type: string
++        minLength: 1
++        maxLength: 255
++  responses:
++    Problem:
++      description: RFC 9457 Problem Details
++      content:
++        application/problem+json:
++          schema:
++            $ref: '#/components/schemas/Problem'
++  schemas:
++    Money:
++      type: object
++      required: [amount, currency]
++      properties:
++        amount:
++          type: string
++          description: Decimal string, never a JSON number. Bounded so exponents are impossible.
++          pattern: '^-?[0-9]{1,15}(\.[0-9]{1,18})?$'
++          example: '1250.00'
++        currency:
++          type: string
++          description: ISO 4217 code
++          pattern: '^[A-Z]{3}$'
++          example: EUR
++    OriginateLoanRequest:
++      type: object
++      required: [borrowerId, principal, annualInterestRatePercent, termMonths, firstDueDate]
++      properties:
++        borrowerId:
++          type: string
++          format: uuid
++        principal:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: string
++          description: Nominal annual rate in percent, 0 to 100
++          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
++          example: '12.5'
++        termMonths:
++          type: integer
++          format: int32
++          minimum: 1
++          maximum: 360
++        firstDueDate:
++          type: string
++          format: date
++    LoanState:
++      type: string
++      enum: [DRAFT, ACTIVE, DELINQUENT, PAID_IN_FULL, CLOSED]
++    Loan:
++      type: object
++      required: [id, borrowerId, state, principal, outstanding, annualInterestRatePercent, termMonths]
++      properties:
++        id:
++          type: string
++          format: uuid
++        borrowerId:
++          type: string
++          format: uuid
++        state:
++          $ref: '#/components/schemas/LoanState'
++        principal:
++          $ref: '#/components/schemas/Money'
++        outstanding:
++          $ref: '#/components/schemas/Money'
++        annualInterestRatePercent:
++          type: string
++        termMonths:
++          type: integer
++          format: int32
++        daysPastDue:
++          type: integer
++          format: int32
++          description: Present only while the loan is delinquent
++    Installment:
++      type: object
++      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, settled]
++      properties:
++        number:
++          type: integer
++          format: int32
++        dueDate:
++          type: string
++          format: date
++        principalDue:
++          $ref: '#/components/schemas/Money'
++        interestDue:
++          $ref: '#/components/schemas/Money'
++        principalPaid:
++          $ref: '#/components/schemas/Money'
++        interestPaid:
++          $ref: '#/components/schemas/Money'
++        settled:
++          type: boolean
++    LoanSchedule:
++      type: object
++      required: [loanId, installments]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++        installments:
++          type: array
++          items:
++            $ref: '#/components/schemas/Installment'
++    PaymentRequest:
++      type: object
++      required: [amount]
++      properties:
++        amount:
++          $ref: '#/components/schemas/Money'
++    InstallmentAllocation:
++      type: object
++      required: [installmentNumber, interest, principal]
++      properties:
++        installmentNumber:
++          type: integer
++          format: int32
++        interest:
++          $ref: '#/components/schemas/Money'
++        principal:
++          $ref: '#/components/schemas/Money'
++    PaymentResult:
++      type: object
++      required: [paymentId, applied, excess, lines]
++      properties:
++        paymentId:
++          type: string
++          format: uuid
++        applied:
++          $ref: '#/components/schemas/Money'
++        excess:
++          $ref: '#/components/schemas/Money'
++        lines:
++          type: array
++          items:
++            $ref: '#/components/schemas/InstallmentAllocation'
++    DelinquencyRunRequest:
++      type: object
++      required: [loanId]
++      properties:
++        loanId:
++          type: string
++          format: uuid
++    Problem:
++      type: object
++      description: RFC 9457 Problem Details with a stable `code` extension member
++      required: [type, title, status, code]
++      properties:
++        type:
++          type: string
++          example: /problems/loan-not-found
++        title:
++          type: string
++        status:
++          type: integer
++          format: int32
++        detail:
++          type: string
++        instance:
++          type: string
++        code:
++          type: string
++          example: loan-not-found
+diff --git a/loan-service/loan-adapter-web/pom.xml b/loan-service/loan-adapter-web/pom.xml
+new file mode 100644
+index 0000000..dced103
+--- /dev/null
++++ b/loan-service/loan-adapter-web/pom.xml
+@@ -0,0 +1,84 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++
++    <parent>
++        <groupId>dev.architecturelearner.loanservicing</groupId>
++        <artifactId>loan-servicing-parent</artifactId>
++        <version>0.2.0-SNAPSHOT</version>
++        <relativePath>../../pom.xml</relativePath>
++    </parent>
++
++    <artifactId>loan-adapter-web</artifactId>
++    <name>Loan Adapter Web</name>
++    <packaging>jar</packaging>
++
++    <dependencies>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-application</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-web</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-validation</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.openapitools</groupId>
++                <artifactId>openapi-generator-maven-plugin</artifactId>
++                <executions>
++                    <execution>
++                        <id>generate-loan-api</id>
++                        <goals>
++                            <goal>generate</goal>
++                        </goals>
++                        <configuration>
++                            <inputSpec>${project.basedir}/../../contracts/openapi/loan-api.yaml</inputSpec>
++                            <generatorName>spring</generatorName>
++                            <apiPackage>dev.architecturelearner.loanservicing.loan.adapter.web.api</apiPackage>
++                            <modelPackage>dev.architecturelearner.loanservicing.loan.adapter.web.model</modelPackage>
++                            <modelNameSuffix>Dto</modelNameSuffix>
++                            <generateSupportingFiles>false</generateSupportingFiles>
++                            <generateApiTests>false</generateApiTests>
++                            <generateModelTests>false</generateModelTests>
++                            <configOptions>
++                                <interfaceOnly>true</interfaceOnly>
++                                <useSpringBoot3>true</useSpringBoot3>
++                                <useTags>true</useTags>
++                                <skipDefaultInterface>true</skipDefaultInterface>
++                                <useBeanValidation>true</useBeanValidation>
++                                <dateLibrary>java8</dateLibrary>
++                                <openApiNullable>false</openApiNullable>
++                                <documentationProvider>none</documentationProvider>
++                                <annotationLibrary>none</annotationLibrary>
++                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
++                            </configOptions>
++                        </configuration>
++                    </execution>
++                </executions>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-compiler-plugin</artifactId>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsController.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsController.java
+new file mode 100644
+index 0000000..2a3176c
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsController.java
+@@ -0,0 +1,31 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.adapter.web.api.DelinquencyRunsApi;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.DelinquencyRunRequestDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanDto;
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class DelinquencyRunsController implements DelinquencyRunsApi {
++
++    private final EvaluateDelinquency evaluateDelinquency;
++    private final IdempotentExecution idempotent;
++
++    public DelinquencyRunsController(EvaluateDelinquency evaluateDelinquency, IdempotentExecution idempotent) {
++        this.evaluateDelinquency = evaluateDelinquency;
++        this.idempotent = idempotent;
++    }
++
++    @Override
++    public ResponseEntity<LoanDto> runDelinquencyEvaluation(DelinquencyRunRequestDto request,
++                                                            String idempotencyKey) {
++        LoanId id = LoanMapper.loanId(request.getLoanId());
++        return idempotent.run("delinquency-run", idempotencyKey, request, LoanDto.class,
++                () -> ResponseEntity.status(HttpStatus.ACCEPTED).body(
++                        LoanMapper.toDto(evaluateDelinquency.execute(new EvaluateDelinquency.Command(id)))));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotencyConflict.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotencyConflict.java
+new file mode 100644
+index 0000000..2e985fa
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotencyConflict.java
+@@ -0,0 +1,9 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++/** An idempotency key was reused with a different request body (ADR-0015); mapped to 422. */
++public final class IdempotencyConflict extends RuntimeException {
++
++    public IdempotencyConflict(String key) {
++        super("Idempotency key '" + key + "' was already used with a different request");
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotentExecution.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotentExecution.java
+new file mode 100644
+index 0000000..783cfda
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotentExecution.java
+@@ -0,0 +1,85 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore.StoredResponse;
++import org.springframework.http.ResponseEntity;
++import org.springframework.stereotype.Component;
++
++import java.net.URI;
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.HexFormat;
++import java.util.function.Supplier;
++
++/**
++ * Runs a POST at most once per idempotency key (ADR-0015). The stored key is the scope (operation and loan)
++ * plus the client's key, so one key used on another endpoint or loan is a different request. Only successful
++ * responses are stored, because the store never sees an exception.
++ */
++@Component
++public class IdempotentExecution {
++
++    private final IdempotencyStore store;
++    private final ObjectMapper mapper;
++
++    public IdempotentExecution(IdempotencyStore store, ObjectMapper mapper) {
++        this.store = store;
++        this.mapper = mapper;
++    }
++
++    /**
++     * @param scope     operation and target, for example {@code payment:<loanId>}
++     * @param clientKey the {@code Idempotency-Key} header, or null when the client sent none
++     * @param request   the request body (or null); its JSON is hashed, so whitespace does not matter
++     */
++    public <T> ResponseEntity<T> run(String scope, String clientKey, Object request, Class<T> responseType,
++                                     Supplier<ResponseEntity<T>> action) {
++        if (clientKey == null) {
++            return action.get();
++        }
++        String key = scope + "|" + clientKey;
++        String hash = sha256(json(request));
++        StoredResponse stored = store.computeIfAbsent(key, () -> {
++            ResponseEntity<T> response = action.get();
++            URI location = response.getHeaders().getLocation();
++            return new StoredResponse(hash, response.getStatusCode().value(),
++                    location == null ? null : location.toString(), json(response.getBody()));
++        });
++        if (!stored.requestHash().equals(hash)) {
++            throw new IdempotencyConflict(clientKey);
++        }
++        return replay(stored, responseType);
++    }
++
++    private <T> ResponseEntity<T> replay(StoredResponse stored, Class<T> responseType) {
++        ResponseEntity.BodyBuilder builder = ResponseEntity.status(stored.status());
++        if (stored.location() != null) {
++            builder.location(URI.create(stored.location()));
++        }
++        try {
++            return builder.body(mapper.readValue(stored.body(), responseType));
++        } catch (JsonProcessingException e) {
++            throw new IllegalStateException("Stored response cannot be read", e);
++        }
++    }
++
++    private String json(Object value) {
++        try {
++            return mapper.writeValueAsString(value);
++        } catch (JsonProcessingException e) {
++            throw new IllegalStateException("Cannot serialise " + value, e);
++        }
++    }
++
++    private static String sha256(String text) {
++        try {
++            return HexFormat.of().formatHex(
++                    MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
++        } catch (NoSuchAlgorithmException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoanMapper.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoanMapper.java
+new file mode 100644
+index 0000000..7e871bc
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoanMapper.java
+@@ -0,0 +1,101 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.InstallmentAllocationDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.InstallmentDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanScheduleDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanStateDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.MoneyDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.OriginateLoanRequestDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.PaymentResultDto;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Active;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Closed;
++import dev.architecturelearner.loanservicing.loan.domain.model.Delinquent;
++import dev.architecturelearner.loanservicing.loan.domain.model.Draft;
++import dev.architecturelearner.loanservicing.loan.domain.model.Installment;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanState;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaidInFull;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentApplication;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++
++import java.math.BigDecimal;
++import java.util.Currency;
++import java.util.UUID;
++
++/** DTO to domain and back. Generated DTOs stop here and never enter the application layer (ADR-0013). */
++final class LoanMapper {
++
++    private LoanMapper() {
++    }
++
++    /** A non-v7 id is rejected by {@link LoanId} with an {@link IllegalArgumentException} (mapped to 400). */
++    static LoanId loanId(UUID id) {
++        return new LoanId(id);
++    }
++
++    static OriginateLoan.Command toCommand(OriginateLoanRequestDto request) {
++        return new OriginateLoan.Command(
++                new BorrowerId(request.getBorrowerId()),
++                toMoney(request.getPrincipal()),
++                new InterestRate(new BigDecimal(request.getAnnualInterestRatePercent())),
++                new Term(request.getTermMonths()),
++                request.getFirstDueDate());
++    }
++
++    /** An unknown currency code is an {@link IllegalArgumentException} (400); a bad amount is 422 from the domain. */
++    static Money toMoney(MoneyDto dto) {
++        return new Money(new BigDecimal(dto.getAmount()), Currency.getInstance(dto.getCurrency()));
++    }
++
++    static MoneyDto toDto(Money money) {
++        return new MoneyDto(money.amount().toPlainString(), money.currency().getCurrencyCode());
++    }
++
++    static LoanDto toDto(Loan loan) {
++        LoanDto dto = new LoanDto(loan.id().value(), loan.borrower().value(), stateOf(loan.state()),
++                toDto(loan.principal()), toDto(loan.outstanding()),
++                loan.rate().annualPercent().toPlainString(), loan.term().months());
++        if (loan.state() instanceof Delinquent delinquent) {
++            dto.setDaysPastDue(delinquent.daysPastDue());
++        }
++        return dto;
++    }
++
++    static LoanScheduleDto toScheduleDto(Loan loan) {
++        LoanScheduleDto dto = new LoanScheduleDto();
++        dto.setLoanId(loan.id().value());
++        loan.schedule().installments().forEach(i -> dto.addInstallmentsItem(toDto(i)));
++        return dto;
++    }
++
++    static PaymentResultDto toDto(PaymentApplication payment) {
++        PaymentResultDto dto = new PaymentResultDto();
++        dto.setPaymentId(payment.paymentId().value());
++        dto.setApplied(toDto(payment.applied()));
++        dto.setExcess(toDto(payment.excess()));
++        payment.lines().forEach(line -> dto.addLinesItem(new InstallmentAllocationDto(
++                line.installmentNumber(), toDto(line.interest()), toDto(line.principal()))));
++        return dto;
++    }
++
++    private static InstallmentDto toDto(Installment i) {
++        return new InstallmentDto(i.number(), i.dueDate(), toDto(i.principalDue()), toDto(i.interestDue()),
++                toDto(i.principalPaid()), toDto(i.interestPaid()), i.isSettled());
++    }
++
++    private static LoanStateDto stateOf(LoanState state) {
++        return switch (state) {
++            case Draft d -> LoanStateDto.DRAFT;
++            case Active a -> LoanStateDto.ACTIVE;
++            case Delinquent d -> LoanStateDto.DELINQUENT;
++            case PaidInFull p -> LoanStateDto.PAID_IN_FULL;
++            case Closed c -> LoanStateDto.CLOSED;
++        };
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansController.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansController.java
+new file mode 100644
+index 0000000..5041c86
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansController.java
+@@ -0,0 +1,70 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.adapter.web.api.LoansApi;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.LoanScheduleDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.OriginateLoanRequestDto;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.net.URI;
++import java.util.UUID;
++
++@RestController
++public class LoansController implements LoansApi {
++
++    private final OriginateLoan originateLoan;
++    private final GetLoan getLoan;
++    private final ActivateLoan activateLoan;
++    private final CloseLoan closeLoan;
++    private final IdempotentExecution idempotent;
++
++    public LoansController(OriginateLoan originateLoan, GetLoan getLoan, ActivateLoan activateLoan,
++                           CloseLoan closeLoan, IdempotentExecution idempotent) {
++        this.originateLoan = originateLoan;
++        this.getLoan = getLoan;
++        this.activateLoan = activateLoan;
++        this.closeLoan = closeLoan;
++        this.idempotent = idempotent;
++    }
++
++    @Override
++    public ResponseEntity<LoanDto> originateLoan(String idempotencyKey, OriginateLoanRequestDto request) {
++        OriginateLoan.Command command = LoanMapper.toCommand(request);
++        return idempotent.run("originate", idempotencyKey, request, LoanDto.class, () -> {
++            Loan loan = originateLoan.execute(command);
++            return ResponseEntity.created(URI.create("/v1/loans/" + loan.id())).body(LoanMapper.toDto(loan));
++        });
++    }
++
++    @Override
++    public ResponseEntity<LoanDto> getLoan(UUID loanId) {
++        return ResponseEntity.ok(LoanMapper.toDto(getLoan.execute(new GetLoan.Command(LoanMapper.loanId(loanId)))));
++    }
++
++    @Override
++    public ResponseEntity<LoanScheduleDto> getLoanSchedule(UUID loanId) {
++        Loan loan = getLoan.execute(new GetLoan.Command(LoanMapper.loanId(loanId)));
++        return ResponseEntity.ok(LoanMapper.toScheduleDto(loan));
++    }
++
++    @Override
++    public ResponseEntity<LoanDto> activateLoan(UUID loanId, String idempotencyKey) {
++        LoanId id = LoanMapper.loanId(loanId);
++        return idempotent.run("activate:" + id, idempotencyKey, null, LoanDto.class,
++                () -> ResponseEntity.ok(LoanMapper.toDto(activateLoan.execute(new ActivateLoan.Command(id)))));
++    }
++
++    @Override
++    public ResponseEntity<LoanDto> closeLoan(UUID loanId, String idempotencyKey) {
++        LoanId id = LoanMapper.loanId(loanId);
++        return idempotent.run("close:" + id, idempotencyKey, null, LoanDto.class,
++                () -> ResponseEntity.ok(LoanMapper.toDto(closeLoan.execute(new CloseLoan.Command(id)))));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsController.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsController.java
+new file mode 100644
+index 0000000..af05971
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsController.java
+@@ -0,0 +1,34 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.adapter.web.api.PaymentsApi;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.PaymentRequestDto;
++import dev.architecturelearner.loanservicing.loan.adapter.web.model.PaymentResultDto;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentId;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.UUID;
++
++@RestController
++public class PaymentsController implements PaymentsApi {
++
++    private final ApplyPayment applyPayment;
++    private final IdempotentExecution idempotent;
++
++    public PaymentsController(ApplyPayment applyPayment, IdempotentExecution idempotent) {
++        this.applyPayment = applyPayment;
++        this.idempotent = idempotent;
++    }
++
++    @Override
++    public ResponseEntity<PaymentResultDto> applyPayment(UUID loanId, String idempotencyKey,
++                                                         PaymentRequestDto request) {
++        LoanId id = LoanMapper.loanId(loanId);
++        var amount = LoanMapper.toMoney(request.getAmount());
++        return idempotent.run("payment:" + id, idempotencyKey, request, PaymentResultDto.class,
++                () -> ResponseEntity.ok(LoanMapper.toDto(
++                        applyPayment.execute(new ApplyPayment.Command(id, PaymentId.newId(), amount)))));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java
+new file mode 100644
+index 0000000..f38342f
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java
+@@ -0,0 +1,85 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.DomainException;
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++import dev.architecturelearner.loanservicing.loan.domain.error.LoanNotFound;
++import jakarta.validation.ConstraintViolationException;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.HttpStatusCode;
++import org.springframework.http.ProblemDetail;
++import org.springframework.http.ResponseEntity;
++import org.springframework.lang.Nullable;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.RestControllerAdvice;
++import org.springframework.web.context.request.WebRequest;
++import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
++
++import java.net.URI;
++
++/**
++ * Maps errors to RFC 9457 Problem Details (ADR-0014). {@code type} is {@code /problems/<name>} and the body adds a
++ * {@code code} extension member; clients branch on {@code code}, never on message text.
++ */
++@RestControllerAdvice
++public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
++
++    private static final Logger LOG = LoggerFactory.getLogger(ProblemDetailsAdvice.class);
++
++    /** The switch is exhaustive over the sealed hierarchy: a new domain exception does not compile until mapped. */
++    @ExceptionHandler(DomainException.class)
++    ResponseEntity<Object> domain(DomainException e) {
++        return switch (e) {
++            case LoanNotFound x -> problem(HttpStatus.NOT_FOUND, "loan-not-found", x.code(), x.getMessage());
++            case IllegalTransition x -> problem(HttpStatus.CONFLICT, "illegal-transition", x.code(), x.getMessage());
++            case CurrencyMismatch x ->
++                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
++            case InvalidAmount x ->
++                    problem(HttpStatus.UNPROCESSABLE_ENTITY, "unprocessable-amount", x.code(), x.getMessage());
++        };
++    }
++
++    @ExceptionHandler(IdempotencyConflict.class)
++    ResponseEntity<Object> idempotencyConflict(IdempotencyConflict e) {
++        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "idempotency-conflict", "idempotency-conflict",
++                e.getMessage());
++    }
++
++    /** Bad header values (the generated interfaces are {@code @Validated}) and domain value-object checks. */
++    @ExceptionHandler({ConstraintViolationException.class, IllegalArgumentException.class})
++    ResponseEntity<Object> validation(RuntimeException e) {
++        return problem(HttpStatus.BAD_REQUEST, "validation", "validation", e.getMessage());
++    }
++
++    @ExceptionHandler(Exception.class)
++    ResponseEntity<Object> unexpected(Exception e) {
++        LOG.error("Unhandled exception", e);
++        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "internal-error",
++                "An unexpected error occurred");
++    }
++
++    /** Every 400 raised by Spring MVC itself (unreadable body, bad parameter, missing header) is a validation error. */
++    @Override
++    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers,
++                                                             HttpStatusCode statusCode, WebRequest request) {
++        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
++        if (response != null && response.getBody() instanceof ProblemDetail detail
++                && statusCode.value() == HttpStatus.BAD_REQUEST.value()) {
++            detail.setType(URI.create("/problems/validation"));
++            detail.setProperty("code", "validation");
++        }
++        return response;
++    }
++
++    private static ResponseEntity<Object> problem(HttpStatus status, String type, String code, String detail) {
++        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
++        problem.setType(URI.create("/problems/" + type));
++        problem.setTitle(status.getReasonPhrase());
++        problem.setProperty("code", code);
++        return ResponseEntity.status(status).body(problem);
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/StrictStringsConfig.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/StrictStringsConfig.java
+new file mode 100644
+index 0000000..d35169a
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/StrictStringsConfig.java
+@@ -0,0 +1,23 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import com.fasterxml.jackson.databind.cfg.CoercionAction;
++import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
++import com.fasterxml.jackson.databind.type.LogicalType;
++import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++/** Money is a string on the wire: Jackson must not coerce {@code 1250.00} into a text field. */
++@Configuration(proxyBeanMethods = false)
++public class StrictStringsConfig {
++
++    @Bean
++    Jackson2ObjectMapperBuilderCustomizer rejectNumbersAsStrings() {
++        return builder -> builder.postConfigurer(mapper -> {
++            var coercion = mapper.coercionConfigFor(LogicalType.Textual);
++            coercion.setCoercion(CoercionInputShape.Integer, CoercionAction.Fail);
++            coercion.setCoercion(CoercionInputShape.Float, CoercionAction.Fail);
++            coercion.setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail);
++        });
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebAdapterConfiguration.java b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebAdapterConfiguration.java
+new file mode 100644
+index 0000000..bb58f88
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebAdapterConfiguration.java
+@@ -0,0 +1,10 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import org.springframework.context.annotation.ComponentScan;
++import org.springframework.context.annotation.Configuration;
++
++/** Entry point for the host application: {@code @Import} this to get the controllers and the error advice. */
++@Configuration(proxyBeanMethods = false)
++@ComponentScan(basePackageClasses = WebAdapterConfiguration.class)
++public class WebAdapterConfiguration {
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsControllerTest.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsControllerTest.java
+new file mode 100644
+index 0000000..402dda7
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsControllerTest.java
+@@ -0,0 +1,66 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import org.junit.jupiter.api.Test;
++import org.mockito.ArgumentCaptor;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@WebMvcTest(DelinquencyRunsController.class)
++@Import(WebTestSupport.class)
++class DelinquencyRunsControllerTest {
++
++    /** Fresh per test: the context, and so the idempotency store, is shared between tests. */
++    private final String key = java.util.UUID.randomUUID().toString();
++
++    @Autowired MockMvc mvc;
++    @MockBean EvaluateDelinquency evaluateDelinquency;
++
++    @Test
++    void runReturns202AndSendsTheLoanId() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(evaluateDelinquency.execute(any())).thenReturn(loan);
++
++        mvc.perform(post("/v1/delinquency-runs").contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"loanId\":\"" + loan.id() + "\"}"))
++                .andExpect(status().isAccepted())
++                .andExpect(jsonPath("$.id").value(loan.id().toString()));
++
++        ArgumentCaptor<EvaluateDelinquency.Command> captor = ArgumentCaptor.forClass(EvaluateDelinquency.Command.class);
++        verify(evaluateDelinquency).execute(captor.capture());
++        assertThat(captor.getValue().loanId()).isEqualTo(loan.id());
++    }
++
++    @Test
++    void replayWithAKeyRunsOnce() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(evaluateDelinquency.execute(any())).thenReturn(loan);
++        for (int i = 0; i < 2; i++) {
++            mvc.perform(post("/v1/delinquency-runs").header("Idempotency-Key", key)
++                            .contentType(MediaType.APPLICATION_JSON).content("{\"loanId\":\"" + loan.id() + "\"}"))
++                    .andExpect(status().isAccepted());
++        }
++        verify(evaluateDelinquency, times(1)).execute(any());
++    }
++
++    @Test
++    void missingLoanIdIs400() throws Exception {
++        mvc.perform(post("/v1/delinquency-runs").contentType(MediaType.APPLICATION_JSON).content("{}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.type").value("/problems/validation"));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansControllerTest.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansControllerTest.java
+new file mode 100644
+index 0000000..742f6c5
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansControllerTest.java
+@@ -0,0 +1,168 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import org.junit.jupiter.api.Test;
++import org.mockito.ArgumentCaptor;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++
++import java.time.LocalDate;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.verifyNoInteractions;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@WebMvcTest(LoansController.class)
++@Import(WebTestSupport.class)
++class LoansControllerTest {
++
++    private static final String ORIGINATE = """
++            {"borrowerId":"%s","principal":{"amount":"1000.00","currency":"EUR"},
++             "annualInterestRatePercent":"12","termMonths":12,"firstDueDate":"2030-02-01"}
++            """.formatted("0b8c9a52-6f0d-4d4e-9a3e-1f2c3d4e5f60");
++
++    /** Fresh per test: the context, and so the idempotency store, is shared between tests. */
++    private final String key = java.util.UUID.randomUUID().toString();
++
++    @Autowired MockMvc mvc;
++    @MockBean OriginateLoan originateLoan;
++    @MockBean GetLoan getLoan;
++    @MockBean ActivateLoan activateLoan;
++    @MockBean CloseLoan closeLoan;
++
++    @Test
++    void originateReturns201WithLocationAndSendsTheCommand() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(originateLoan.execute(any())).thenReturn(loan);
++
++        mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE))
++                .andExpect(status().isCreated())
++                .andExpect(header().string("Location", "/v1/loans/" + loan.id()))
++                .andExpect(jsonPath("$.id").value(loan.id().toString()))
++                .andExpect(jsonPath("$.state").value("DRAFT"))
++                .andExpect(jsonPath("$.principal.amount").value("1000.00"))
++                .andExpect(jsonPath("$.outstanding.currency").value("EUR"));
++
++        ArgumentCaptor<OriginateLoan.Command> captor = ArgumentCaptor.forClass(OriginateLoan.Command.class);
++        verify(originateLoan).execute(captor.capture());
++        OriginateLoan.Command command = captor.getValue();
++        assertThat(command.principal().amount()).isEqualByComparingTo("1000.00");
++        assertThat(command.principal().currency().getCurrencyCode()).isEqualTo("EUR");
++        assertThat(command.term().months()).isEqualTo(12);
++        assertThat(command.rate().annualPercent()).isEqualByComparingTo("12");
++        assertThat(command.firstDue()).isEqualTo(LocalDate.of(2030, 2, 1));
++    }
++
++    @Test
++    void originateWithoutIdempotencyKeyIs400() throws Exception {
++        mvc.perform(post("/v1/loans").contentType(MediaType.APPLICATION_JSON).content(ORIGINATE))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.type").value("/problems/validation"))
++                .andExpect(jsonPath("$.code").value("validation"));
++        verifyNoInteractions(originateLoan);
++    }
++
++    @Test
++    void replayWithTheSameKeyRunsTheUseCaseOnce() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(originateLoan.execute(any())).thenReturn(loan);
++
++        for (int i = 0; i < 2; i++) {
++            mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                            .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE))
++                    .andExpect(status().isCreated())
++                    .andExpect(header().string("Location", "/v1/loans/" + loan.id()))
++                    .andExpect(jsonPath("$.id").value(loan.id().toString()));
++        }
++        verify(originateLoan, times(1)).execute(any());
++    }
++
++    @Test
++    void sameKeyWithADifferentBodyIs422() throws Exception {
++        when(originateLoan.execute(any())).thenReturn(WebTestSupport.draftLoan());
++        mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE)).andExpect(status().isCreated());
++
++        mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE.replace("1000.00", "999.00")))
++                .andExpect(status().isUnprocessableEntity())
++                .andExpect(jsonPath("$.type").value("/problems/idempotency-conflict"));
++        verify(originateLoan, times(1)).execute(any());
++    }
++
++    @Test
++    void whitespaceInTheBodyDoesNotChangeTheHash() throws Exception {
++        when(originateLoan.execute(any())).thenReturn(WebTestSupport.draftLoan());
++        mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE)).andExpect(status().isCreated());
++        mvc.perform(post("/v1/loans").header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(ORIGINATE.replace("\n", "").replace(" ", "")))
++                .andExpect(status().isCreated());
++        verify(originateLoan, times(1)).execute(any());
++    }
++
++    @Test
++    void getReturnsTheLoanAndTheSchedule() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(getLoan.execute(any())).thenReturn(loan);
++
++        mvc.perform(get("/v1/loans/{id}", loan.id()))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.id").value(loan.id().toString()))
++                .andExpect(jsonPath("$.annualInterestRatePercent").value("12"))
++                .andExpect(jsonPath("$.termMonths").value(12));
++        mvc.perform(get("/v1/loans/{id}/schedule", loan.id()))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.loanId").value(loan.id().toString()))
++                .andExpect(jsonPath("$.installments.length()").value(12))
++                .andExpect(jsonPath("$.installments[0].number").value(1))
++                .andExpect(jsonPath("$.installments[0].dueDate").value("2030-02-01"))
++                .andExpect(jsonPath("$.installments[0].settled").value(false));
++    }
++
++    @Test
++    void activateAndCloseReturn200() throws Exception {
++        Loan loan = WebTestSupport.draftLoan();
++        when(activateLoan.execute(any())).thenReturn(loan);
++        when(closeLoan.execute(any())).thenReturn(loan);
++
++        mvc.perform(post("/v1/loans/{id}/activation", loan.id())).andExpect(status().isOk());
++        mvc.perform(post("/v1/loans/{id}/closure", loan.id())).andExpect(status().isOk());
++
++        ArgumentCaptor<ActivateLoan.Command> captor = ArgumentCaptor.forClass(ActivateLoan.Command.class);
++        verify(activateLoan).execute(captor.capture());
++        assertThat(captor.getValue().loanId()).isEqualTo(loan.id());
++        verify(closeLoan).execute(any());
++    }
++
++    @Test
++    void theSameKeyOnAnotherLoanOrOperationIsNotAReplay() throws Exception {
++        Loan a = WebTestSupport.draftLoan();
++        Loan b = WebTestSupport.draftLoan();
++        when(activateLoan.execute(any())).thenReturn(a);
++        when(closeLoan.execute(any())).thenReturn(a);
++
++        mvc.perform(post("/v1/loans/{id}/activation", a.id()).header("Idempotency-Key", key)).andExpect(status().isOk());
++        mvc.perform(post("/v1/loans/{id}/activation", b.id()).header("Idempotency-Key", key)).andExpect(status().isOk());
++        mvc.perform(post("/v1/loans/{id}/closure", a.id()).header("Idempotency-Key", key)).andExpect(status().isOk());
++        verify(activateLoan, times(2)).execute(any());
++        verify(closeLoan, times(1)).execute(any());
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsControllerTest.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsControllerTest.java
+new file mode 100644
+index 0000000..c8d84f0
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsControllerTest.java
+@@ -0,0 +1,107 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.domain.model.InstallmentAllocation;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.PaymentApplication;
++import org.junit.jupiter.api.Test;
++import org.mockito.ArgumentCaptor;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++
++import java.math.BigDecimal;
++import java.util.Currency;
++import java.util.List;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.verifyNoInteractions;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@WebMvcTest(PaymentsController.class)
++@Import(WebTestSupport.class)
++class PaymentsControllerTest {
++
++    private static final LoanId LOAN = LoanId.newId();
++    private static final Currency EUR = Currency.getInstance("EUR");
++    private static final String BODY = "{\"amount\":{\"amount\":\"400.00\",\"currency\":\"EUR\"}}";
++
++    /** Fresh per test: the context, and so the idempotency store, is shared between tests. */
++    private final String key = java.util.UUID.randomUUID().toString();
++
++    @Autowired MockMvc mvc;
++    @MockBean ApplyPayment applyPayment;
++
++    private static Money eur(String amount) {
++        return new Money(new BigDecimal(amount), EUR);
++    }
++
++    private void stubPayment() {
++        when(applyPayment.execute(any())).thenAnswer(inv -> new PaymentApplication(
++                ((ApplyPayment.Command) inv.getArgument(0)).paymentId(), eur("400.00"), eur("0.00"),
++                List.of(new InstallmentAllocation(1, eur("10.00"), eur("83.33")))));
++    }
++
++    @Test
++    void paymentReturns200AndSendsTheCommand() throws Exception {
++        stubPayment();
++        mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.applied.amount").value("400.00"))
++                .andExpect(jsonPath("$.excess.amount").value("0.00"))
++                .andExpect(jsonPath("$.lines[0].installmentNumber").value(1))
++                .andExpect(jsonPath("$.lines[0].principal.amount").value("83.33"));
++
++        ArgumentCaptor<ApplyPayment.Command> captor = ArgumentCaptor.forClass(ApplyPayment.Command.class);
++        verify(applyPayment).execute(captor.capture());
++        assertThat(captor.getValue().loanId()).isEqualTo(LOAN);
++        assertThat(captor.getValue().amount()).isEqualTo(eur("400.00"));
++        assertThat(captor.getValue().paymentId()).isNotNull();
++    }
++
++    @Test
++    void missingKeyIs400() throws Exception {
++        mvc.perform(post("/v1/loans/{id}/payments", LOAN).contentType(MediaType.APPLICATION_JSON).content(BODY))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.code").value("validation"));
++        verifyNoInteractions(applyPayment);
++    }
++
++    @Test
++    void replayRunsTheUseCaseOnceAndReturnsTheSamePaymentId() throws Exception {
++        stubPayment();
++        String first = mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
++                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
++        String second = mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
++                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
++
++        assertThat(second).isEqualTo(first);
++        verify(applyPayment, times(1)).execute(any());
++    }
++
++    @Test
++    void differentBodyWithTheSameKeyIs422() throws Exception {
++        stubPayment();
++        mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", key)
++                .contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isOk());
++        mvc.perform(post("/v1/loans/{id}/payments", LOAN).header("Idempotency-Key", key)
++                        .contentType(MediaType.APPLICATION_JSON).content(BODY.replace("400.00", "401.00")))
++                .andExpect(status().isUnprocessableEntity())
++                .andExpect(jsonPath("$.type").value("/problems/idempotency-conflict"))
++                .andExpect(jsonPath("$.code").value("idempotency-conflict"));
++        verify(applyPayment, times(1)).execute(any());
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdviceTest.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdviceTest.java
+new file mode 100644
+index 0000000..e83fb5d
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdviceTest.java
+@@ -0,0 +1,159 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.domain.error.CurrencyMismatch;
++import dev.architecturelearner.loanservicing.loan.domain.error.IllegalTransition;
++import dev.architecturelearner.loanservicing.loan.domain.error.InvalidAmount;
++import dev.architecturelearner.loanservicing.loan.domain.error.LoanNotFound;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.ResultActions;
++
++import java.util.UUID;
++
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++/** One test per row of the ADR-0014 mapping table, plus the inputs that never reach the domain. */
++@WebMvcTest({LoansController.class, PaymentsController.class, DelinquencyRunsController.class})
++@Import(WebTestSupport.class)
++class ProblemDetailsAdviceTest {
++
++    private static final String LOAN = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
++    private static final String PAYMENT = "{\"amount\":{\"amount\":\"10.00\",\"currency\":\"EUR\"}}";
++
++    /** Fresh per test: the context, and so the idempotency store, is shared between tests. */
++    private final String key = java.util.UUID.randomUUID().toString();
++
++    @Autowired MockMvc mvc;
++    @MockBean OriginateLoan originateLoan;
++    @MockBean GetLoan getLoan;
++    @MockBean ActivateLoan activateLoan;
++    @MockBean CloseLoan closeLoan;
++    @MockBean ApplyPayment applyPayment;
++    @MockBean EvaluateDelinquency evaluateDelinquency;
++
++    private static void problem(ResultActions result, int status, String type, String code) throws Exception {
++        result.andExpect(status().is(status))
++                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
++                .andExpect(jsonPath("$.type").value(type))
++                .andExpect(jsonPath("$.status").value(status))
++                .andExpect(jsonPath("$.code").value(code));
++    }
++
++    private ResultActions pay(String loanId, String body) throws Exception {
++        return mvc.perform(post("/v1/loans/{id}/payments", loanId).header("Idempotency-Key", key)
++                .contentType(MediaType.APPLICATION_JSON).content(body));
++    }
++
++    @Test
++    void loanNotFoundIs404() throws Exception {
++        when(getLoan.execute(any())).thenThrow(new LoanNotFound("nope"));
++        problem(mvc.perform(get("/v1/loans/{id}", LOAN)), 404, "/problems/loan-not-found", "loan-not-found");
++    }
++
++    @Test
++    void illegalTransitionIs409() throws Exception {
++        when(activateLoan.execute(any())).thenThrow(new IllegalTransition("ACTIVE", "ACTIVE"));
++        problem(mvc.perform(post("/v1/loans/{id}/activation", LOAN)), 409, "/problems/illegal-transition",
++                "illegal-transition");
++    }
++
++    @Test
++    void currencyMismatchIs422() throws Exception {
++        when(applyPayment.execute(any())).thenThrow(new CurrencyMismatch("USD vs EUR"));
++        problem(pay(LOAN, PAYMENT), 422, "/problems/unprocessable-amount", "currency-mismatch");
++    }
++
++    @Test
++    void invalidAmountIs422() throws Exception {
++        when(applyPayment.execute(any())).thenThrow(new InvalidAmount("Payment must be positive"));
++        problem(pay(LOAN, PAYMENT), 422, "/problems/unprocessable-amount", "invalid-amount");
++    }
++
++    @Test
++    void negativeAmountIsRejectedByTheDomainValueObjectWith422() throws Exception {
++        problem(pay(LOAN, PAYMENT.replace("10.00", "-5.00")), 422, "/problems/unprocessable-amount",
++                "invalid-amount");
++    }
++
++    @Test
++    void overPreciseAmountIs422() throws Exception {
++        problem(pay(LOAN, PAYMENT.replace("10.00", "10.001")), 422, "/problems/unprocessable-amount",
++                "invalid-amount");
++    }
++
++    @Test
++    void aFailedRequestIsNotStoredSoTheKeyCanBeRetried() throws Exception {
++        when(closeLoan.execute(any())).thenThrow(new IllegalTransition("DRAFT", "CLOSED"));
++        // a failure is not stored: the retry runs the use case again instead of replaying
++        problem(mvc.perform(post("/v1/loans/{id}/closure", LOAN).header("Idempotency-Key", key)), 409,
++                "/problems/illegal-transition", "illegal-transition");
++        problem(mvc.perform(post("/v1/loans/{id}/closure", LOAN).header("Idempotency-Key", key)), 409,
++                "/problems/illegal-transition", "illegal-transition");
++    }
++
++    @Test
++    void numericAmountIs400() throws Exception {
++        problem(pay(LOAN, "{\"amount\":{\"amount\":10.00,\"currency\":\"EUR\"}}"), 400, "/problems/validation",
++                "validation");
++    }
++
++    @Test
++    void exponentAmountIs400() throws Exception {
++        problem(pay(LOAN, PAYMENT.replace("10.00", "1E+999999999")), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void nonV7LoanIdIs400() throws Exception {
++        problem(mvc.perform(get("/v1/loans/{id}", UUID.randomUUID())), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void malformedLoanIdIs400() throws Exception {
++        problem(mvc.perform(get("/v1/loans/{id}", "not-a-uuid")), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void unknownCurrencyIs400() throws Exception {
++        problem(pay(LOAN, PAYMENT.replace("EUR", "ZZZ")), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void lowercaseCurrencyIs400() throws Exception {
++        problem(pay(LOAN, PAYMENT.replace("EUR", "eur")), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void malformedJsonIs400() throws Exception {
++        problem(pay(LOAN, "{"), 400, "/problems/validation", "validation");
++    }
++
++    @Test
++    void blankIdempotencyKeyIs400() throws Exception {
++        problem(mvc.perform(post("/v1/loans/{id}/activation", LOAN).header("Idempotency-Key", "")), 400,
++                "/problems/validation", "validation");
++    }
++
++    @Test
++    void unexpectedFailureIs500WithoutLeakingTheMessage() throws Exception {
++        when(getLoan.execute(any())).thenThrow(new IllegalStateException("secret internals"));
++        problem(mvc.perform(get("/v1/loans/{id}", LOAN)), 500, "/problems/internal-error", "internal-error");
++        mvc.perform(get("/v1/loans/{id}", LOAN)).andExpect(jsonPath("$.detail").value("An unexpected error occurred"));
++    }
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestApplication.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestApplication.java
+new file mode 100644
+index 0000000..9575d03
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestApplication.java
+@@ -0,0 +1,8 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++/** Gives the {@code @WebMvcTest} slices a configuration to start from (this module has no main class). */
++@SpringBootApplication
++class WebTestApplication {
++}
+diff --git a/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestSupport.java b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestSupport.java
+new file mode 100644
+index 0000000..95d7537
+--- /dev/null
++++ b/loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestSupport.java
+@@ -0,0 +1,43 @@
++package dev.architecturelearner.loanservicing.loan.adapter.web;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore.StoredResponse;
++import dev.architecturelearner.loanservicing.loan.domain.model.BorrowerId;
++import dev.architecturelearner.loanservicing.loan.domain.model.InterestRate;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++import dev.architecturelearner.loanservicing.loan.domain.model.Money;
++import dev.architecturelearner.loanservicing.loan.domain.model.Term;
++import org.springframework.boot.test.context.TestConfiguration;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Import;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.Supplier;
++
++/** Imported by every web slice test: the idempotency beans, with a trivial map-backed store. */
++@TestConfiguration
++@Import({IdempotentExecution.class, StrictStringsConfig.class})
++class WebTestSupport {
++
++    @Bean
++    IdempotencyStore idempotencyStore() {
++        var map = new ConcurrentHashMap<String, StoredResponse>();
++        return new IdempotencyStore() {
++            @Override
++            public StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action) {
++                return map.computeIfAbsent(key, k -> action.get());
++            }
++        };
++    }
++
++    static Loan draftLoan() {
++        return Loan.originate(LoanId.newId(), new BorrowerId(UUID.randomUUID()),
++                new Money(new BigDecimal("1000.00"), Currency.getInstance("EUR")),
++                new InterestRate(new BigDecimal("12")), new Term(12), LocalDate.of(2030, 2, 1));
++    }
++}
+diff --git a/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/IdempotencyStore.java b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/IdempotencyStore.java
+new file mode 100644
+index 0000000..1214769
+--- /dev/null
++++ b/loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/IdempotencyStore.java
+@@ -0,0 +1,19 @@
++package dev.architecturelearner.loanservicing.loan.application.port.out;
++
++import java.util.function.Supplier;
++
++/**
++ * Stores the first response of a POST under its idempotency key (ADR-0015). In memory in P4, a table in P5.
++ */
++public interface IdempotencyStore {
++
++    /**
++     * Returns the response stored under {@code key}, or runs {@code action} and stores its result. Atomic per
++     * key: concurrent calls with one key run {@code action} once. If {@code action} throws, nothing is stored
++     * and the exception propagates.
++     */
++    StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action);
++
++    /** What is replayed: the SHA-256 of the request (hex), the HTTP status, an optional Location and the body. */
++    record StoredResponse(String requestHash, int status, String location, String body) {}
++}
+diff --git a/loan-service/loan-bootstrap/pom.xml b/loan-service/loan-bootstrap/pom.xml
+new file mode 100644
+index 0000000..14f4f4e
+--- /dev/null
++++ b/loan-service/loan-bootstrap/pom.xml
+@@ -0,0 +1,62 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++
++    <parent>
++        <groupId>dev.architecturelearner.loanservicing</groupId>
++        <artifactId>loan-servicing-parent</artifactId>
++        <version>0.2.0-SNAPSHOT</version>
++        <relativePath>../../pom.xml</relativePath>
++    </parent>
++
++    <artifactId>loan-bootstrap</artifactId>
++    <name>Loan Bootstrap</name>
++    <packaging>jar</packaging>
++
++    <dependencies>
++        <dependency>
++            <groupId>dev.architecturelearner.loanservicing</groupId>
++            <artifactId>loan-adapter-web</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-actuator</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>com.tngtech.archunit</groupId>
++            <artifactId>archunit-junit5</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.springframework.boot</groupId>
++                <artifactId>spring-boot-maven-plugin</artifactId>
++                <executions>
++                    <execution>
++                        <goals>
++                            <goal>repackage</goal>
++                        </goals>
++                    </execution>
++                </executions>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-compiler-plugin</artifactId>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceApplication.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceApplication.java
+new file mode 100644
+index 0000000..de86465
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceApplication.java
+@@ -0,0 +1,12 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++@SpringBootApplication
++public class LoanServiceApplication {
++
++    public static void main(String[] args) {
++        SpringApplication.run(LoanServiceApplication.class, args);
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java
+new file mode 100644
+index 0000000..d8467c3
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java
+@@ -0,0 +1,101 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import dev.architecturelearner.loanservicing.loan.adapter.web.WebAdapterConfiguration;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ActivateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.ApplyPayment;
++import dev.architecturelearner.loanservicing.loan.application.port.in.CloseLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.EvaluateDelinquency;
++import dev.architecturelearner.loanservicing.loan.application.port.in.GetLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.in.OriginateLoan;
++import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
++import dev.architecturelearner.loanservicing.loan.application.service.ActivateLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.ApplyPaymentService;
++import dev.architecturelearner.loanservicing.loan.application.service.CloseLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.EvaluateDelinquencyService;
++import dev.architecturelearner.loanservicing.loan.application.service.GetLoanService;
++import dev.architecturelearner.loanservicing.loan.application.service.OriginateLoanService;
++import dev.architecturelearner.loanservicing.loan.bootstrap.memory.InMemoryIdempotencyStore;
++import dev.architecturelearner.loanservicing.loan.bootstrap.memory.InMemoryLoanRepository;
++import dev.architecturelearner.loanservicing.loan.bootstrap.memory.LoggingEventPublisher;
++import dev.architecturelearner.loanservicing.loan.bootstrap.memory.NoExchangeRates;
++import dev.architecturelearner.loanservicing.loan.domain.service.DelinquencyPolicy;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.context.annotation.Import;
++
++import java.time.Clock;
++import java.time.Duration;
++
++/** Wires the framework-free use-case services and, until P5, the in-memory adapters. */
++@Configuration(proxyBeanMethods = false)
++@Import(WebAdapterConfiguration.class)
++public class UseCaseConfiguration {
++
++    /** ADR-0015: keys expire after 24 hours. */
++    static final Duration IDEMPOTENCY_TTL = Duration.ofHours(24);
++
++    @Bean
++    Clock clock() {
++        return Clock.systemUTC();
++    }
++
++    @Bean
++    DelinquencyPolicy delinquencyPolicy() {
++        return DelinquencyPolicy.standard();
++    }
++
++    @Bean
++    LoanRepository loanRepository() {
++        return new InMemoryLoanRepository();
++    }
++
++    @Bean
++    LoanEventPublisher loanEventPublisher() {
++        return new LoggingEventPublisher();
++    }
++
++    @Bean
++    ExchangeRates exchangeRates() {
++        return new NoExchangeRates();
++    }
++
++    @Bean
++    IdempotencyStore idempotencyStore(Clock clock) {
++        return new InMemoryIdempotencyStore(clock, IDEMPOTENCY_TTL);
++    }
++
++    @Bean
++    OriginateLoan originateLoan(LoanRepository repository, LoanEventPublisher publisher) {
++        return new OriginateLoanService(repository, publisher);
++    }
++
++    @Bean
++    GetLoan getLoan(LoanRepository repository) {
++        return new GetLoanService(repository);
++    }
++
++    @Bean
++    ActivateLoan activateLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
++        return new ActivateLoanService(repository, publisher, clock);
++    }
++
++    @Bean
++    CloseLoan closeLoan(LoanRepository repository, LoanEventPublisher publisher, Clock clock) {
++        return new CloseLoanService(repository, publisher, clock);
++    }
++
++    @Bean
++    ApplyPayment applyPayment(LoanRepository repository, LoanEventPublisher publisher, ExchangeRates rates,
++                              Clock clock) {
++        return new ApplyPaymentService(repository, publisher, rates, clock);
++    }
++
++    @Bean
++    EvaluateDelinquency evaluateDelinquency(LoanRepository repository, LoanEventPublisher publisher, Clock clock,
++                                            DelinquencyPolicy policy) {
++        return new EvaluateDelinquencyService(repository, publisher, clock, policy);
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+new file mode 100644
+index 0000000..42fb7c3
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java
+@@ -0,0 +1,39 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.Supplier;
++
++/** Thread-safe, expiring store (ADR-0015). Replaced by the {@code idempotency_keys} table in P5. */
++public final class InMemoryIdempotencyStore implements IdempotencyStore {
++
++    private record Entry(StoredResponse response, Instant expiresAt) {}
++
++    private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
++    private final Clock clock;
++    private final Duration ttl;
++
++    public InMemoryIdempotencyStore(Clock clock, Duration ttl) {
++        this.clock = clock;
++        this.ttl = ttl;
++    }
++
++    /**
++     * {@code compute} holds the key's lock while {@code action} runs, so concurrent calls with one key run it
++     * once. If {@code action} throws, the map is left unchanged and nothing is stored.
++     */
++    @Override
++    public StoredResponse computeIfAbsent(String key, Supplier<StoredResponse> action) {
++        Instant now = clock.instant();
++        return entries.compute(key, (k, existing) -> {
++            if (existing != null && now.isBefore(existing.expiresAt())) {
++                return existing;
++            }
++            return new Entry(action.get(), now.plus(ttl));
++        }).response();
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java
+new file mode 100644
+index 0000000..176aea9
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryLoanRepository.java
+@@ -0,0 +1,29 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanRepository;
++import dev.architecturelearner.loanservicing.loan.domain.model.Loan;
++import dev.architecturelearner.loanservicing.loan.domain.model.LoanId;
++
++import java.util.Optional;
++import java.util.concurrent.ConcurrentHashMap;
++
++/** Thread-safe; stores and returns copies, so callers never share a mutable aggregate. Replaced by JDBC in P5. */
++public final class InMemoryLoanRepository implements LoanRepository {
++
++    private final ConcurrentHashMap<LoanId, Loan> stored = new ConcurrentHashMap<>();
++
++    @Override
++    public Optional<Loan> findById(LoanId id) {
++        return Optional.ofNullable(stored.get(id)).map(InMemoryLoanRepository::copy);
++    }
++
++    @Override
++    public void save(Loan loan) {
++        stored.put(loan.id(), copy(loan));
++    }
++
++    private static Loan copy(Loan loan) {
++        return Loan.restore(loan.id(), loan.borrower(), loan.principal(), loan.rate(), loan.term(),
++                loan.schedule(), loan.state(), loan.version());
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java
+new file mode 100644
+index 0000000..5f6c236
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/LoggingEventPublisher.java
+@@ -0,0 +1,19 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.LoanEventPublisher;
++import dev.architecturelearner.loanservicing.loan.domain.event.LoanEvent;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++import java.util.List;
++
++/** Logs events; the outbox and the broker arrive in P5. */
++public final class LoggingEventPublisher implements LoanEventPublisher {
++
++    private static final Logger LOG = LoggerFactory.getLogger(LoggingEventPublisher.class);
++
++    @Override
++    public void publish(List<LoanEvent> events) {
++        events.forEach(event -> LOG.info("Loan event: {}", event));
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/NoExchangeRates.java b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/NoExchangeRates.java
+new file mode 100644
+index 0000000..5af682a
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/NoExchangeRates.java
+@@ -0,0 +1,16 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.ExchangeRates;
++
++import java.math.BigDecimal;
++import java.util.Currency;
++import java.util.Optional;
++
++/** No rates are available, so a payment in another currency is refused with 422 (ADR-0001). */
++public final class NoExchangeRates implements ExchangeRates {
++
++    @Override
++    public Optional<BigDecimal> rate(Currency from, Currency to) {
++        return Optional.empty();
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/main/resources/application.yml b/loan-service/loan-bootstrap/src/main/resources/application.yml
+new file mode 100644
+index 0000000..2276312
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/main/resources/application.yml
+@@ -0,0 +1,30 @@
++# Runtime contract (ADR-0016): PORT, /health/live and /health/ready.
++server:
++  port: ${PORT:8080}
++
++spring:
++  jackson:
++    default-property-inclusion: non_null
++  application:
++    name: loan-service
++  mvc:
++    problemdetails:
++      enabled: true
++
++management:
++  endpoints:
++    web:
++      base-path: /
++      exposure:
++        include: health
++      path-mapping:
++        health: health
++  endpoint:
++    health:
++      probes:
++        enabled: true
++      group:
++        live:
++          include: livenessState
++        ready:
++          include: readinessState
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceArchitectureTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceArchitectureTest.java
+new file mode 100644
+index 0000000..1f40ea5
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceArchitectureTest.java
+@@ -0,0 +1,48 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.tngtech.archunit.junit.AnalyzeClasses;
++import com.tngtech.archunit.junit.ArchTest;
++import com.tngtech.archunit.lang.ArchRule;
++
++import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
++import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
++import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
++
++/**
++ * The ADR-0012 rules over every module at once. The architecture test in loan-application cannot see the
++ * adapters, because they are not on its classpath.
++ */
++@AnalyzeClasses(packages = "dev.architecturelearner.loanservicing.loan")
++class LoanServiceArchitectureTest {
++
++    @ArchTest
++    static final ArchRule domainDependsOnlyOnJavaAndItself = classes().that().resideInAPackage("..domain..")
++            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "..domain..");
++
++    @ArchTest
++    static final ArchRule applicationDoesNotDependOnAdapters = noClasses().that().resideInAPackage("..application..")
++            .should().dependOnClassesThat().resideInAnyPackage("..adapter..", "..bootstrap..");
++
++    @ArchTest
++    static final ArchRule adaptersDoNotDependOnEachOther = slices().matching("..adapter.(*)..")
++            .should().notDependOnEachOther();
++
++    @ArchTest
++    static final ArchRule noSpringInDomainOrApplication = noClasses()
++            .that().resideInAnyPackage("..domain..", "..application..")
++            .should().dependOnClassesThat().resideInAPackage("org.springframework..");
++
++    @ArchTest
++    static final ArchRule onlyPersistenceAdapterUsesSpringJdbc = noClasses()
++            .that().resideOutsideOfPackage("..adapter.persistence..")
++            .should().dependOnClassesThat().resideInAPackage("org.springframework.jdbc..");
++
++    @ArchTest
++    static final ArchRule portsAreInterfaces = classes()
++            .that().resideInAnyPackage("..port.in..", "..port.out..").and().areTopLevelClasses()
++            .should().beInterfaces();
++
++    @ArchTest
++    static final ArchRule webAdapterDoesNotUseTheServicesDirectly = noClasses().that().resideInAPackage("..adapter..")
++            .should().dependOnClassesThat().resideInAPackage("..application.service..");
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceEndToEndTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceEndToEndTest.java
+new file mode 100644
+index 0000000..bfda451
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceEndToEndTest.java
+@@ -0,0 +1,95 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.web.client.TestRestTemplate;
++import org.springframework.http.HttpEntity;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.http.ResponseEntity;
++
++import java.time.LocalDate;
++import java.util.UUID;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
++class LoanServiceEndToEndTest {
++
++    @Autowired TestRestTemplate rest;
++    @Autowired ObjectMapper mapper;
++
++    private ResponseEntity<String> post(String path, String key, String body) {
++        HttpHeaders headers = new HttpHeaders();
++        headers.setContentType(MediaType.APPLICATION_JSON);
++        if (key != null) {
++            headers.set("Idempotency-Key", key);
++        }
++        return rest.postForEntity(path, new HttpEntity<>(body, headers), String.class);
++    }
++
++    private JsonNode json(ResponseEntity<String> response) throws Exception {
++        return mapper.readTree(response.getBody());
++    }
++
++    @Test
++    void originateActivatePayAndGet() throws Exception {
++        // ACTIVE since "today" in UTC; the first installment is due a month from now, so no payment is late.
++        String originate = """
++                {"borrowerId":"%s","principal":{"amount":"1000.00","currency":"EUR"},
++                 "annualInterestRatePercent":"12","termMonths":3,"firstDueDate":"%s"}
++                """.formatted(UUID.randomUUID(), LocalDate.now().plusMonths(1));
++        ResponseEntity<String> created = post("/v1/loans", "originate-1", originate);
++        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
++        String location = created.getHeaders().getLocation().toString();
++        String loanId = json(created).get("id").asText();
++        assertThat(location).isEqualTo("/v1/loans/" + loanId);
++        assertThat(json(created).get("state").asText()).isEqualTo("DRAFT");
++
++        ResponseEntity<String> replayed = post("/v1/loans", "originate-1", originate);
++        assertThat(replayed.getStatusCode()).isEqualTo(HttpStatus.CREATED);
++        assertThat(json(replayed).get("id").asText()).isEqualTo(loanId);
++
++        ResponseEntity<String> activated = post(location + "/activation", null, null);
++        assertThat(activated.getStatusCode()).isEqualTo(HttpStatus.OK);
++        assertThat(json(activated).get("state").asText()).isEqualTo("ACTIVE");
++
++        String payment = "{\"amount\":{\"amount\":\"400.00\",\"currency\":\"EUR\"}}";
++        ResponseEntity<String> paid = post(location + "/payments", "pay-1", payment);
++        assertThat(paid.getStatusCode()).isEqualTo(HttpStatus.OK);
++        assertThat(json(paid).get("applied").get("amount").asText()).isEqualTo("400.00");
++        String paymentId = json(paid).get("paymentId").asText();
++
++        ResponseEntity<String> paidAgain = post(location + "/payments", "pay-1", payment);
++        assertThat(json(paidAgain).get("paymentId").asText()).isEqualTo(paymentId);
++
++        JsonNode loan = json(rest.getForEntity(location, String.class));
++        assertThat(loan.get("principal").get("amount").asText()).isEqualTo("1000.00");
++        // Applied once, not twice: 1000.00 minus 383.30 of principal paid (the rest of the 400.00 is interest).
++        assertThat(loan.get("outstanding").get("amount").asText()).isEqualTo("616.70");
++
++        JsonNode schedule = json(rest.getForEntity(location + "/schedule", String.class));
++        assertThat(schedule.get("installments")).hasSize(3);
++    }
++
++    @Test
++    void unknownLoanIsAProblemDetail() throws Exception {
++        ResponseEntity<String> response = rest.getForEntity("/v1/loans/" + "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
++                String.class);
++        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
++        assertThat(json(response).get("type").asText()).isEqualTo("/problems/loan-not-found");
++    }
++
++    @Test
++    void healthEndpointsFollowTheRuntimeContract() {
++        for (String path : new String[] {"/health/live", "/health/ready"}) {
++            ResponseEntity<String> response = rest.getForEntity(path, String.class);
++            assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
++            assertThat(response.getBody()).contains("UP");
++        }
++    }
++}
+diff --git a/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStoreTest.java b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStoreTest.java
+new file mode 100644
+index 0000000..fd9bb99
+--- /dev/null
++++ b/loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStoreTest.java
+@@ -0,0 +1,128 @@
++package dev.architecturelearner.loanservicing.loan.bootstrap.memory;
++
++import dev.architecturelearner.loanservicing.loan.application.port.out.IdempotencyStore.StoredResponse;
++import org.junit.jupiter.api.Test;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class InMemoryIdempotencyStoreTest {
++
++    private static final Duration TTL = Duration.ofHours(24);
++
++    private final MutableClock clock = new MutableClock();
++    private final InMemoryIdempotencyStore store = new InMemoryIdempotencyStore(clock, TTL);
++
++    private static StoredResponse response(String hash) {
++        return new StoredResponse(hash, 200, null, "{}");
++    }
++
++    @Test
++    void secondCallReturnsTheStoredResponseWithoutRunningTheAction() {
++        AtomicInteger runs = new AtomicInteger();
++        StoredResponse first = store.computeIfAbsent("k", () -> { runs.incrementAndGet(); return response("a"); });
++        StoredResponse second = store.computeIfAbsent("k", () -> { runs.incrementAndGet(); return response("b"); });
++
++        assertThat(second).isSameAs(first);
++        assertThat(runs).hasValue(1);
++    }
++
++    @Test
++    void differentKeysAreIndependent() {
++        store.computeIfAbsent("a", () -> response("a"));
++        assertThat(store.computeIfAbsent("b", () -> response("b")).requestHash()).isEqualTo("b");
++    }
++
++    @Test
++    void entriesExpireAfter24Hours() {
++        store.computeIfAbsent("k", () -> response("old"));
++
++        clock.advance(TTL.minusSeconds(1));
++        assertThat(store.computeIfAbsent("k", () -> response("new")).requestHash()).isEqualTo("old");
++
++        clock.advance(Duration.ofSeconds(1));
++        assertThat(store.computeIfAbsent("k", () -> response("new")).requestHash()).isEqualTo("new");
++    }
++
++    @Test
++    void failuresAreNotStored() {
++        assertThatThrownBy(() -> store.computeIfAbsent("k", () -> { throw new IllegalStateException("boom"); }))
++                .isInstanceOf(IllegalStateException.class);
++
++        assertThat(store.computeIfAbsent("k", () -> response("retry")).requestHash()).isEqualTo("retry");
++    }
++
++    @Test
++    void concurrentCallsWithOneKeyRunTheActionOnce() throws Exception {
++        int threads = 16;
++        AtomicInteger runs = new AtomicInteger();
++        CountDownLatch start = new CountDownLatch(1);
++        ExecutorService pool = Executors.newFixedThreadPool(threads);
++        try {
++            List<Future<StoredResponse>> results = new ArrayList<>();
++            for (int i = 0; i < threads; i++) {
++                results.add(pool.submit(() -> {
++                    start.await();
++                    return store.computeIfAbsent("k", () -> {
++                        runs.incrementAndGet();
++                        sleep();
++                        return response("a");
++                    });
++                }));
++            }
++            start.countDown();
++            AtomicReference<StoredResponse> first = new AtomicReference<>();
++            for (Future<StoredResponse> result : results) {
++                first.compareAndSet(null, result.get());
++                assertThat(result.get()).isSameAs(first.get());
++            }
++            assertThat(runs).hasValue(1);
++        } finally {
++            pool.shutdownNow();
++        }
++    }
++
++    private static void sleep() {
++        try {
++            Thread.sleep(50);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        }
++    }
++
++    private static final class MutableClock extends Clock {
++        private Instant now = Instant.parse("2030-01-01T00:00:00Z");
++
++        void advance(Duration by) {
++            now = now.plus(by);
++        }
++
++        @Override
++        public java.time.ZoneId getZone() {
++            return ZoneOffset.UTC;
++        }
++
++        @Override
++        public Clock withZone(java.time.ZoneId zone) {
++            return this;
++        }
++
++        @Override
++        public Instant instant() {
++            return now;
++        }
++    }
++}
+diff --git a/pom.xml b/pom.xml
+index 0b50633..0adb2d8 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -12,12 +12,15 @@
+     <modules>
+         <module>loan-service/loan-domain</module>
+         <module>loan-service/loan-application</module>
++        <module>loan-service/loan-adapter-web</module>
++        <module>loan-service/loan-bootstrap</module>
+     </modules>
+ 
+     <properties>
+         <java.version>21</java.version>
+         <maven.compiler.release>21</maven.compiler.release>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
++        <spring-boot.version>3.3.5</spring-boot.version>
+     </properties>
+ 
+     <dependencyManagement>
+@@ -27,6 +30,16 @@
+                 <artifactId>loan-domain</artifactId>
+                 <version>${project.version}</version>
+             </dependency>
++            <dependency>
++                <groupId>dev.architecturelearner.loanservicing</groupId>
++                <artifactId>loan-application</artifactId>
++                <version>${project.version}</version>
++            </dependency>
++            <dependency>
++                <groupId>dev.architecturelearner.loanservicing</groupId>
++                <artifactId>loan-adapter-web</artifactId>
++                <version>${project.version}</version>
++            </dependency>
+             <dependency>
+                 <groupId>net.jqwik</groupId>
+                 <artifactId>jqwik</artifactId>
+@@ -40,7 +53,7 @@
+             <dependency>
+                 <groupId>org.springframework.boot</groupId>
+                 <artifactId>spring-boot-dependencies</artifactId>
+-                <version>3.3.5</version>
++                <version>${spring-boot.version}</version>
+                 <type>pom</type>
+                 <scope>import</scope>
+             </dependency>
+@@ -78,6 +91,16 @@
+                     <artifactId>maven-install-plugin</artifactId>
+                     <version>3.1.2</version>
+                 </plugin>
++                <plugin>
++                    <groupId>org.springframework.boot</groupId>
++                    <artifactId>spring-boot-maven-plugin</artifactId>
++                    <version>${spring-boot.version}</version>
++                </plugin>
++                <plugin>
++                    <groupId>org.openapitools</groupId>
++                    <artifactId>openapi-generator-maven-plugin</artifactId>
++                    <version>7.10.0</version>
++                </plugin>
+             </plugins>
+         </pluginManagement>
+     </build>

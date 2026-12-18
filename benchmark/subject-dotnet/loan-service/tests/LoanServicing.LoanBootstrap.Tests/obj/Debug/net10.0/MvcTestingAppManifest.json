@@ -1,0 +1,8 @@
+{
+  "LoanServicing.LoanAdapterMessaging, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterMessaging",
+  "LoanServicing.LoanAdapterPersistence, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterPersistence",
+  "LoanServicing.LoanAdapterWeb, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterWeb",
+  "LoanServicing.LoanApplication, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanApplication",
+  "LoanServicing.LoanBootstrap, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanBootstrap",
+  "LoanServicing.LoanDomain, Version=0.2.0.0, Culture=neutral, PublicKeyToken=null": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanDomain"
+}

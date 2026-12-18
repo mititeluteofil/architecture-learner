@@ -74,7 +74,6 @@ public final class Money implements Comparable<Money> {
 
     public Money add(Money other);
     public Money subtract(Money other);
-    public boolean isNegative();
     public boolean isZero();
     public int compareTo(Money other);
 

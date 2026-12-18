@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/payments/PaymentRefunded.v1.json",
+  "title": "payments.PaymentRefunded.v1",
+  "description": "The loan refused the payment and the whole amount was refunded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["paymentId", "sagaId", "loanId", "amount", "reason"],
+  "properties": {
+    "paymentId": { "type": "string", "format": "uuid" },
+    "sagaId": { "type": "string", "format": "uuid" },
+    "loanId": { "type": "string", "format": "uuid" },
+    "amount": { "$ref": "#/$defs/money" },
+    "reason": { "enum": ["LOAN_CLOSED", "CURRENCY_MISMATCH", "NOT_FOUND"] }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

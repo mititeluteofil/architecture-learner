@@ -1,0 +1,2048 @@
+{
+  ".mcp.json": {
+    "mtime": 1797338245.1342864,
+    "seen": 1797450113.2379408,
+    "ast_hash": "4d38b6113154e6404de1bc73a21ac375",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanActivated.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237946,
+    "ast_hash": "097211350739684f2a3572c48950b5a2",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanClosed.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379484,
+    "ast_hash": "523f68903d1a0a25f80a794ad10d972c",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanCured.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379494,
+    "ast_hash": "290870853ae0af3fd52d977ab87f2fd3",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanDelinquent.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379506,
+    "ast_hash": "26d87db102a48ecbba96570e38deaea2",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanOriginated.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379513,
+    "ast_hash": "f9ae36bcd26e321eafd6c820d61f41cd",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/LoanPaidInFull.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379522,
+    "ast_hash": "832941b3a0a869d53b437c517b9d8946",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/PaymentApplied.v1.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237953,
+    "ast_hash": "42b3957aed62d65e1d840b6cfff57818",
+    "semantic_hash": ""
+  },
+  "contracts/openapi/loan-api.yaml": {
+    "mtime": 1797450607.4542112,
+    "seen": 1797453233.92511,
+    "ast_hash": "ddedabfe3bd3e757c97dea662391ff05",
+    "semantic_hash": ""
+  },
+  "curriculum/vectors/money-rounding.json": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379549,
+    "ast_hash": "4a2d8e02ddea252e1cf8341ef172923b",
+    "semantic_hash": ""
+  },
+  "infra/docker/compose.yaml": {
+    "mtime": 1797451102.8083804,
+    "seen": 1797453233.9252405,
+    "ast_hash": "7d9da2a8c804eb561b8f40bb6abbf3fb",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/pom.xml": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379565,
+    "ast_hash": "94d8eedb8db0bb2ba52d61dd1c3fe85e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializer.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379575,
+    "ast_hash": "26997d7a33d66c69b41f640199f7b2ce",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventSender.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379582,
+    "ast_hash": "80e1c8a9689460a36b78a026ea124fa8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaEventSender.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237959,
+    "ast_hash": "d8f4962c24ac1a6534ec23cf89d4b0de",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/KafkaTopics.java": {
+    "mtime": 1797450756.018526,
+    "seen": 1797453233.925737,
+    "ast_hash": "c67b327339c3dd9a2c9317f08889f472",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/MessagingAdapterConfiguration.java": {
+    "mtime": 1797450769.9367926,
+    "seen": 1797453233.9257405,
+    "ast_hash": "ab251bb16cb9850fe02af64a4e85949c",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitor.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379613,
+    "ast_hash": "a803d1e06e549b1f1781a071f6c59f91",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelay.java": {
+    "mtime": 1797450769.7721736,
+    "seen": 1797453233.9258573,
+    "ast_hash": "9fe80965a0a79f3edff79396d70ec4a3",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/EventEnvelopeSerializerTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379627,
+    "ast_hash": "f66c127e4458a9132a4448ae7ec52c46",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxJanitorTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379637,
+    "ast_hash": "996ce91faef0b1cbfc634f27ef02fb69",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/OutboxRelayTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379646,
+    "ast_hash": "7cde288e66992e0c5ebde80b04034029",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/pom.xml": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379658,
+    "ast_hash": "6d27452d5af79a346cc5085988b550c5",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStore.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379665,
+    "ast_hash": "dee34e610a8d07867286771081df6669",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepository.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237967,
+    "ast_hash": "c8233a6d1f1bfabbec02e066ee8e51b7",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStore.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237968,
+    "ast_hash": "4b5249e4c3ff2ce25dc20fe2021c64d4",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanRowMapper.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237969,
+    "ast_hash": "de89e7b3b4cc97afd6698bb7c0d0c618",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriter.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379696,
+    "ast_hash": "7e95e7c1f8ce6f29b9d9509305b8c862",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PersistenceAdapterConfiguration.java": {
+    "mtime": 1797450729.3021321,
+    "seen": 1797453233.9269269,
+    "ast_hash": "4eabaa21e5fb656a0c80fa90700a9d64",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcIdempotencyStoreTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379713,
+    "ast_hash": "55ad395a4608c187aa62ebfe9770d9de",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcLoanRepositoryTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237972,
+    "ast_hash": "1de2b94eb7ec854695f75988c58df663",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcOutboxStoreTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379727,
+    "ast_hash": "31a472926fe4b0f6f5084d1e01b17c2e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/LoanFixtures.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379735,
+    "ast_hash": "e630927ecedf110a362f6882ecf425a2",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/OutboxWriterTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237977,
+    "ast_hash": "e72170f1b025a496f9cf31ca38a0de6f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/PostgresSupport.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379777,
+    "ast_hash": "414a561f956d765d6218f0879bad6097",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/pom.xml": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379787,
+    "ast_hash": "02ea0d1d336dad484fe7e2cd3f09abbf",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsController.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379797,
+    "ast_hash": "a1265997758b09df2b9117c3848c2bed",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotencyConflict.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379804,
+    "ast_hash": "c169c342030c2dbdabf921418070edb9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/IdempotentExecution.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237981,
+    "ast_hash": "13bcb26992ae37eda99a6528c6c81aff",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoanMapper.java": {
+    "mtime": 1797450622.0295079,
+    "seen": 1797453233.9281726,
+    "ast_hash": "61476d0ebdaa8805a01857d7625d315a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansController.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237983,
+    "ast_hash": "1ccfe76d1c5f7876f78381debe5f11af",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsController.java": {
+    "mtime": 1797450607.650911,
+    "seen": 1797453233.9282892,
+    "ast_hash": "efd894479d8442fc80391d54db6018e8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdvice.java": {
+    "mtime": 1797450613.1094406,
+    "seen": 1797453233.928292,
+    "ast_hash": "3b55403de24a8a66e603de9838ce7e16",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/StrictStringsConfig.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237986,
+    "ast_hash": "ed18a0195d3d387ccd568c9b5a150377",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebAdapterConfiguration.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379868,
+    "ast_hash": "f0317a982475999a7fcdca7a4b2b933f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ConcurrentModificationAdviceTest.java": {
+    "mtime": 1797450646.6941202,
+    "seen": 1797453233.9285312,
+    "ast_hash": "7899d86c2c61f03e5db5c56ec0adbb2f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/DelinquencyRunsControllerTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379887,
+    "ast_hash": "b8ba7f78de700a346b699fbaf5af919d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/LoansControllerTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379897,
+    "ast_hash": "b32777db396d8b5e576e8262ed58e372",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsControllerTest.java": {
+    "mtime": 1797450646.7717476,
+    "seen": 1797453233.9287753,
+    "ast_hash": "a38b2cb98b3960b15e1f9e897bcc68a0",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/ProblemDetailsAdviceTest.java": {
+    "mtime": 1797450678.1532145,
+    "seen": 1797453233.9287765,
+    "ast_hash": "cc5b15a2b9a4affedc6849520007fb0d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestApplication.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379923,
+    "ast_hash": "cc437cdc67a7644b343d30bf3dd36398",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/test/java/dev/architecturelearner/loanservicing/loan/adapter/web/WebTestSupport.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237993,
+    "ast_hash": "e60db0b44ba9b6fc2340cc4c2488205d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/pom.xml": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379937,
+    "ast_hash": "1cb372c6a7ac4daf1acc5e4b9f216e67",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/error/ConcurrentModification.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379944,
+    "ast_hash": "1bb4b73c5a86fc4f41e6dfaf20e546a8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/ActivateLoan.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379956,
+    "ast_hash": "942c167bf78d97a68a4cc62b5f703b61",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/ApplyPayment.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379963,
+    "ast_hash": "e6abb63d86e55420eb8b9ad2d91a0be0",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/CloseLoan.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237997,
+    "ast_hash": "cdfd99d530c712f03aad686ee9ccd662",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/EvaluateDelinquency.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237998,
+    "ast_hash": "1d6faaf885f35d1f5b7f4ec8d3249de9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/GetLoan.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.237999,
+    "ast_hash": "43aac34380c406251706bc1f441b017a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/OriginateLoan.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2379997,
+    "ast_hash": "81a55f8d552c828ed61e0f2f6029af80",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/ExchangeRates.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380009,
+    "ast_hash": "c30d7fb537abbfb75f1e570b159bc348",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/IdempotencyStore.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380016,
+    "ast_hash": "7aa3e743e5b0b9066911baa5fa9aa23a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/LoanEventPublisher.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380025,
+    "ast_hash": "5195a097f006840afcb76cc3d9a19970",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/LoanRepository.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380033,
+    "ast_hash": "aad8c88b2efe53990f0bfbe0ff3f492c",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/OutboxStore.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238004,
+    "ast_hash": "8c52e20d13976735802df2757a0baad5",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/ActivateLoanService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380047,
+    "ast_hash": "c54bf959674547fcc527dc6b3e6b1f5f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/ApplyPaymentService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380054,
+    "ast_hash": "01539d57f569b8f8b740ed8760d8639d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/CloseLoanService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380064,
+    "ast_hash": "64f8a510a903c3ccf7a27d7891678715",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/EvaluateDelinquencyService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238007,
+    "ast_hash": "90d6d3fb0ab55328cdb7956efd82052c",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/GetLoanService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380078,
+    "ast_hash": "36528f86adaa174fd042f235af16b028",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/LoanLookup.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380085,
+    "ast_hash": "cfebf7fb9a85fd62cb661064b5f4caf5",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/OriginateLoanService.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380097,
+    "ast_hash": "7bfb5c9fe4e58210cd7ff245e52e7f86",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/architecture/LoanArchitectureTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380104,
+    "ast_hash": "533fd6a06648045ff40942fcf595f48d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/service/LoanUseCasesTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380111,
+    "ast_hash": "bd5b5a844f5ee34229e510715ccfa1ec",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/service/UseCaseTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380118,
+    "ast_hash": "8c10a861f06484a916028cc3ace02d08",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/testing/FixedClock.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380128,
+    "ast_hash": "8242e692c3805b57b2e276d5a0c37208",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/testing/InMemoryLoanRepository.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380135,
+    "ast_hash": "99fad31404412e74c5da14f27ab7dbe9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/test/java/dev/architecturelearner/loanservicing/loan/application/testing/RecordingEventPublisher.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380145,
+    "ast_hash": "a699e94ad268680826a77e9ed836e21e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/pom.xml": {
+    "mtime": 1797452362.7004666,
+    "seen": 1797453233.9322348,
+    "ast_hash": "33e51bd11a785e62c0ed3ef63402e4d0",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessor.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238016,
+    "ast_hash": "150b3f2aa6c292ba347900f934227935",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceApplication.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380168,
+    "ast_hash": "d7a068759bbd4aa8f918de5002353e6d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/TransactionBoundary.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380176,
+    "ast_hash": "d4d71ffd22664df61dea4920bdb798a4",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/UseCaseConfiguration.java": {
+    "mtime": 1797450794.5087287,
+    "seen": 1797453233.9326308,
+    "ast_hash": "066defa34e5825a4f49e36236ce73561",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/NoExchangeRates.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380192,
+    "ast_hash": "501753ab4d1e60d242b2c298074a860f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/main/resources/application.yml": {
+    "mtime": 1797450789.3251746,
+    "seen": 1797453233.9327533,
+    "ast_hash": "1193c1102141dce34e75bc14c181dfc8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/AtomicityTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238021,
+    "ast_hash": "83d178a21daeeedf7685ba7ab14f01dd",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/ConcurrentModificationHttpTest.java": {
+    "mtime": 1797450953.8633163,
+    "seen": 1797453233.9328794,
+    "ast_hash": "11ce2980501161bd71824b01ad48a2fc",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/CrashRecoveryTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380235,
+    "ast_hash": "ad548187c90a286e89dcb1be5b3c939b",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/DatabaseUrlEnvironmentPostProcessorTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380242,
+    "ast_hash": "0360832d8998190eefcf58c9ad81c63c",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/KafkaSupport.java": {
+    "mtime": 1797450886.9224184,
+    "seen": 1797453233.933112,
+    "ast_hash": "6509d6d7325468109fd83181dc8f957f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceArchitectureTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380257,
+    "ast_hash": "57073eaf1c74b5fc722f9ad31c425e2e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanServiceEndToEndTest.java": {
+    "mtime": 1797450816.418908,
+    "seen": 1797453233.9332328,
+    "ast_hash": "0bad7fc6dda99f43d45b6e7fa9790a1d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/OutboxRelayKafkaTest.java": {
+    "mtime": 1797450841.9824207,
+    "seen": 1797453233.9332345,
+    "ast_hash": "0ab086b076a8f70cf66681970073e4e9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/RelayCrashTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238028,
+    "ast_hash": "8088931e9c30f3cefa8caafc104eb1f3",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/TestDb.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380288,
+    "ast_hash": "27885f2b7c8f34933c77915b3a973179",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStore.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380295,
+    "ast_hash": "0e9e30db8f6f1d0195d4a15ffa255fa8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/memory/InMemoryIdempotencyStoreTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380304,
+    "ast_hash": "9d1132e37619235e21b987dfb169e485",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/pom.xml": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380311,
+    "ast_hash": "03606a66633b5afdca55d52149eb0cc6",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/CurrencyMismatch.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380319,
+    "ast_hash": "707c497f07a7077ef92c42eef2f8951c",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/DomainException.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380328,
+    "ast_hash": "03769a5c896b980dc066c950d85821e8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/IllegalTransition.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380338,
+    "ast_hash": "dcf4b6c0a5dc9d26680d3222bb7378d8",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/InvalidAmount.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380345,
+    "ast_hash": "9dc9c686df47432790d77f7cb1d6b9af",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/error/LoanNotFound.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380352,
+    "ast_hash": "f771e5d53d61deefaf7c03283c9bb9a3",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanActivated.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238036,
+    "ast_hash": "66f7bc21d2890d31f3784b4088d6adf1",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanClosed.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380364,
+    "ast_hash": "d2bed975f203332a1b1a38f7a186eb29",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanCured.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380376,
+    "ast_hash": "16b472227f6fa13ba20d42b873cf3622",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanDelinquent.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380383,
+    "ast_hash": "4b422697d90b28b9d76c5fb7c3210e97",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanEvent.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380388,
+    "ast_hash": "e1cbb0ca0b1818246f28dfdb4f426364",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanOriginated.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380397,
+    "ast_hash": "3527a6953e3471dc2f2802c430513b86",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanPaidInFull.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380407,
+    "ast_hash": "29f97aac28447d64866efc951d212b31",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/event/PaymentApplied.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380416,
+    "ast_hash": "c4b817ca1a4dbd206670d4e85d86848e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Active.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380424,
+    "ast_hash": "bbeab0c620988b27bd9f80727d3d4914",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/BorrowerId.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238043,
+    "ast_hash": "017251994ae52a8fa2e8b5ecb8a18c0d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Closed.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380438,
+    "ast_hash": "b66c28f7e32d0f69a82bdc24bc5165d1",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Delinquent.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380447,
+    "ast_hash": "e2505402bc5254375068056f4a0f72e9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Draft.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380457,
+    "ast_hash": "bed5424ff4592854d53f820e8acea8dc",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Installment.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380464,
+    "ast_hash": "b9e30ef75a419ceefc8b26295b16049f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/InstallmentAllocation.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380471,
+    "ast_hash": "b59e9e6d4bd51e45c9db1f7f2fe1ae30",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/InterestRate.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238048,
+    "ast_hash": "97abaeddb4cc43231ad35c4b1b264b12",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Loan.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238049,
+    "ast_hash": "1cbaea1ead6578de4fb1bea8019f35ae",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanId.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380497,
+    "ast_hash": "79702e2b2af87096de8fe999aae522c5",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanState.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380505,
+    "ast_hash": "a6b4b4bc9409b13a5502392bf01ee015",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Money.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380514,
+    "ast_hash": "0b446ee7a02d8f8f3b375ce5c2472b07",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaidInFull.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380521,
+    "ast_hash": "fb8468bf68aee16c42c155ed6836cb08",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaymentApplication.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238053,
+    "ast_hash": "4807808c9fa21ea0b53c64a223e4aaef",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/PaymentId.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380538,
+    "ast_hash": "3cce607a6e4eb06445ca5fa248ad3c4f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/RepaymentSchedule.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380548,
+    "ast_hash": "d5a526ee55e19e4c1709983c02827fb6",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/model/Term.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380555,
+    "ast_hash": "711d9cf3106f1d2a1b786b890642c1cc",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/service/DelinquencyPolicy.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380562,
+    "ast_hash": "fd9eb9d080e6dcbc1f38af2f9f1fd44f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/main/java/dev/architecturelearner/loanservicing/loan/domain/service/ScheduleCalculator.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238057,
+    "ast_hash": "87bdc125847e4a0acff1ca260bbc665f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/error/DomainExceptionTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380576,
+    "ast_hash": "80594d0138a4279a2e38f26092ae68a0",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/event/LoanEventsTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380586,
+    "ast_hash": "fc31da06ddf2144679566cd1023378d1",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanIdTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380595,
+    "ast_hash": "94812e918c2e01d1c800ca4fa45e8b2a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanPropertiesTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380602,
+    "ast_hash": "05b10d99aa87e3ef293b35fdd43675dd",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238061,
+    "ast_hash": "78dd0ad6cdf0a26ce11445388a90e34d",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/LoanTransitionTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.238062,
+    "ast_hash": "b47f4d928b6bd07d8bb431c529ccd491",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyConvertTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380626,
+    "ast_hash": "581d6cd94bc1f73ee09c78a45ebb3ddc",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyRoundingVectorsTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380636,
+    "ast_hash": "de2063e591f0e2a3764587964a13ddd2",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/model/MoneyTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380643,
+    "ast_hash": "f8365d3200706d54e37347d5d11b8b2b",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-domain/src/test/java/dev/architecturelearner/loanservicing/loan/domain/service/ScheduleCalculatorTest.java": {
+    "mtime": 1797450107.0,
+    "seen": 1797450113.2380652,
+    "ast_hash": "171a2b99576cafbdbcd5812ecc5b376b",
+    "semantic_hash": ""
+  },
+  "pom.xml": {
+    "mtime": 1797452756.147057,
+    "seen": 1797453233.9392903,
+    "ast_hash": "8b68f8f0e35a4d2c292fdaaed05395df",
+    "semantic_hash": ""
+  },
+  "refresh.sh": {
+    "mtime": 1797338245.1362927,
+    "seen": 1797450113.238067,
+    "ast_hash": "9ab1182ef6b9ff4f49f1d65c4046b579",
+    "semantic_hash": ""
+  },
+  "setup.sh": {
+    "mtime": 1797338245.1362927,
+    "seen": 1797450113.2380676,
+    "ast_hash": "aede1adef445ebc300551d7ef42d2808",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797450108.3608904,
+    "seen": 1797450113.2380686,
+    "ast_hash": "4977eb5dd54b1c72e35bd585442d5765",
+    "semantic_hash": ""
+  },
+  "spec/README.md": {
+    "mtime": 1797338245.1670058,
+    "seen": 1797450113.2380695,
+    "ast_hash": "20a23f6c3028bd275d020cd6baead03e",
+    "semantic_hash": ""
+  },
+  "spec/adr/0001-money-currency-mismatch.md": {
+    "mtime": 1797338245.1680088,
+    "seen": 1797450113.2380702,
+    "ast_hash": "fe447b885018cec5c56e8926426ede93",
+    "semantic_hash": ""
+  },
+  "spec/adr/0002-loan-id-constraint.md": {
+    "mtime": 1797338245.1680088,
+    "seen": 1797450113.238071,
+    "ast_hash": "82211506153be2b40e619a17ac2c7203",
+    "semantic_hash": ""
+  },
+  "spec/adr/0003-loan-construction-and-transitions.md": {
+    "mtime": 1797338245.1690054,
+    "seen": 1797450113.238072,
+    "ast_hash": "50f0f87a8f7b276df7ad6b935debee24",
+    "semantic_hash": ""
+  },
+  "spec/adr/0004-money-rounding-rules.md": {
+    "mtime": 1797338245.170006,
+    "seen": 1797450113.2380726,
+    "ast_hash": "f167719090a891232ae0e657859f4624",
+    "semantic_hash": ""
+  },
+  "spec/adr/0005-records-for-value-objects.md": {
+    "mtime": 1797338245.171007,
+    "seen": 1797450113.2380733,
+    "ast_hash": "cda7c7bd44746d78165d26639a7c78fe",
+    "semantic_hash": ""
+  },
+  "spec/adr/0006-loan-state-sealed-hierarchy.md": {
+    "mtime": 1797338245.171007,
+    "seen": 1797450113.238074,
+    "ast_hash": "d5e169f48d66ca76609d8bf127d1080c",
+    "semantic_hash": ""
+  },
+  "spec/adr/0007-domain-exception-hierarchy.md": {
+    "mtime": 1797338245.1720061,
+    "seen": 1797450113.2380748,
+    "ast_hash": "0a0e56f1452cc330c2ce4ef575259a4b",
+    "semantic_hash": ""
+  },
+  "spec/adr/0008-subject-codebase-layout.md": {
+    "mtime": 1797338245.1730103,
+    "seen": 1797450113.2380757,
+    "ast_hash": "6a52343909252072998367f798154edc",
+    "semantic_hash": ""
+  },
+  "spec/adr/0009-loan-aggregate-owns-schedule.md": {
+    "mtime": 1797338245.1730103,
+    "seen": 1797450113.2380764,
+    "ast_hash": "6316874d7ec03c4af58a275819e78737",
+    "semantic_hash": ""
+  },
+  "spec/adr/0010-ports-catalogue.md": {
+    "mtime": 1797338245.1740162,
+    "seen": 1797450113.2380772,
+    "ast_hash": "f763604e8ffa92c8fbbbc4486275a203",
+    "semantic_hash": ""
+  },
+  "spec/adr/0011-domain-events-in-aggregate.md": {
+    "mtime": 1797338245.1750095,
+    "seen": 1797450113.2380779,
+    "ast_hash": "cb8644d700a380ea8d07efd8a56f8088",
+    "semantic_hash": ""
+  },
+  "spec/adr/0012-architecture-and-property-tests.md": {
+    "mtime": 1797338245.1750095,
+    "seen": 1797450113.2380788,
+    "ast_hash": "46004f869375c857d379db24cafd1d05",
+    "semantic_hash": ""
+  },
+  "spec/adr/0013-contract-first-openapi.md": {
+    "mtime": 1797338245.176013,
+    "seen": 1797450113.2380795,
+    "ast_hash": "79a128f60ef95d0dd77bd334c277d1f4",
+    "semantic_hash": ""
+  },
+  "spec/adr/0014-problem-details-error-mapping.md": {
+    "mtime": 1797338245.176013,
+    "seen": 1797450113.2380805,
+    "ast_hash": "5e35a1eb656b6cf1309023e2c6793e0d",
+    "semantic_hash": ""
+  },
+  "spec/adr/0015-idempotency-keys.md": {
+    "mtime": 1797338245.1771803,
+    "seen": 1797450113.2380812,
+    "ast_hash": "78ceaa06060b575977afeb6d11e03e13",
+    "semantic_hash": ""
+  },
+  "spec/adr/0016-runtime-contract.md": {
+    "mtime": 1797338245.1781845,
+    "seen": 1797450113.238082,
+    "ast_hash": "71714f9485cfa63361edd6fb787cf75f",
+    "semantic_hash": ""
+  },
+  "spec/adr/0017-jdbc-no-orm.md": {
+    "mtime": 1797338245.1781845,
+    "seen": 1797450113.2380838,
+    "ast_hash": "f7bfce1ba5596d2f4698e66fd1d2e633",
+    "semantic_hash": ""
+  },
+  "spec/adr/0018-flyway-migrations.md": {
+    "mtime": 1797338245.1791847,
+    "seen": 1797450113.2380848,
+    "ast_hash": "3af79be22967ce44788f5a35224c7ee3",
+    "semantic_hash": ""
+  },
+  "spec/adr/0019-optimistic-locking.md": {
+    "mtime": 1797338245.180189,
+    "seen": 1797450113.2380857,
+    "ast_hash": "38c01026e932133d52f72ba11963f212",
+    "semantic_hash": ""
+  },
+  "spec/adr/0020-transactional-outbox-polling-relay.md": {
+    "mtime": 1797338245.180189,
+    "seen": 1797450113.2380865,
+    "ast_hash": "41c054c1066233daeab9bcb5e99ef3a8",
+    "semantic_hash": ""
+  },
+  "spec/adr/0021-event-envelope-topics.md": {
+    "mtime": 1797338245.1812053,
+    "seen": 1797450113.2380872,
+    "ast_hash": "0b07a064ad7a3a8735438a84c3870d47",
+    "semantic_hash": ""
+  },
+  "spec/adr/0022-payments-bounded-context.md": {
+    "mtime": 1797338245.1822097,
+    "seen": 1797450113.2380881,
+    "ast_hash": "1e7cccc63db67a244c5fa5a67351a4d0",
+    "semantic_hash": ""
+  },
+  "spec/adr/0023-orchestrated-allocation-saga.md": {
+    "mtime": 1797338245.1832092,
+    "seen": 1797450113.2380893,
+    "ast_hash": "f7128b0bab7326b2023cd7cb3065df94",
+    "semantic_hash": ""
+  },
+  "spec/adr/0024-kafka-consumers-inbox.md": {
+    "mtime": 1797338245.1832092,
+    "seen": 1797450113.23809,
+    "ast_hash": "0140887bbcb2d72639d1016531dc7f51",
+    "semantic_hash": ""
+  },
+  "spec/adr/0025-spring-cloud-contract.md": {
+    "mtime": 1797338245.184212,
+    "seen": 1797450113.238091,
+    "ast_hash": "3914befc1763d3be3083ac462d2c4ffd",
+    "semantic_hash": ""
+  },
+  "spec/adr/0026-allocation-waterfall.md": {
+    "mtime": 1797338245.1852095,
+    "seen": 1797450113.2380917,
+    "ast_hash": "64f98d5eb468b0b3d3742d381161f34c",
+    "semantic_hash": ""
+  },
+  "spec/adr/0027-jib-images.md": {
+    "mtime": 1797338245.1852095,
+    "seen": 1797450113.2380946,
+    "ast_hash": "e7eb755d537bc3e9f8d2ea2a1c70e569",
+    "semantic_hash": ""
+  },
+  "spec/adr/0028-compose-topology.md": {
+    "mtime": 1797338245.1862106,
+    "seen": 1797450113.2380953,
+    "ast_hash": "3187b2cda03d43153a2556f80578241e",
+    "semantic_hash": ""
+  },
+  "spec/adr/0029-otel-agent-lgtm.md": {
+    "mtime": 1797338245.1877148,
+    "seen": 1797450113.2380965,
+    "ast_hash": "cf02bd0c0a359f2481e1c022c8ffb229",
+    "semantic_hash": ""
+  },
+  "spec/adr/0030-helm-charts.md": {
+    "mtime": 1797338245.1887195,
+    "seen": 1797450113.2380972,
+    "ast_hash": "4bc77de3bf345fe41ce70e0457e0b46f",
+    "semantic_hash": ""
+  },
+  "spec/adr/0031-autoscaling.md": {
+    "mtime": 1797338245.1887195,
+    "seen": 1797450113.238098,
+    "ast_hash": "4471820d24aa9580449baeba1a9c42fc",
+    "semantic_hash": ""
+  },
+  "spec/adr/0032-virtual-threads.md": {
+    "mtime": 1797338245.1897242,
+    "seen": 1797450113.2380989,
+    "ast_hash": "0c5159ae8a7a562ffa0109ea7d9e3b3d",
+    "semantic_hash": ""
+  },
+  "spec/adr/0033-aws-target.md": {
+    "mtime": 1797338245.1897242,
+    "seen": 1797450113.2380998,
+    "ast_hash": "017892af2055c4311be94a0ecbc57d6a",
+    "semantic_hash": ""
+  },
+  "spec/adr/0034-terraform-layout-localstack.md": {
+    "mtime": 1797338245.1907191,
+    "seen": 1797450113.2381008,
+    "ast_hash": "58de17fa68408ce8bbc65fc74484a09e",
+    "semantic_hash": ""
+  },
+  "spec/adr/0035-ci-cd-oidc.md": {
+    "mtime": 1797338245.1917229,
+    "seen": 1797450113.2381015,
+    "ast_hash": "ce1cf2bcd9d11182367863d0fd350fad",
+    "semantic_hash": ""
+  },
+  "spec/adr/0036-day-29-budget-teardown.md": {
+    "mtime": 1797338245.1917229,
+    "seen": 1797450113.2381024,
+    "ast_hash": "f76dae77c27768786c13a1bdc799d1de",
+    "semantic_hash": ""
+  },
+  "spec/p1-loan-core/PLAN.md": {
+    "mtime": 1797338245.1929374,
+    "seen": 1797450113.2381034,
+    "ast_hash": "490d29ff30ae000d24dba3d5e340e67c",
+    "semantic_hash": ""
+  },
+  "spec/p2-loan-core-modern/PLAN.md": {
+    "mtime": 1797338245.1939454,
+    "seen": 1797450113.238104,
+    "ast_hash": "d19548d918bd0de847046f20ab8635f6",
+    "semantic_hash": ""
+  },
+  "spec/p3-loan-domain-hex/PLAN.md": {
+    "mtime": 1797338245.194942,
+    "seen": 1797450113.2381048,
+    "ast_hash": "fdfe193bc391dd2a7dfe7e64b4172ca3",
+    "semantic_hash": ""
+  },
+  "spec/p4-loan-service-boot/PLAN.md": {
+    "mtime": 1797338245.1959414,
+    "seen": 1797450113.2381055,
+    "ast_hash": "86f81e07d169b4a1452a61f0ba452abf",
+    "semantic_hash": ""
+  },
+  "spec/p5-loan-persistence-events/PLAN.md": {
+    "mtime": 1797338245.1969416,
+    "seen": 1797450113.2381063,
+    "ast_hash": "11db7a39e0dcba41e1e45dc4aa48c081",
+    "semantic_hash": ""
+  },
+  "spec/p6-payments-service/PLAN.md": {
+    "mtime": 1797338245.197942,
+    "seen": 1797450113.2381072,
+    "ast_hash": "2d33cb993c1c2c20f31ddb67f0f01ca3",
+    "semantic_hash": ""
+  },
+  "spec/p7-loan-platform-docker/PLAN.md": {
+    "mtime": 1797338245.1989422,
+    "seen": 1797450113.2381082,
+    "ast_hash": "c393f7bc7337daf7006969bb5b93fb80",
+    "semantic_hash": ""
+  },
+  "spec/p8-loan-platform-k8s/PLAN.md": {
+    "mtime": 1797338245.1999416,
+    "seen": 1797450113.2381089,
+    "ast_hash": "c523b533e1fc889e50825d2f17eb2b15",
+    "semantic_hash": ""
+  },
+  "spec/p9-loan-platform-cloud/PLAN.md": {
+    "mtime": 1797338245.2009413,
+    "seen": 1797450113.2381096,
+    "ast_hash": "2b32661310724ec2b031d9ba5d974f02",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/PaymentAppliedToLoan.v1.json": {
+    "mtime": 1797450952.2155087,
+    "seen": 1797453233.9251032,
+    "ast_hash": "1600d4f7b047e061a0b4c51d4c702075",
+    "semantic_hash": ""
+  },
+  "contracts/events/loan/PaymentRejectedByLoan.v1.json": {
+    "mtime": 1797450952.2195106,
+    "seen": 1797453233.9251049,
+    "ast_hash": "8bb811bca1ef706aa76466d9c2c67a5a",
+    "semantic_hash": ""
+  },
+  "contracts/events/payments/ApplyPaymentToLoan.v1.json": {
+    "mtime": 1797450952.2225077,
+    "seen": 1797453233.9251063,
+    "ast_hash": "10b2bdc7e28b32b1fd6e2dfcf8921570",
+    "semantic_hash": ""
+  },
+  "contracts/events/payments/PaymentCompleted.v1.json": {
+    "mtime": 1797450952.2245107,
+    "seen": 1797453233.9251072,
+    "ast_hash": "e1734c0548692b4ce4e08117f8d58b9a",
+    "semantic_hash": ""
+  },
+  "contracts/events/payments/PaymentRefunded.v1.json": {
+    "mtime": 1797450952.2275097,
+    "seen": 1797453233.925108,
+    "ast_hash": "c863726b2e0c1cfd7430691c2a74135b",
+    "semantic_hash": ""
+  },
+  "contracts/events/payments/RefundRequested.v1.json": {
+    "mtime": 1797450952.2295182,
+    "seen": 1797453233.9251087,
+    "ast_hash": "7909ee96345aa3c1f7c4d23ab9e2b69e",
+    "semantic_hash": ""
+  },
+  "contracts/openapi/payments-api.yaml": {
+    "mtime": 1797451115.063795,
+    "seen": 1797453233.9251113,
+    "ast_hash": "6af6318a85c65f0ad792aeabbdf4c5cb",
+    "semantic_hash": ""
+  },
+  "contracts/scc/loan-service/messaging/payment_applied_to_loan.groovy": {
+    "mtime": 1797452362.7963262,
+    "seen": 1797453233.9251122,
+    "ast_hash": "d5960dc29c999f884e95ccdc52fe0bc2",
+    "semantic_hash": ""
+  },
+  "contracts/scc/loan-service/messaging/payment_rejected_by_loan.groovy": {
+    "mtime": 1797452048.6909494,
+    "seen": 1797453233.9251132,
+    "ast_hash": "ec20ca214c87366b7e594d279a05bbb2",
+    "semantic_hash": ""
+  },
+  "contracts/scc/payments-service/http/get_payment_completed.groovy": {
+    "mtime": 1797452048.104298,
+    "seen": 1797453233.925114,
+    "ast_hash": "f1d99e82a90a4634822c7ceb35d32f0a",
+    "semantic_hash": ""
+  },
+  "contracts/scc/payments-service/http/get_payment_not_found.groovy": {
+    "mtime": 1797452048.2170308,
+    "seen": 1797453233.9251146,
+    "ast_hash": "fbad61770fa74d6c77800633c80b1655",
+    "semantic_hash": ""
+  },
+  "contracts/scc/payments-service/http/post_payment_accepted.groovy": {
+    "mtime": 1797452047.9917235,
+    "seen": 1797453233.9251153,
+    "ast_hash": "8647538f022ce936a60db04aa95f8d54",
+    "semantic_hash": ""
+  },
+  "contracts/scc/payments-service/http/post_payment_negative_amount.groovy": {
+    "mtime": 1797452048.3313277,
+    "seen": 1797453233.925116,
+    "ast_hash": "e58877b1d05b0c1fbaf42a041ba7b109",
+    "semantic_hash": ""
+  },
+  "contracts/scc/payments-service/messaging/apply_payment_to_loan.groovy": {
+    "mtime": 1797452048.4534473,
+    "seen": 1797453233.925117,
+    "ast_hash": "ae0320d072ce021cc8de177067a6f5be",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/CommandErrorHandling.java": {
+    "mtime": 1797450769.0683582,
+    "seen": 1797453233.9253604,
+    "ast_hash": "c3b21979329a20a1000ab67a64dabdd2",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/LoanCommandsListener.java": {
+    "mtime": 1797450756.1970744,
+    "seen": 1797453233.9257383,
+    "ast_hash": "3c3681e49325e666efd6790f270d1c75",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/messaging/MalformedCommand.java": {
+    "mtime": 1797450756.1070404,
+    "seen": 1797453233.9257393,
+    "ast_hash": "7c07564dcfb9e825f0b40d213281bc0e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/JdbcInbox.java": {
+    "mtime": 1797450728.6240425,
+    "seen": 1797453233.9264681,
+    "ast_hash": "f733383940fba783ebc6cda0ba4f3b82",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/persistence/ReplyOutboxWriter.java": {
+    "mtime": 1797450728.7600431,
+    "seen": 1797453233.926928,
+    "ast_hash": "be9b821a231aed2bbef8bce94a789cbc",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-adapter-web/src/main/java/dev/architecturelearner/loanservicing/loan/adapter/web/PaymentsMoved.java": {
+    "mtime": 1797450607.5819035,
+    "seen": 1797453233.9282908,
+    "ast_hash": "170444622de5991d52101b31414bff4f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/in/HandleApplyPaymentCommand.java": {
+    "mtime": 1797450711.1489184,
+    "seen": 1797453233.9298766,
+    "ast_hash": "ae61e560e3f42861cc4ec712fecefc44",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/Inbox.java": {
+    "mtime": 1797450711.2360177,
+    "seen": 1797453233.9302468,
+    "ast_hash": "af7fffc0230b950bcc7f9b633f8802b5",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/port/out/LoanReplyPublisher.java": {
+    "mtime": 1797450711.328558,
+    "seen": 1797453233.9303694,
+    "ast_hash": "ed7c8245da6b2b8d09f7919673806b0a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-application/src/main/java/dev/architecturelearner/loanservicing/loan/application/service/HandleApplyPaymentCommandService.java": {
+    "mtime": 1797450711.419093,
+    "seen": 1797453233.9312773,
+    "ast_hash": "f9c79437be8ab38199de7e660355fa6e",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/ApplyPaymentToLoanConsumerContractTest.java": {
+    "mtime": 1797452683.58834,
+    "seen": 1797453233.9327545,
+    "ast_hash": "019655535b25d8e40c952950e102f03f",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/CommandMessages.java": {
+    "mtime": 1797450887.0889773,
+    "seen": 1797453233.9328778,
+    "ast_hash": "32930b1694e9159ba927bcf5816d7427",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanCommandsListenerKafkaTest.java": {
+    "mtime": 1797450887.252898,
+    "seen": 1797453233.9331133,
+    "ast_hash": "1881348ba9d4663aca2940f88517e5bb",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/LoanCommandsListenerRetryTest.java": {
+    "mtime": 1797450895.6818123,
+    "seen": 1797453233.9331145,
+    "ast_hash": "619eb22bc5abc1e392c6623e487fa189",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/contract/CapturingMessaging.java": {
+    "mtime": 1797452361.7322714,
+    "seen": 1797453233.9335327,
+    "ast_hash": "9168b9daa0b566640a05ec576049f098",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/contract/ContractFiles.java": {
+    "mtime": 1797452473.8571112,
+    "seen": 1797453233.9335341,
+    "ast_hash": "9739aee7614d4e960b88c934d782945a",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/contract/ContractMessagingConfiguration.java": {
+    "mtime": 1797452361.824825,
+    "seen": 1797453233.9335353,
+    "ast_hash": "b574e9f369fbef5b0707be65b28dada9",
+    "semantic_hash": ""
+  },
+  "loan-service/loan-bootstrap/src/test/java/dev/architecturelearner/loanservicing/loan/bootstrap/contract/LoanRepliesContractBase.java": {
+    "mtime": 1797452362.0453887,
+    "seen": 1797453233.9335363,
+    "ast_hash": "df2d324290b0fd617b1791060602c197",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/pom.xml": {
+    "mtime": 1797451342.4374495,
+    "seen": 1797453233.9391844,
+    "ast_hash": "62b0e1c9957ae952b6cbb9599aca64a4",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/ConsumerErrorHandling.java": {
+    "mtime": 1797451436.2055612,
+    "seen": 1797453233.9391859,
+    "ast_hash": "3bbc79488cd0a7374599951a891023e6",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/EventEnvelopeSerializer.java": {
+    "mtime": 1797451435.773157,
+    "seen": 1797453233.939187,
+    "ast_hash": "9b00c4d7a9a2bc4d51b3e1e7549abc34",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/EventSender.java": {
+    "mtime": 1797451404.4644437,
+    "seen": 1797453233.9391878,
+    "ast_hash": "1b1e5bc919089851e17fb8068eca6ad7",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/KafkaEventSender.java": {
+    "mtime": 1797451404.5250134,
+    "seen": 1797453233.9391887,
+    "ast_hash": "3ec82dcb9b8fb23305d146cc09ce1205",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/KafkaTopics.java": {
+    "mtime": 1797451435.9139218,
+    "seen": 1797453233.9391894,
+    "ast_hash": "ce0a6bf2d35690282df5e3926a787caa",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/LoanEventsListener.java": {
+    "mtime": 1797451445.2076266,
+    "seen": 1797453233.9391904,
+    "ast_hash": "1c9536d1b0f6e465d2604c9c9cb08810",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/LoanRepliesListener.java": {
+    "mtime": 1797451436.3563805,
+    "seen": 1797453233.9391913,
+    "ast_hash": "030c5a4e1be5869e9e2b72f58c28e38c",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/MalformedMessage.java": {
+    "mtime": 1797451436.0595374,
+    "seen": 1797453233.9391923,
+    "ast_hash": "eb1da1cfbe8cd03b267b893cacfe8110",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/MessagingAdapterConfiguration.java": {
+    "mtime": 1797451436.6524918,
+    "seen": 1797453233.9391935,
+    "ast_hash": "2fff77e534978a96a06d2e8dc9a3bce1",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/OutboxJanitor.java": {
+    "mtime": 1797451404.5846262,
+    "seen": 1797453233.9391944,
+    "ast_hash": "7e42f42edc73a069f8c80b8cd1fbc9fa",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/OutboxRelay.java": {
+    "mtime": 1797451404.7026715,
+    "seen": 1797453233.9391954,
+    "ast_hash": "01f9a8f36b752987935fdbc7c31c93ad",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-messaging/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/messaging/PaymentsMessagingTest.java": {
+    "mtime": 1797451824.9223015,
+    "seen": 1797453233.9391963,
+    "ast_hash": "acf4f0d1a7c07818e0a253c0f0e24567",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/pom.xml": {
+    "mtime": 1797451342.3081274,
+    "seen": 1797453233.9391973,
+    "ast_hash": "2bf975b34361d473b28d05c6c7657063",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcIdempotencyStore.java": {
+    "mtime": 1797451390.4220824,
+    "seen": 1797453233.9391983,
+    "ast_hash": "5775c42f0a73b1e4e200369a62f22e4b",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcInbox.java": {
+    "mtime": 1797451390.595149,
+    "seen": 1797453233.939199,
+    "ast_hash": "876d062f716ddb4359a15c6452ae59d9",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcLoanViews.java": {
+    "mtime": 1797451392.2823803,
+    "seen": 1797453233.9391997,
+    "ast_hash": "ec9f764a2d372010008fccb6bb2e7054",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcOutboxStore.java": {
+    "mtime": 1797451390.7617886,
+    "seen": 1797453233.9392004,
+    "ast_hash": "96839c590593fd2f899d0048e7751bc9",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcPaymentRepository.java": {
+    "mtime": 1797451391.7631512,
+    "seen": 1797453233.9392018,
+    "ast_hash": "bfbd00165d3e8b0c3ad3ada9f802ecaf",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcRefundRepository.java": {
+    "mtime": 1797451392.1220715,
+    "seen": 1797453233.9392028,
+    "ast_hash": "3f4707f94e570c7c7bfb5881f27a86b2",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/JdbcSagaRepository.java": {
+    "mtime": 1797451391.9426856,
+    "seen": 1797453233.9392035,
+    "ast_hash": "25a6568cff3573967484c62f603dfd48",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/OutboxWriter.java": {
+    "mtime": 1797451392.4489813,
+    "seen": 1797453233.9392047,
+    "ast_hash": "78b588f368aa3d6eb1f25df7f3e1e3d7",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/PersistenceAdapterConfiguration.java": {
+    "mtime": 1797451392.6095285,
+    "seen": 1797453233.9392054,
+    "ast_hash": "af3b15525fad1cc810c671dbf229d87c",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/Rows.java": {
+    "mtime": 1797451391.602095,
+    "seen": 1797453233.9392061,
+    "ast_hash": "7afcabe1ed6027a7c96d507a096b3757",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/OutboxWriterTest.java": {
+    "mtime": 1797451739.9669447,
+    "seen": 1797453233.9392068,
+    "ast_hash": "cc4570b3a556b06938d67f2e324ec8ef",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/PaymentsPersistenceTest.java": {
+    "mtime": 1797451739.8299143,
+    "seen": 1797453233.939208,
+    "ast_hash": "124e3211c4ec217a4610635247d9e5c9",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-persistence/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/persistence/PostgresSupport.java": {
+    "mtime": 1797451739.4133687,
+    "seen": 1797453233.9392087,
+    "ast_hash": "b3c508345394e91da3bae15719c12922",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/pom.xml": {
+    "mtime": 1797452049.6579015,
+    "seen": 1797453233.9392097,
+    "ast_hash": "d5ba2c64123ae203c0f76347fb170b8f",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/IdempotencyConflict.java": {
+    "mtime": 1797451468.6328533,
+    "seen": 1797453233.939211,
+    "ast_hash": "50a967945b9e47eb6f5836bddac1bcf4",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/IdempotentExecution.java": {
+    "mtime": 1797451468.9646032,
+    "seen": 1797453233.9392118,
+    "ast_hash": "ea5748ff213b8c2ed55016f240f33c37",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/PaymentMapper.java": {
+    "mtime": 1797451469.3531406,
+    "seen": 1797453233.9392126,
+    "ast_hash": "354c732d484577b1bc21c66c9fcf3d65",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/PaymentsController.java": {
+    "mtime": 1797451469.4652736,
+    "seen": 1797453233.9392133,
+    "ast_hash": "970ad5c9d07a4c7e925a9593d16486b3",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/ProblemDetailsAdvice.java": {
+    "mtime": 1797451469.5707977,
+    "seen": 1797453233.9392142,
+    "ast_hash": "9f9cbac68af9c339d1aedf40bdb102d0",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/StrictStringsConfig.java": {
+    "mtime": 1797451468.7455537,
+    "seen": 1797453233.9392152,
+    "ast_hash": "b2dba5c928812b9f62ab21246a91e41f",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/main/java/dev/architecturelearner/loanservicing/payments/adapter/web/WebAdapterConfiguration.java": {
+    "mtime": 1797451468.8575852,
+    "seen": 1797453233.9392164,
+    "ast_hash": "e28d9dd0a6ade039082b508754b2ef91",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/web/PaymentsControllerTest.java": {
+    "mtime": 1797451792.0699115,
+    "seen": 1797453233.939217,
+    "ast_hash": "b98eb00857e652cac6f2caf53318933b",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/web/PaymentsHttpContractBase.java": {
+    "mtime": 1797452060.0734923,
+    "seen": 1797453233.9392183,
+    "ast_hash": "9d8b50caa2bd383eb98cd31bd548a0ae",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/web/WebTestApplication.java": {
+    "mtime": 1797451780.176816,
+    "seen": 1797453233.9392192,
+    "ast_hash": "c191d42fecf6bd7311348c068e60e4ea",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-adapter-web/src/test/java/dev/architecturelearner/loanservicing/payments/adapter/web/WebTestSupport.java": {
+    "mtime": 1797451780.2973714,
+    "seen": 1797453233.93922,
+    "ast_hash": "b87a93e828c38c2bfc7408c473664ae4",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/pom.xml": {
+    "mtime": 1797451330.406403,
+    "seen": 1797453233.939221,
+    "ast_hash": "943e07096ac95d09850cf581c5920f34",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/error/ConcurrentModification.java": {
+    "mtime": 1797451262.5039413,
+    "seen": 1797453233.9392219,
+    "ast_hash": "9106828ff39cf48f920570d68d17f72c",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/GetPayment.java": {
+    "mtime": 1797451262.7388053,
+    "seen": 1797453233.9392226,
+    "ast_hash": "0438fc681917db077c75858203ecf6d2",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/HandleLoanEvent.java": {
+    "mtime": 1797451262.9753401,
+    "seen": 1797453233.9392233,
+    "ast_hash": "1023e72f2acde93910d3042d6e2b5665",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/HandleLoanReply.java": {
+    "mtime": 1797451262.8543136,
+    "seen": 1797453233.939224,
+    "ast_hash": "8b3ce391d68c2cb8d96d1ca81ee7283a",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/ProcessRefunds.java": {
+    "mtime": 1797451263.240427,
+    "seen": 1797453233.9392247,
+    "ast_hash": "de72f02e0fb6d321a4e59d0037dcffae",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/ReceivePayment.java": {
+    "mtime": 1797451262.6214318,
+    "seen": 1797453233.939226,
+    "ast_hash": "3e15c308d055ada7de0783d1cd3594f2",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/in/SweepSagas.java": {
+    "mtime": 1797451263.0985253,
+    "seen": 1797453233.9392266,
+    "ast_hash": "87a8354b96f40f8060d8550f29a31592",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/IdempotencyStore.java": {
+    "mtime": 1797451264.1394432,
+    "seen": 1797453233.9392278,
+    "ast_hash": "37836405600adde98779bed10da9791b",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/Inbox.java": {
+    "mtime": 1797451264.0156858,
+    "seen": 1797453233.9392288,
+    "ast_hash": "43410df792e41318ce816209baa66515",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/LoanViews.java": {
+    "mtime": 1797451264.272637,
+    "seen": 1797453233.9392297,
+    "ast_hash": "3e9701bf108b7f4dd1eb067d0b39945e",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/OutboxStore.java": {
+    "mtime": 1797451264.6515448,
+    "seen": 1797453233.9392304,
+    "ast_hash": "d535cbb2a4b44e254bb12bc119b77d3f",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/PaymentMessagePublisher.java": {
+    "mtime": 1797451263.894732,
+    "seen": 1797453233.9392312,
+    "ast_hash": "a08557a43b96a67b18a6ab00a512c5eb",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/PaymentRepository.java": {
+    "mtime": 1797451263.3616228,
+    "seen": 1797453233.9392323,
+    "ast_hash": "db0986c1f4c5c377b4f2a4f10ae2edb7",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/RefundGateway.java": {
+    "mtime": 1797451263.7700777,
+    "seen": 1797453233.939233,
+    "ast_hash": "1254567de078b9502c068e70ab1f3476",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/RefundRepository.java": {
+    "mtime": 1797451263.6483727,
+    "seen": 1797453233.939234,
+    "ast_hash": "141ff7dfa9c3234a31e10c3490e28098",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/SagaAlerts.java": {
+    "mtime": 1797451264.4000027,
+    "seen": 1797453233.9392347,
+    "ast_hash": "bcfb743100cacef8028bc339a97f74d0",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/SagaRepository.java": {
+    "mtime": 1797451263.4967532,
+    "seen": 1797453233.9392357,
+    "ast_hash": "cde1897692dfa8ae10d5c393b5a8483e",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/port/out/UnitOfWork.java": {
+    "mtime": 1797451264.5260496,
+    "seen": 1797453233.9392366,
+    "ast_hash": "6e177d1934305fb2fc53902101db1a0a",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/GetPaymentService.java": {
+    "mtime": 1797451311.0379446,
+    "seen": 1797453233.9392374,
+    "ast_hash": "214c657331b384642d639527ec218794",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/HandleLoanEventService.java": {
+    "mtime": 1797451311.9270167,
+    "seen": 1797453233.9392383,
+    "ast_hash": "ea0f2f644a6a986263b8b6b2854e6f43",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/HandleLoanReplyService.java": {
+    "mtime": 1797451311.7556367,
+    "seen": 1797453233.9392393,
+    "ast_hash": "df5b848de899ecfb8482705ed8fa7373",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/PaymentsServices.java": {
+    "mtime": 1797451312.4517658,
+    "seen": 1797453233.9392402,
+    "ast_hash": "c7d8ccda7b3cdbed6914ef6b55ae8678",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/ProcessRefundsService.java": {
+    "mtime": 1797451312.2727537,
+    "seen": 1797453233.9392412,
+    "ast_hash": "53f0702121619fea8f431a49395e77df",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/ReceivePaymentService.java": {
+    "mtime": 1797451329.7619832,
+    "seen": 1797453233.939242,
+    "ast_hash": "df9d86b5cf49bdbbfbd00f3117c57adb",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/SagaEngine.java": {
+    "mtime": 1797451330.0781944,
+    "seen": 1797453233.939243,
+    "ast_hash": "3d7961275168bf67e098aaec78fa485d",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/main/java/dev/architecturelearner/loanservicing/payments/application/service/SweepSagasService.java": {
+    "mtime": 1797451312.0911257,
+    "seen": 1797453233.9392438,
+    "ast_hash": "87128c089388e8f6244f80e6e0402c05",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/test/java/dev/architecturelearner/loanservicing/payments/application/architecture/PaymentsArchitectureTest.java": {
+    "mtime": 1797451687.2121668,
+    "seen": 1797453233.9392445,
+    "ast_hash": "1a048f6be04030b6c00eb8134e7ad6fd",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/test/java/dev/architecturelearner/loanservicing/payments/application/service/LoanEventsTest.java": {
+    "mtime": 1797451695.850229,
+    "seen": 1797453233.9392452,
+    "ast_hash": "ff3a28fad67989d1f5cb030286908f89",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/test/java/dev/architecturelearner/loanservicing/payments/application/service/PaymentUseCasesTest.java": {
+    "mtime": 1797451695.85423,
+    "seen": 1797453233.9392462,
+    "ast_hash": "7a9812499757d5fd290e060cc654a4d7",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/test/java/dev/architecturelearner/loanservicing/payments/application/service/UseCaseTest.java": {
+    "mtime": 1797451686.4115262,
+    "seen": 1797453233.9392471,
+    "ast_hash": "3620d0ab8ec190ee45edd20275ff9abe",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-application/src/test/java/dev/architecturelearner/loanservicing/payments/application/testing/Fakes.java": {
+    "mtime": 1797451686.2090979,
+    "seen": 1797453233.9392478,
+    "ast_hash": "796fe48536477a27261195c34dcb7f7c",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/pom.xml": {
+    "mtime": 1797452314.8465357,
+    "seen": 1797453233.9392488,
+    "ast_hash": "e5d5375750f3e40748b998f1652e937f",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/DatabaseUrlEnvironmentPostProcessor.java": {
+    "mtime": 1797451539.813587,
+    "seen": 1797453233.93925,
+    "ast_hash": "29d874498043dba4bc7f91cdc89fdbe1",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/PaymentsServiceApplication.java": {
+    "mtime": 1797451531.1942985,
+    "seen": 1797453233.939251,
+    "ast_hash": "5f54e5432f1fd8d1629c0575823a66ef",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/SagaSchedulers.java": {
+    "mtime": 1797451531.7207184,
+    "seen": 1797453233.9392517,
+    "ast_hash": "d4b5477b19ea18067812f7a02058d74c",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/TransactionBoundary.java": {
+    "mtime": 1797451531.327545,
+    "seen": 1797453233.9392529,
+    "ast_hash": "d3969fa927d35730d062bdeb99566106",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/UseCaseConfiguration.java": {
+    "mtime": 1797451531.848268,
+    "seen": 1797453233.9392536,
+    "ast_hash": "1728f6886f126dcfb75c428c74321aee",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/alert/MicrometerSagaAlerts.java": {
+    "mtime": 1797451531.5857997,
+    "seen": 1797453233.9392543,
+    "ast_hash": "e7e278d611ac15de2f8be26f58c7ba58",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/java/dev/architecturelearner/loanservicing/payments/bootstrap/refund/LoggingRefundGateway.java": {
+    "mtime": 1797451531.4557662,
+    "seen": 1797453233.939255,
+    "ast_hash": "d1eb9030d17d3531c72250a3dede3469",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/main/resources/payments-service.yml": {
+    "mtime": 1797451531.974267,
+    "seen": 1797453233.939256,
+    "ast_hash": "5c9786b161fabfbe3090cf137f858859",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/KafkaSupport.java": {
+    "mtime": 1797451879.9877121,
+    "seen": 1797453233.9392567,
+    "ast_hash": "412258f32102753d7a53713b544aa3d7",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/LoanRepliesConsumerContractTest.java": {
+    "mtime": 1797452645.6609392,
+    "seen": 1797453233.9392576,
+    "ast_hash": "ce2710e95a6f3a8c4e6b413e5addea8f",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/PaymentsKafkaTest.java": {
+    "mtime": 1797451945.5452247,
+    "seen": 1797453233.9392586,
+    "ast_hash": "c9721b3b047fbe4d1fee67c9b109b80e",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/PaymentsServiceArchitectureTest.java": {
+    "mtime": 1797451880.448559,
+    "seen": 1797453233.9392593,
+    "ast_hash": "a7a9413fb934b55814550e0d3cf77db9",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/PaymentsServiceEndToEndTest.java": {
+    "mtime": 1797451880.591805,
+    "seen": 1797453233.9392602,
+    "ast_hash": "41424c8ec56010ff6f4696d1fd89c212",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/TestDb.java": {
+    "mtime": 1797451881.021701,
+    "seen": 1797453233.939261,
+    "ast_hash": "3d8d9bcc2d94defb44130ba2f451544e",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/contract/CapturingMessaging.java": {
+    "mtime": 1797452313.7496474,
+    "seen": 1797453233.9392664,
+    "ast_hash": "94f597bdbea54a0368ea508f92e0bbd9",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/contract/ContractFiles.java": {
+    "mtime": 1797452473.4233818,
+    "seen": 1797453233.9392676,
+    "ast_hash": "c7e40125cc62856ad0c3e84629dd445d",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/contract/ContractMessagingConfiguration.java": {
+    "mtime": 1797452313.8540838,
+    "seen": 1797453233.9392686,
+    "ast_hash": "dc23e06520510c899c840186abe7cb02",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-bootstrap/src/test/java/dev/architecturelearner/loanservicing/payments/bootstrap/contract/PaymentsCommandContractBase.java": {
+    "mtime": 1797452313.9561107,
+    "seen": 1797453233.9392693,
+    "ast_hash": "e25b5c0a0741450e3192d0e85f434b87",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/pom.xml": {
+    "mtime": 1797451330.2742765,
+    "seen": 1797453233.9392705,
+    "ast_hash": "95ed37eafc3f910dbb5faf7c87eef4bc",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/error/DomainException.java": {
+    "mtime": 1797451229.978974,
+    "seen": 1797453233.9392712,
+    "ast_hash": "26a84f111db6f224e9b42bfa8dea84fe",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/error/InvalidPayment.java": {
+    "mtime": 1797451230.190885,
+    "seen": 1797453233.9392722,
+    "ast_hash": "536a0ce90bc8519784ff9e30f933f277",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/error/PaymentNotFound.java": {
+    "mtime": 1797451230.4060168,
+    "seen": 1797453233.9392726,
+    "ast_hash": "bf934e318374e7fe02ac530bf1365393",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/LoanId.java": {
+    "mtime": 1797451230.6355522,
+    "seen": 1797453233.9392738,
+    "ast_hash": "a2fc7d669db1aa7404c4f49e09f210da",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/Money.java": {
+    "mtime": 1797451231.5248086,
+    "seen": 1797453233.9392745,
+    "ast_hash": "03d4a66337485d728bd3e8c319b4b80b",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/Payment.java": {
+    "mtime": 1797451232.1678371,
+    "seen": 1797453233.9392753,
+    "ast_hash": "9d0aef2075682439bb11d15ffe672e00",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/PaymentId.java": {
+    "mtime": 1797451230.8529744,
+    "seen": 1797453233.939276,
+    "ast_hash": "9abce055b238f1c79c4e116534767085",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/Refund.java": {
+    "mtime": 1797451232.3979397,
+    "seen": 1797453233.9392772,
+    "ast_hash": "9e075c38409e2b608f85dcb889720668",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/RefundId.java": {
+    "mtime": 1797451231.3095708,
+    "seen": 1797453233.9392781,
+    "ast_hash": "4264127749acc9dd4fc7a649255e6583",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/RefundReason.java": {
+    "mtime": 1797451231.952418,
+    "seen": 1797453233.9392788,
+    "ast_hash": "16f2de44d391bc6d97045f839f0944c5",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/RejectionReason.java": {
+    "mtime": 1797451231.7327354,
+    "seen": 1797453233.9392798,
+    "ast_hash": "dece7df5f10c7cbe4bf78af40b24d3a2",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/Saga.java": {
+    "mtime": 1797451232.605999,
+    "seen": 1797453233.9392807,
+    "ast_hash": "93c10e0de2828e05c34f5f6b0e1233ea",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/model/SagaId.java": {
+    "mtime": 1797451231.0615973,
+    "seen": 1797453233.9392817,
+    "ast_hash": "82666f79a33a582306ac1da122b64ebb",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/PaymentAllocationSaga.java": {
+    "mtime": 1797451623.3235457,
+    "seen": 1797453233.9392824,
+    "ast_hash": "b863d653efb9ad81d9159597bd171cdf",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/SagaEffect.java": {
+    "mtime": 1797451233.4653904,
+    "seen": 1797453233.9392836,
+    "ast_hash": "23a1ac12499fd07265bf24e9359cad22",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/SagaInput.java": {
+    "mtime": 1797451233.2581317,
+    "seen": 1797453233.9392846,
+    "ast_hash": "e998fa1cb1878cf3d2665563c49bf0f5",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/SagaState.java": {
+    "mtime": 1797451233.04704,
+    "seen": 1797453233.9392853,
+    "ast_hash": "0f80935f1abc3ce3dd0601aa406c6f77",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/Step.java": {
+    "mtime": 1797451232.8222847,
+    "seen": 1797453233.939286,
+    "ast_hash": "e387467ec4d0ab05f9dc2d65a417bb59",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/main/java/dev/architecturelearner/loanservicing/payments/domain/saga/Transition.java": {
+    "mtime": 1797451233.7190323,
+    "seen": 1797453233.9392867,
+    "ast_hash": "f1897a59bc00af926f9b342a9054c214",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/test/java/dev/architecturelearner/loanservicing/payments/domain/model/PaymentModelTest.java": {
+    "mtime": 1797451613.0138614,
+    "seen": 1797453233.939288,
+    "ast_hash": "05c0a5d734501126072225a4db0a00ce",
+    "semantic_hash": ""
+  },
+  "payments-service/payments-domain/src/test/java/dev/architecturelearner/loanservicing/payments/domain/saga/PaymentAllocationSagaTest.java": {
+    "mtime": 1797451612.879504,
+    "seen": 1797453233.9392889,
+    "ast_hash": "0ad454f9aea5f041dee9b3552e7c8ce3",
+    "semantic_hash": ""
+  },
+  "system-tests/pom.xml": {
+    "mtime": 1797452756.3909624,
+    "seen": 1797453233.9395328,
+    "ast_hash": "d181e3819a940ea0483eeae6cd163503",
+    "semantic_hash": ""
+  },
+  "system-tests/src/test/java/dev/architecturelearner/loanservicing/system/Http.java": {
+    "mtime": 1797452791.6330373,
+    "seen": 1797453233.9395344,
+    "ast_hash": "f16fb63776cdcd05e707c2d595b4b308",
+    "semantic_hash": ""
+  },
+  "system-tests/src/test/java/dev/architecturelearner/loanservicing/system/PaymentSagaSystemTest.java": {
+    "mtime": 1797452874.1214833,
+    "seen": 1797453233.9395356,
+    "ast_hash": "575d1bf491eb5e17a5c7330ae60145ef",
+    "semantic_hash": ""
+  },
+  "system-tests/src/test/java/dev/architecturelearner/loanservicing/system/PaymentsClient.java": {
+    "mtime": 1797452922.768957,
+    "seen": 1797453233.9395366,
+    "ast_hash": "64d22e96fa88e99ca8c1d4e71a21ee97",
+    "semantic_hash": ""
+  },
+  "system-tests/src/test/java/dev/architecturelearner/loanservicing/system/PaymentsClientContractTest.java": {
+    "mtime": 1797452947.7390907,
+    "seen": 1797453233.9395375,
+    "ast_hash": "f6dec08664a9693cc9a719804b3e4927",
+    "semantic_hash": ""
+  },
+  "system-tests/src/test/java/dev/architecturelearner/loanservicing/system/Platform.java": {
+    "mtime": 1797452825.1365786,
+    "seen": 1797453233.9395387,
+    "ast_hash": "108bfb6b0b2d5c72222e2720e81c69e4",
+    "semantic_hash": ""
+  },
+  "contracts/scc/README.md": {
+    "mtime": 1797452047.875695,
+    "seen": 1797453233.939647,
+    "ast_hash": "ad663032a7386a26b1c0d8364e66a7a4",
+    "semantic_hash": ""
+  }
+}

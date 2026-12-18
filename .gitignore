@@ -17,6 +17,8 @@ target/
 .classpath
 .settings/
 out/
+# hexagonal outbound-port packages (port/out/) are source, not IDE output
+!**/port/out/
 bin/
 
 # OS
@@ -61,3 +63,9 @@ reports/
 
 # Learning Loop workflow scratch output (.github/workflows/learning-loop.yml)
 .learning-out/
+
+__pycache__/
+*.pyc
+
+# Benchmark scratch
+benchmark/RESULTS.html

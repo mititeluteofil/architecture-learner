@@ -1,0 +1,143 @@
+{
+  "arm": "graphify",
+  "task": "P3N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__P3N__1-a",
+  "env": {
+    "cli": "2.1.351 (Claude Code)",
+    "subject_epoch": "dotnet-p2",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 921.6,
+    "turns": 45
+  },
+  "tokens": {
+    "input": 90,
+    "output": 2233,
+    "cache_write": 305345,
+    "cache_read": 5324854
+  },
+  "context": {
+    "peak": 190174,
+    "per_turn": [
+      28364,
+      38319,
+      52080,
+      83161,
+      121379,
+      141272,
+      145973,
+      151242,
+      31136,
+      37302,
+      43370,
+      52739,
+      63817,
+      74867,
+      83934,
+      88760,
+      93893,
+      109675,
+      113052,
+      113738,
+      118048,
+      119550,
+      122549,
+      128152,
+      130067,
+      130970,
+      136922,
+      140090,
+      152578,
+      160405,
+      164004,
+      164711,
+      165232,
+      165796,
+      166920,
+      169045,
+      170583,
+      171018,
+      172285,
+      176879,
+      183711,
+      186366,
+      187242,
+      188919,
+      190174
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 59,
+      "Write": 1
+    },
+    "bytes_returned": {
+      "Bash": 407684,
+      "Write": 226
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 1.7243741,
+    "cli_usd": 3.6772121,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.8120324,
+      "impl": 0.9123416999999999,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.7835674999999999,
+      "editing": 0.023573,
+      "verification": 0.267077,
+      "context_carry": 0.5953421000000001,
+      "other": 0.0548145
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 3.523
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 58,
+      "lines": 3655,
+      "out_of_scope": 0
+    },
+    "blind": [],
+    "tests": {
+      "total": 215,
+      "passed": 215,
+      "failed": 0,
+      "skipped": 0,
+      "arch_total": 11,
+      "arch_failed": 0
+    }
+  }
+}

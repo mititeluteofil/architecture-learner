@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentRejectedByLoan.v1.json",
+  "title": "loan.PaymentRejectedByLoan.v1",
+  "description": "Reply to ApplyPaymentToLoan: the loan refused the payment; nothing was applied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sagaId", "commandId", "paymentId", "loanId", "reason"],
+  "properties": {
+    "sagaId": { "type": "string", "format": "uuid" },
+    "commandId": { "type": "string", "format": "uuid" },
+    "paymentId": { "type": "string", "format": "uuid" },
+    "loanId": { "type": "string", "format": "uuid" },
+    "reason": { "enum": ["LOAN_CLOSED", "CURRENCY_MISMATCH", "NOT_FOUND"] }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

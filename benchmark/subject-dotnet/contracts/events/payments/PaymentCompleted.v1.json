@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/payments/PaymentCompleted.v1.json",
+  "title": "payments.PaymentCompleted.v1",
+  "description": "The payment was applied to the loan, and any excess was refunded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["paymentId", "sagaId", "loanId", "amount", "applied", "refunded"],
+  "properties": {
+    "paymentId": { "type": "string", "format": "uuid" },
+    "sagaId": { "type": "string", "format": "uuid" },
+    "loanId": { "type": "string", "format": "uuid" },
+    "amount": { "$ref": "#/$defs/money" },
+    "applied": { "$ref": "#/$defs/money" },
+    "refunded": { "$ref": "#/$defs/money" }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

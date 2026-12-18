@@ -1,0 +1,4318 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 6f3d0a6..a064c9e 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -13,5 +13,14 @@
+     <PackageVersion Include="NSubstitute" Version="5.3.0" />
+     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
+     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
++    <PackageVersion Include="Npgsql" Version="10.0.4" />
++    <PackageVersion Include="dbup-postgresql" Version="7.0.1" />
++    <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
++    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
++    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
++    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
++    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
++    <PackageVersion Include="Testcontainers.Kafka" Version="4.17.0" />
++    <PackageVersion Include="JsonSchema.Net" Version="7.4.0" />
+   </ItemGroup>
+ </Project>
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 60fcb15..fd8c82b 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -1,10 +1,14 @@
+-<Solution>
+-  <Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
+-  <Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" />
+-  <Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
+-  <Project Path="loan-service/src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+-  <Project Path="loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
+-  <Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" />
+-  <Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" />
+-  <Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" />
+-</Solution>
++<Solution>
++  <Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" />
++  <Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
++  <Project Path="loan-service/src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
++  <Project Path="loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
++  <Project Path="loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
++  <Project Path="loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj" />
++  <Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" />
++</Solution>
+diff --git a/contracts/events/loan/LoanActivated.v1.json b/contracts/events/loan/LoanActivated.v1.json
+new file mode 100644
+index 0000000..7c00196
+--- /dev/null
++++ b/contracts/events/loan/LoanActivated.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanActivated.v1.json",
++  "title": "loan.LoanActivated.v1",
++  "description": "A draft loan became active.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanClosed.v1.json b/contracts/events/loan/LoanClosed.v1.json
+new file mode 100644
+index 0000000..6d73d09
+--- /dev/null
++++ b/contracts/events/loan/LoanClosed.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanClosed.v1.json",
++  "title": "loan.LoanClosed.v1",
++  "description": "A paid-in-full loan was closed.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanCured.v1.json b/contracts/events/loan/LoanCured.v1.json
+new file mode 100644
+index 0000000..a54ae22
+--- /dev/null
++++ b/contracts/events/loan/LoanCured.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanCured.v1.json",
++  "title": "loan.LoanCured.v1",
++  "description": "A delinquent loan is no longer past due.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanDelinquent.v1.json b/contracts/events/loan/LoanDelinquent.v1.json
+new file mode 100644
+index 0000000..ba27cea
+--- /dev/null
++++ b/contracts/events/loan/LoanDelinquent.v1.json
+@@ -0,0 +1,25 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanDelinquent.v1.json",
++  "title": "loan.LoanDelinquent.v1",
++  "description": "An active loan passed the delinquency threshold.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on", "daysPastDue"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" },
++    "daysPastDue": { "type": "integer", "minimum": 0 }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanOriginated.v1.json b/contracts/events/loan/LoanOriginated.v1.json
+new file mode 100644
+index 0000000..baf3d9c
+--- /dev/null
++++ b/contracts/events/loan/LoanOriginated.v1.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanOriginated.v1.json",
++  "title": "loan.LoanOriginated.v1",
++  "description": "A draft loan was created.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "borrowerId", "principal", "annualInterestRatePercent", "termMonths", "firstDueDate"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "borrowerId": { "type": "string", "format": "uuid" },
++    "principal": { "$ref": "#/$defs/money" },
++    "annualInterestRatePercent": { "type": "string", "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$" },
++    "termMonths": { "type": "integer", "minimum": 1, "maximum": 360 },
++    "firstDueDate": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/LoanPaidInFull.v1.json b/contracts/events/loan/LoanPaidInFull.v1.json
+new file mode 100644
+index 0000000..8bdefb1
+--- /dev/null
++++ b/contracts/events/loan/LoanPaidInFull.v1.json
+@@ -0,0 +1,24 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/LoanPaidInFull.v1.json",
++  "title": "loan.LoanPaidInFull.v1",
++  "description": "The schedule is fully settled.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/events/loan/PaymentApplied.v1.json b/contracts/events/loan/PaymentApplied.v1.json
+new file mode 100644
+index 0000000..abfbaf0
+--- /dev/null
++++ b/contracts/events/loan/PaymentApplied.v1.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://schemas.loan-servicing.example/events/loan/PaymentApplied.v1.json",
++  "title": "loan.PaymentApplied.v1",
++  "description": "A payment was applied to the schedule.",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["loanId", "paymentId", "applied", "excess", "on"],
++  "properties": {
++    "loanId": { "type": "string", "format": "uuid" },
++    "paymentId": { "type": "string", "format": "uuid" },
++    "applied": { "$ref": "#/$defs/money" },
++    "excess": { "$ref": "#/$defs/money" },
++    "on": { "type": "string", "format": "date" }
++  },
++  "$defs": {
++    "money": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["amount", "currency"],
++      "properties": {
++        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
++        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
++      }
++    }
++  }
++}
+diff --git a/contracts/openapi/loan-api.yaml b/contracts/openapi/loan-api.yaml
+index 180e1d4..fd10f93 100644
+--- a/contracts/openapi/loan-api.yaml
++++ b/contracts/openapi/loan-api.yaml
+@@ -179,6 +179,8 @@ paths:
+           $ref: '#/components/responses/Problem'
+         '404':
+           $ref: '#/components/responses/Problem'
++        '409':
++          $ref: '#/components/responses/Problem'
+         '422':
+           $ref: '#/components/responses/Problem'
+ components:
+@@ -242,8 +244,8 @@ components:
+           $ref: '#/components/schemas/Money'
+         annualInterestRatePercent:
+           type: string
+-          description: Nominal annual rate in percent, 0 to 100
+-          pattern: '^[0-9]{1,3}(\.[0-9]{1,6})?$'
++          description: Nominal annual rate in percent, 0 to 100, at most 4 decimals (the stored precision)
++          pattern: '^[0-9]{1,3}(\.[0-9]{1,4})?$'
+           example: '12.5'
+         termMonths:
+           type: integer
+diff --git a/infra/docker/compose.yaml b/infra/docker/compose.yaml
+new file mode 100644
+index 0000000..6fadae4
+--- /dev/null
++++ b/infra/docker/compose.yaml
+@@ -0,0 +1,37 @@
++# Local dependencies for the loan service (P5): Postgres 16 and Kafka 3.8 (KRaft, single node).
++services:
++  postgres:
++    image: postgres:16-alpine
++    environment:
++      POSTGRES_DB: loans
++      POSTGRES_USER: loan
++      POSTGRES_PASSWORD: loan
++    ports:
++      - "5432:5432"
++    healthcheck:
++      test: ["CMD-SHELL", "pg_isready -U loan -d loans"]
++      interval: 5s
++      timeout: 3s
++      retries: 10
++
++  kafka:
++    image: apache/kafka:3.8.0
++    ports:
++      - "9092:9092"
++    environment:
++      KAFKA_NODE_ID: 1
++      KAFKA_PROCESS_ROLES: broker,controller
++      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
++      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
++      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
++      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
++      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
++      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
++      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
++      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
++    healthcheck:
++      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
++      interval: 10s
++      timeout: 10s
++      retries: 10
+diff --git a/infra/docker/db/migrations/loan/V001__loans.sql b/infra/docker/db/migrations/loan/V001__loans.sql
+new file mode 100644
+index 0000000..67ec69b
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V001__loans.sql
+@@ -0,0 +1,25 @@
++CREATE TABLE loans (
++    id               uuid          PRIMARY KEY,
++    borrower_id      uuid          NOT NULL,
++    principal_amount numeric(19,4) NOT NULL,
++    currency         char(3)       NOT NULL,
++    annual_rate      numeric(7,4)  NOT NULL,
++    term_months      int           NOT NULL,
++    state            text          NOT NULL,
++    state_since      date,
++    days_past_due    int,
++    version          bigint        NOT NULL,
++    created_at       timestamptz   NOT NULL,
++    updated_at       timestamptz   NOT NULL
++);
++
++CREATE TABLE installments (
++    loan_id        uuid          NOT NULL REFERENCES loans (id),
++    number         int           NOT NULL,
++    due_date       date          NOT NULL,
++    principal_due  numeric(19,4) NOT NULL,
++    interest_due   numeric(19,4) NOT NULL,
++    principal_paid numeric(19,4) NOT NULL,
++    interest_paid  numeric(19,4) NOT NULL,
++    PRIMARY KEY (loan_id, number)
++);
+diff --git a/infra/docker/db/migrations/loan/V002__outbox.sql b/infra/docker/db/migrations/loan/V002__outbox.sql
+new file mode 100644
+index 0000000..5a4096f
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V002__outbox.sql
+@@ -0,0 +1,14 @@
++CREATE TABLE outbox (
++    id             uuid        PRIMARY KEY,
++    aggregate_type text        NOT NULL,
++    aggregate_id   uuid        NOT NULL,
++    event_type     text        NOT NULL,
++    payload        jsonb       NOT NULL,
++    headers        jsonb       NOT NULL DEFAULT '{}'::jsonb,
++    occurred_at    timestamptz NOT NULL,
++    published_at   timestamptz,
++    attempts       int         NOT NULL DEFAULT 0
++);
++
++CREATE INDEX outbox_unpublished ON outbox (occurred_at) WHERE published_at IS NULL;
++CREATE INDEX outbox_published ON outbox (published_at) WHERE published_at IS NOT NULL;
+diff --git a/infra/docker/db/migrations/loan/V003__idempotency.sql b/infra/docker/db/migrations/loan/V003__idempotency.sql
+new file mode 100644
+index 0000000..fd4c586
+--- /dev/null
++++ b/infra/docker/db/migrations/loan/V003__idempotency.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE idempotency_keys (
++    key             text        PRIMARY KEY,
++    request_hash    text        NOT NULL,
++    response_status int         NOT NULL,
++    response_body   jsonb       NOT NULL,
++    created_at      timestamptz NOT NULL
++);
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs
+new file mode 100644
+index 0000000..4b1a81d
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/EventEnvelopeSerializer.cs
+@@ -0,0 +1,52 @@
++using System.Text.Encodings.Web;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// Builds the CloudEvents-attribute JSON envelope (ADR-0021) from an outbox row. The envelope <c>id</c> is the row id,
++/// so a redelivery after a crash carries the same <c>id</c> and consumers can drop the duplicate (ADR-0024).
++/// </summary>
++public sealed class EventEnvelopeSerializer
++{
++    internal const string Source = "/loan-service";
++    internal const string SchemaBase = "https://schemas.loan-servicing.example/events/loan/";
++
++    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
++
++    /// <summary>The attributes come in the order <c>id, type, source, subject, time, dataschema, data</c>.</summary>
++    public string Serialize(OutboxMessage message)
++    {
++        ArgumentNullException.ThrowIfNull(message);
++        JsonNode? data;
++        try
++        {
++            data = JsonNode.Parse(message.Payload);
++        }
++        catch (JsonException e)
++        {
++            throw new InvalidOperationException("Outbox row " + message.Id + " has an unreadable payload", e);
++        }
++
++        var envelope = new JsonObject
++        {
++            ["id"] = message.Id.ToString(),
++            ["type"] = message.EventType,
++            ["source"] = Source,
++            ["subject"] = message.AggregateId.ToString(),
++            ["time"] = InstantText.Format(message.OccurredAt),
++            ["dataschema"] = SchemaBase + SchemaFile(message.EventType),
++            ["data"] = data,
++        };
++        return envelope.ToJsonString(Json);
++    }
++
++    /// <summary><c>loan.PaymentApplied.v1</c> is described by <c>PaymentApplied.v1.json</c>.</summary>
++    internal static string SchemaFile(string eventType)
++    {
++        int dot = eventType.IndexOf('.', StringComparison.Ordinal);
++        return eventType[(dot + 1)..] + ".json";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs
+new file mode 100644
+index 0000000..1cb0bbe
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/IEventSender.cs
+@@ -0,0 +1,8 @@
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>Sends one record and returns only once the broker has acknowledged it.</summary>
++public interface IEventSender
++{
++    /// <summary>Cancelling stands in for the <c>InterruptedException</c> of the Java sender.</summary>
++    void Send(string topic, string key, string value, CancellationToken cancellationToken = default);
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs
+new file mode 100644
+index 0000000..181b376
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/InstantText.cs
+@@ -0,0 +1,25 @@
++using System.Globalization;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>Formats a time the way <c>java.time.Instant.toString()</c> does: UTC, and 0, 3, 6 or 9 fraction digits.</summary>
++internal static class InstantText
++{
++    private const long TicksPerSecond = TimeSpan.TicksPerSecond;
++    private const long NanosPerTick = 100;
++
++    internal static string Format(DateTimeOffset time)
++    {
++        DateTime utc = time.UtcDateTime;
++        string seconds = utc.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
++        long nanos = utc.Ticks % TicksPerSecond * NanosPerTick;
++        string fraction = nanos switch
++        {
++            0 => string.Empty,
++            _ when nanos % 1_000_000 == 0 => "." + (nanos / 1_000_000).ToString("D3", CultureInfo.InvariantCulture),
++            _ when nanos % 1_000 == 0 => "." + (nanos / 1_000).ToString("D6", CultureInfo.InvariantCulture),
++            _ => "." + nanos.ToString("D9", CultureInfo.InvariantCulture),
++        };
++        return seconds + fraction + "Z";
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs
+new file mode 100644
+index 0000000..ed98f54
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaEventSender.cs
+@@ -0,0 +1,113 @@
++using Confluent.Kafka;
++using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Logging.Abstractions;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// Waits for the ack (ADR-0020). The producer is <c>acks=all</c> and idempotent, sends at once (no linger), gives up on
++/// a record after 15 seconds, and uses the <c>murmur2_random</c> partitioner, which is the partitioner of the Java
++/// client: the same key goes to the same partition as before. There are no record headers. A producer that has hit a
++/// fatal error is thrown away and replaced.
++/// </summary>
++public sealed class KafkaEventSender : IEventSender, IDisposable
++{
++    internal static readonly TimeSpan AckTimeout = TimeSpan.FromSeconds(15);
++
++    private readonly ProducerConfig _config;
++    private readonly ILogger _log;
++    private readonly object _lock = new();
++    private IProducer<string, string>? _producer;
++    private volatile bool _broken;
++
++    public KafkaEventSender(string bootstrapServers, ILogger<KafkaEventSender>? log = null)
++    {
++        _config = CreateConfig(bootstrapServers);
++        _log = log ?? NullLogger<KafkaEventSender>.Instance;
++    }
++
++    internal static ProducerConfig CreateConfig(string bootstrapServers) => new()
++    {
++        BootstrapServers = bootstrapServers,
++        Acks = Acks.All,
++        EnableIdempotence = true,
++        LingerMs = 0,
++        MessageTimeoutMs = (int)AckTimeout.TotalMilliseconds,
++        Partitioner = Partitioner.Murmur2Random,
++    };
++
++    public void Send(string topic, string key, string value, CancellationToken cancellationToken = default)
++    {
++        IProducer<string, string> producer = Producer();
++        try
++        {
++            producer.ProduceAsync(topic, new Message<string, string> { Key = key, Value = value }, cancellationToken)
++                .WaitAsync(AckTimeout, cancellationToken)
++                .GetAwaiter().GetResult();
++        }
++        catch (Exception e) when (e is KafkaException kafka && kafka.Error.IsFatal)
++        {
++            _broken = true;
++            throw;
++        }
++    }
++
++    public void Dispose()
++    {
++        lock (_lock)
++        {
++            Discard();
++        }
++    }
++
++    private IProducer<string, string> Producer()
++    {
++        lock (_lock)
++        {
++            if (_producer is not null && _broken)
++            {
++                Discard();
++            }
++
++            if (_producer is null)
++            {
++                _broken = false;
++                _producer = new ProducerBuilder<string, string>(_config)
++                    .SetErrorHandler((_, error) =>
++                    {
++                        if (error.IsFatal)
++                        {
++                            _broken = true;
++                        }
++
++                        _log.LogDebug("Kafka producer reports {Reason}", error.Reason);
++                    })
++                    .SetLogHandler((_, _) => { })
++                    .Build();
++            }
++
++            return _producer;
++        }
++    }
++
++    private void Discard()
++    {
++        IProducer<string, string>? producer = _producer;
++        _producer = null;
++        if (producer is null)
++        {
++            return;
++        }
++
++        try
++        {
++            producer.Flush(TimeSpan.FromSeconds(2));
++        }
++        catch (KafkaException)
++        {
++            // Nothing more can be done for a producer that is broken.
++        }
++
++        producer.Dispose();
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopicInitializer.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopicInitializer.cs
+new file mode 100644
+index 0000000..1c5c37d
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopicInitializer.cs
+@@ -0,0 +1,72 @@
++using Confluent.Kafka;
++using Confluent.Kafka.Admin;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Logging.Abstractions;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// What Spring's <c>KafkaAdmin</c> does for a <c>NewTopic</c> bean at start-up: creates <c>loan.events.v1</c> with 6
++/// partitions, adds partitions when the topic has fewer, and when the broker cannot be reached only logs, so the
++/// service still starts (the relay retries later).
++/// </summary>
++public sealed class KafkaTopicInitializer : IHostedService
++{
++    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
++
++    private readonly string _bootstrapServers;
++    private readonly ILogger _log;
++
++    public KafkaTopicInitializer(string bootstrapServers, ILogger<KafkaTopicInitializer>? log = null)
++    {
++        _bootstrapServers = bootstrapServers;
++        _log = log ?? NullLogger<KafkaTopicInitializer>.Instance;
++    }
++
++    public Task StartAsync(CancellationToken cancellationToken)
++    {
++        Initialize();
++        return Task.CompletedTask;
++    }
++
++    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
++
++    /// <summary>Makes sure the topic exists with its partitions. Never throws for an unreachable broker.</summary>
++    public void Initialize()
++    {
++        try
++        {
++            using IAdminClient admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = _bootstrapServers })
++                .SetLogHandler((_, _) => { })
++                .SetErrorHandler((_, _) => { })
++                .Build();
++            TopicMetadata? topic = admin.GetMetadata(KafkaTopics.LoanEvents, Timeout).Topics
++                .FirstOrDefault(t => t.Topic == KafkaTopics.LoanEvents);
++            if (topic is null || topic.Error.Code == ErrorCode.UnknownTopicOrPart)
++            {
++                admin.CreateTopicsAsync([new TopicSpecification { Name = KafkaTopics.LoanEvents, NumPartitions = KafkaTopics.Partitions, ReplicationFactor = -1 }])
++                    .GetAwaiter().GetResult();
++                _log.LogInformation("Created topic {Topic} with {Partitions} partitions", KafkaTopics.LoanEvents, KafkaTopics.Partitions);
++            }
++            else if (topic.Error.IsError)
++            {
++                _log.LogWarning("Could not describe topic {Topic}: {Reason}", KafkaTopics.LoanEvents, topic.Error.Reason);
++            }
++            else if (topic.Partitions.Count < KafkaTopics.Partitions)
++            {
++                admin.CreatePartitionsAsync([new PartitionsSpecification { Topic = KafkaTopics.LoanEvents, IncreaseTo = KafkaTopics.Partitions }])
++                    .GetAwaiter().GetResult();
++                _log.LogInformation("Added partitions to topic {Topic}: {From} to {To}", KafkaTopics.LoanEvents, topic.Partitions.Count, KafkaTopics.Partitions);
++            }
++        }
++        catch (CreateTopicsException e) when (e.Results.All(r => r.Error.Code == ErrorCode.TopicAlreadyExists))
++        {
++            // Another instance created it first.
++        }
++        catch (Exception e) when (e is KafkaException or TimeoutException)
++        {
++            _log.LogWarning(e, "Could not check topic {Topic}; is the broker at {Servers} up?", KafkaTopics.LoanEvents, _bootstrapServers);
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopics.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopics.cs
+new file mode 100644
+index 0000000..d9c2e60
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/KafkaTopics.cs
+@@ -0,0 +1,8 @@
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>Topics are <c>&lt;context&gt;.&lt;kind&gt;.v1</c>, 6 partitions each, keyed by loan id (ADR-0021).</summary>
++public static class KafkaTopics
++{
++    public const string LoanEvents = "loan.events.v1";
++    public const int Partitions = 6;
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj b/loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj
+new file mode 100644
+index 0000000..5b4fe73
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj
+@@ -0,0 +1,15 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.LoanAdapterMessaging</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
++    <PackageReference Include="Confluent.Kafka" />
++    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
++    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
++    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
++  </ItemGroup>
++  <ItemGroup>
++    <InternalsVisibleTo Include="LoanServicing.LoanAdapterMessaging.Tests" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/MessagingAdapterExtensions.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/MessagingAdapterExtensions.cs
+new file mode 100644
+index 0000000..6873460
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/MessagingAdapterExtensions.cs
+@@ -0,0 +1,43 @@
++using LoanServicing.LoanApplication.Port.Out;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.DependencyInjection.Extensions;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>Settings of the messaging adapter. <c>Enabled</c> is <c>loan.messaging.enabled</c>.</summary>
++public sealed record MessagingOptions(bool Enabled, string BootstrapServers, TimeSpan RelayInterval, TimeSpan JanitorInterval)
++{
++    public static MessagingOptions Defaults(string bootstrapServers) =>
++        new(true, bootstrapServers, OutboxRelayService.DefaultInterval, OutboxJanitorService.DefaultInterval);
++}
++
++/// <summary>
++/// Entry point for the host: <c>AddLoanMessagingAdapter</c> gives the topic set-up, the relay and the janitor. Everything
++/// is switched off by <c>loan.messaging.enabled=false</c>, for tests and tools that run without a broker. The host
++/// registers <see cref="IOutboxStore"/> and <see cref="TimeProvider"/>.
++/// </summary>
++public static class MessagingAdapterExtensions
++{
++    public static IServiceCollection AddLoanMessagingAdapter(this IServiceCollection services, MessagingOptions options)
++    {
++        ArgumentNullException.ThrowIfNull(options);
++        if (!options.Enabled)
++        {
++            return services;
++        }
++
++        services.AddSingleton<EventEnvelopeSerializer>();
++        services.AddSingleton<IEventSender>(p => new KafkaEventSender(options.BootstrapServers, p.GetService<ILogger<KafkaEventSender>>()));
++        services.AddSingleton(p => new OutboxRelay(
++            p.GetRequiredService<IOutboxStore>(), p.GetRequiredService<IEventSender>(),
++            p.GetRequiredService<EventEnvelopeSerializer>(), KafkaTopics.LoanEvents, p.GetService<ILogger<OutboxRelay>>()));
++        services.AddSingleton(p => new OutboxJanitor(
++            p.GetRequiredService<IOutboxStore>(), p.GetRequiredService<TimeProvider>(), p.GetService<ILogger<OutboxJanitor>>()));
++        services.AddSingleton<IHostedService>(p => new KafkaTopicInitializer(options.BootstrapServers, p.GetService<ILogger<KafkaTopicInitializer>>()));
++        services.AddSingleton<IHostedService>(p => new OutboxRelayService(p.GetRequiredService<OutboxRelay>(), options.RelayInterval));
++        services.AddSingleton<IHostedService>(p => new OutboxJanitorService(p.GetRequiredService<OutboxJanitor>(), options.JanitorInterval));
++        return services;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitor.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitor.cs
+new file mode 100644
+index 0000000..17fed30
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitor.cs
+@@ -0,0 +1,40 @@
++using LoanServicing.LoanApplication.Port.Out;
++using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Logging.Abstractions;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>Deletes rows published more than 7 days ago (ADR-0020); the relay itself never deletes.</summary>
++public sealed class OutboxJanitor
++{
++    internal static readonly TimeSpan Retention = TimeSpan.FromDays(7);
++
++    private readonly IOutboxStore _store;
++    private readonly TimeProvider _clock;
++    private readonly ILogger _log;
++
++    public OutboxJanitor(IOutboxStore store, TimeProvider clock, ILogger<OutboxJanitor>? log = null)
++    {
++        _store = store;
++        _clock = clock;
++        _log = log ?? NullLogger<OutboxJanitor>.Instance;
++    }
++
++    /// <summary>One run. A failure is logged, not thrown: the next run tries again.</summary>
++    public void Clean()
++    {
++        try
++        {
++            DateTimeOffset cutoff = _clock.GetUtcNow() - Retention;
++            int deleted = _store.DeletePublishedBefore(cutoff);
++            if (deleted > 0)
++            {
++                _log.LogInformation("Deleted {Deleted} outbox rows published before {Cutoff}", deleted, InstantText.Format(cutoff));
++            }
++        }
++        catch (Exception e)
++        {
++            _log.LogWarning(e, "Outbox cleanup failed; it will be retried");
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitorService.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitorService.cs
+new file mode 100644
+index 0000000..cdbf8d9
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxJanitorService.cs
+@@ -0,0 +1,39 @@
++using Microsoft.Extensions.Hosting;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// The <c>@Scheduled(fixedDelay, initialDelay)</c> of the janitor: first run after a minute, then <paramref name="interval"/>
++/// (one hour unless <c>loan.outbox.janitor.interval</c> says otherwise) after each run ends.
++/// </summary>
++public sealed class OutboxJanitorService : BackgroundService
++{
++    internal static readonly TimeSpan DefaultInterval = TimeSpan.FromHours(1);
++    internal static readonly TimeSpan InitialDelay = TimeSpan.FromMinutes(1);
++
++    private readonly OutboxJanitor _janitor;
++    private readonly TimeSpan _interval;
++
++    public OutboxJanitorService(OutboxJanitor janitor, TimeSpan interval)
++    {
++        _janitor = janitor;
++        _interval = interval;
++    }
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        try
++        {
++            await Task.Delay(InitialDelay, stoppingToken);
++            while (!stoppingToken.IsCancellationRequested)
++            {
++                _janitor.Clean();
++                await Task.Delay(_interval, stoppingToken);
++            }
++        }
++        catch (OperationCanceledException)
++        {
++            // The host is stopping.
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelay.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelay.cs
+new file mode 100644
+index 0000000..44ea8bc
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelay.cs
+@@ -0,0 +1,81 @@
++using LoanServicing.LoanApplication.Port.Out;
++using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Logging.Abstractions;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// Polls the outbox and sends unpublished events to Kafka (ADR-0020). Delivery is at-least-once: if the process dies
++/// after a send but before the batch commits, the rows are sent again with the same envelope <c>id</c>.
++/// </summary>
++public sealed class OutboxRelay
++{
++    internal const int BatchSize = 100;
++
++    private readonly IOutboxStore _store;
++    private readonly IEventSender _sender;
++    private readonly EventEnvelopeSerializer _serializer;
++    private readonly string _topic;
++    private readonly ILogger _log;
++
++    public OutboxRelay(IOutboxStore store, IEventSender sender, EventEnvelopeSerializer serializer, string topic, ILogger<OutboxRelay>? log = null)
++    {
++        _store = store;
++        _sender = sender;
++        _serializer = serializer;
++        _topic = topic;
++        _log = log ?? NullLogger<OutboxRelay>.Instance;
++    }
++
++    /// <summary>One run. A failure is logged, not thrown: the next run tries again.</summary>
++    public void Relay(CancellationToken cancellationToken = default)
++    {
++        try
++        {
++            _store.RelayBatch(BatchSize, (messages, outcomes) => SendBatch(messages, outcomes, cancellationToken));
++        }
++        catch (Exception e) when (!(e is OperationCanceledException && cancellationToken.IsCancellationRequested))
++        {
++            _log.LogWarning(e, "Outbox relay run failed; it will be retried");
++        }
++    }
++
++    /// <summary>
++    /// A failed send counts an attempt and holds back the rest of that loan's events in this batch, so a loan's events
++    /// never arrive out of order. If the broker looks unavailable the whole batch stops.
++    /// </summary>
++    internal void SendBatch(IReadOnlyList<OutboxMessage> messages, IOutcomes outcomes, CancellationToken cancellationToken = default)
++    {
++        var blockedLoans = new HashSet<Guid>();
++        foreach (OutboxMessage message in messages)
++        {
++            if (blockedLoans.Contains(message.AggregateId))
++            {
++                continue;
++            }
++
++            try
++            {
++                _sender.Send(_topic, message.AggregateId.ToString(), _serializer.Serialize(message), cancellationToken);
++                outcomes.Published(message.Id);
++            }
++            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
++            {
++                // Stands in for InterruptedException: stop without counting an attempt.
++                return;
++            }
++            catch (Exception e)
++            {
++                outcomes.Failed(message.Id);
++                blockedLoans.Add(message.AggregateId);
++                _log.LogWarning(e, "Could not send outbox message {MessageId} ({EventType}), attempt {Attempt}",
++                    message.Id, message.EventType, message.Attempts + 1);
++                if (RetriableKafkaErrors.IsUnavailable(e))
++                {
++                    return;
++                }
++            }
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelayService.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelayService.cs
+new file mode 100644
+index 0000000..ecdfba9
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/OutboxRelayService.cs
+@@ -0,0 +1,38 @@
++using Microsoft.Extensions.Hosting;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// The <c>@Scheduled(fixedDelay)</c> of the relay: runs at once, then waits <paramref name="interval"/> after each run
++/// ends (0.5 seconds unless <c>loan.outbox.relay.interval</c> says otherwise).
++/// </summary>
++public sealed class OutboxRelayService : BackgroundService
++{
++    internal static readonly TimeSpan DefaultInterval = TimeSpan.FromMilliseconds(500);
++
++    private readonly OutboxRelay _relay;
++    private readonly TimeSpan _interval;
++
++    public OutboxRelayService(OutboxRelay relay, TimeSpan interval)
++    {
++        _relay = relay;
++        _interval = interval;
++    }
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        await Task.Yield();
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            _relay.Relay(stoppingToken);
++            try
++            {
++                await Task.Delay(_interval, stoppingToken);
++            }
++            catch (OperationCanceledException)
++            {
++                return;
++            }
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterMessaging/RetriableKafkaErrors.cs b/loan-service/src/LoanServicing.LoanAdapterMessaging/RetriableKafkaErrors.cs
+new file mode 100644
+index 0000000..2a6ce55
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterMessaging/RetriableKafkaErrors.cs
+@@ -0,0 +1,54 @@
++using Confluent.Kafka;
++
++namespace LoanServicing.LoanAdapterMessaging;
++
++/// <summary>
++/// What the Java relay finds with <c>instanceof RetriableException</c> or <c>TimeoutException</c>: errors that say the
++/// broker is not there (or not ready) right now, as opposed to a record the broker refuses.
++/// </summary>
++public static class RetriableKafkaErrors
++{
++    private static readonly HashSet<ErrorCode> Codes =
++    [
++        ErrorCode.Local_MsgTimedOut,
++        ErrorCode.Local_TimedOut,
++        ErrorCode.Local_Transport,
++        ErrorCode.Local_AllBrokersDown,
++        ErrorCode.Local_Resolve,
++        ErrorCode.Local_QueueFull,
++        ErrorCode.Local_WaitCoord,
++        ErrorCode.Local_NoOffset,
++        ErrorCode.NetworkException,
++        ErrorCode.RequestTimedOut,
++        ErrorCode.BrokerNotAvailable,
++        ErrorCode.ReplicaNotAvailable,
++        ErrorCode.LeaderNotAvailable,
++        ErrorCode.NotLeaderForPartition,
++        ErrorCode.UnknownTopicOrPart,
++        ErrorCode.NotEnoughReplicas,
++        ErrorCode.NotEnoughReplicasAfterAppend,
++        ErrorCode.InvalidMsg,
++        ErrorCode.KafkaStorageError,
++        ErrorCode.OffsetNotAvailable,
++        ErrorCode.ThrottlingQuotaExceeded,
++    ];
++
++    /// <summary>True when <paramref name="error"/>, or anything it wraps, is retriable or a timeout.</summary>
++    public static bool IsUnavailable(Exception? error)
++    {
++        for (Exception? current = error; current is not null; current = current.InnerException)
++        {
++            switch (current)
++            {
++                case TimeoutException:
++                    return true;
++                case KafkaException kafka when Codes.Contains(kafka.Error.Code):
++                    return true;
++                default:
++                    break;
++            }
++        }
++
++        return false;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcIdempotencyStore.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcIdempotencyStore.cs
+new file mode 100644
+index 0000000..5cea4b5
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcIdempotencyStore.cs
+@@ -0,0 +1,88 @@
++using System.Text.Encodings.Web;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using LoanServicing.LoanApplication.Port.Out;
++using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>
++/// The <c>idempotency_keys</c> table (ADR-0015). One transaction holds an advisory lock on the key, runs the action
++/// (whose own transaction work joins this one) and stores the response, so the stored response and the use case's
++/// writes commit or roll back together. <c>response_body</c> holds <c>{"location": ..., "body": ...}</c>, because the
++/// table has no column for the Location header. Expired rows are ignored and overwritten, not deleted.
++/// </summary>
++public sealed class JdbcIdempotencyStore : IIdempotencyStore
++{
++    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
++
++    private readonly LoanDatabase _db;
++    private readonly TimeProvider _clock;
++    private readonly TimeSpan _ttl;
++
++    public JdbcIdempotencyStore(LoanDatabase db, TimeProvider clock, TimeSpan ttl)
++    {
++        _db = db;
++        _clock = clock;
++        _ttl = ttl;
++    }
++
++    public StoredResponse ComputeIfAbsent(string key, Func<StoredResponse> action) => _db.Required(() =>
++    {
++        _db.Sql("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))").Param("key", key).Single(rs => rs.GetValue(0));
++        DateTimeOffset now = _clock.GetUtcNow();
++        StoredResponse? existing = Find(key, now - _ttl);
++        if (existing is not null)
++        {
++            return existing;
++        }
++
++        StoredResponse response = action();
++        Store(key, response, now);
++        return response;
++    });
++
++    private StoredResponse? Find(string key, DateTimeOffset notBefore) =>
++        _db.Sql("""
++                SELECT request_hash, response_status, response_body::text AS response_body
++                FROM idempotency_keys WHERE key = :key AND created_at > :notBefore
++                """)
++            .Param("key", key).Param("notBefore", notBefore)
++            .First(rs =>
++            {
++                JsonNode envelope = Read(rs.GetString(2));
++                string? location = envelope["location"]?.GetValue<string>();
++                return new StoredResponse(rs.GetString(0), rs.GetInt32(1), location, envelope["body"]?.ToJsonString(Json) ?? "null");
++            });
++
++    private void Store(string key, StoredResponse response, DateTimeOffset now)
++    {
++        var envelope = new JsonObject
++        {
++            ["location"] = response.Location,
++            ["body"] = Read(response.Body),
++        };
++        _db.Sql("""
++                INSERT INTO idempotency_keys (key, request_hash, response_status, response_body, created_at)
++                VALUES (:key, :hash, :status, :body::jsonb, :now)
++                ON CONFLICT (key) DO UPDATE SET request_hash = EXCLUDED.request_hash,
++                    response_status = EXCLUDED.response_status, response_body = EXCLUDED.response_body,
++                    created_at = EXCLUDED.created_at
++                """)
++            .Param("key", key).Param("hash", response.RequestHash).Param("status", response.Status)
++            .Param("body", envelope.ToJsonString(Json)).Param("now", now)
++            .Update();
++    }
++
++    private static JsonNode Read(string json)
++    {
++        try
++        {
++            return JsonNode.Parse(json) ?? throw new InvalidOperationException("Stored response is not JSON");
++        }
++        catch (JsonException e)
++        {
++            throw new InvalidOperationException("Stored response is not JSON", e);
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcLoanRepository.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcLoanRepository.cs
+new file mode 100644
+index 0000000..04fbf6e
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcLoanRepository.cs
+@@ -0,0 +1,125 @@
++using LoanServicing.LoanApplication.Error;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Model;
++using NpgsqlTypes;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>
++/// Stores the aggregate with explicit SQL (ADR-0017). <c>Save</c> must run inside a transaction: the version-checked
++/// update (ADR-0019) locks the loan row, and the installment rewrite and the outbox insert share its fate.
++/// </summary>
++public sealed class JdbcLoanRepository : ILoanRepository
++{
++    private readonly LoanDatabase _db;
++
++    public JdbcLoanRepository(LoanDatabase db)
++    {
++        _db = db;
++    }
++
++    public Loan? FindById(LoanId id)
++    {
++        LoanRowMapper.Header? header = _db.Sql("SELECT * FROM loans WHERE id = :id")
++            .Param("id", id.Value)
++            .First(LoanRowMapper.ReadHeader);
++        if (header is null)
++        {
++            return null;
++        }
++
++        List<Installment> installments = _db.Sql("SELECT * FROM installments WHERE loan_id = :id ORDER BY number")
++            .Param("id", id.Value)
++            .Query(rs => LoanRowMapper.Installment(rs, header.Currency));
++        return LoanRowMapper.Loan(header, installments);
++    }
++
++    public void Save(Loan loan)
++    {
++        if (loan.StoredVersion < 0)
++        {
++            Insert(loan);
++        }
++        else
++        {
++            Update(loan);
++        }
++
++        WriteInstallments(loan);
++    }
++
++    private void Insert(Loan loan) =>
++        _db.Sql("""
++                INSERT INTO loans (id, borrower_id, principal_amount, currency, annual_rate, term_months,
++                                   state, state_since, days_past_due, version, created_at, updated_at)
++                VALUES (:id, :borrower, :principal, :currency, :rate, :term, :state, :since, :days, 0, now(), now())
++                """)
++            .Param("id", loan.Id.Value)
++            .Param("borrower", loan.Borrower.Value)
++            .Param("principal", loan.Principal.Amount)
++            .Param("currency", loan.Principal.Currency.CurrencyCode)
++            .Param("rate", loan.Rate.AnnualPercent)
++            .Param("term", loan.Term.Months)
++            .Param("state", LoanRowMapper.StateName(loan.State))
++            .Param("since", LoanRowMapper.StateSince(loan.State), NpgsqlDbType.Date)
++            .Param("days", LoanRowMapper.DaysPastDue(loan.State), NpgsqlDbType.Integer)
++            .Update();
++
++    private void Update(Loan loan)
++    {
++        int updated = _db.Sql("""
++                UPDATE loans SET state = :state, state_since = :since, days_past_due = :days,
++                                 version = version + 1, updated_at = now()
++                WHERE id = :id AND version = :version
++                """)
++            .Param("id", loan.Id.Value)
++            .Param("state", LoanRowMapper.StateName(loan.State))
++            .Param("since", LoanRowMapper.StateSince(loan.State), NpgsqlDbType.Date)
++            .Param("days", LoanRowMapper.DaysPastDue(loan.State), NpgsqlDbType.Integer)
++            .Param("version", loan.StoredVersion)
++            .Update();
++        if (updated == 0)
++        {
++            throw new ConcurrentModification(loan.Id);
++        }
++    }
++
++    /// <summary>Inserts what is new and delete-and-inserts what was paid since; untouched installments are not written.</summary>
++    private void WriteInstallments(Loan loan)
++    {
++        Dictionary<int, (decimal Principal, decimal Interest)> stored = _db
++            .Sql("SELECT number, principal_paid, interest_paid FROM installments WHERE loan_id = :id")
++            .Param("id", loan.Id.Value)
++            .Query(rs => (Number: rs.GetInt32(0), Principal: rs.GetDecimal(1), Interest: rs.GetDecimal(2)))
++            .ToDictionary(row => row.Number, row => (row.Principal, row.Interest));
++
++        foreach (Installment installment in loan.Schedule.Installments)
++        {
++            bool known = stored.TryGetValue(installment.Number, out (decimal Principal, decimal Interest) existing);
++            if (known && existing.Principal == installment.PrincipalPaid.Amount && existing.Interest == installment.InterestPaid.Amount)
++            {
++                continue;
++            }
++
++            if (known)
++            {
++                _db.Sql("DELETE FROM installments WHERE loan_id = :id AND number = :number")
++                    .Param("id", loan.Id.Value).Param("number", installment.Number).Update();
++            }
++
++            _db.Sql("""
++                    INSERT INTO installments (loan_id, number, due_date, principal_due, interest_due,
++                                              principal_paid, interest_paid)
++                    VALUES (:id, :number, :due, :principalDue, :interestDue, :principalPaid, :interestPaid)
++                    """)
++                .Param("id", loan.Id.Value)
++                .Param("number", installment.Number)
++                .Param("due", installment.DueDate)
++                .Param("principalDue", installment.PrincipalDue.Amount)
++                .Param("interestDue", installment.InterestDue.Amount)
++                .Param("principalPaid", installment.PrincipalPaid.Amount)
++                .Param("interestPaid", installment.InterestPaid.Amount)
++                .Update();
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcOutboxStore.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcOutboxStore.cs
+new file mode 100644
+index 0000000..c363633
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/JdbcOutboxStore.cs
+@@ -0,0 +1,77 @@
++using LoanServicing.LoanApplication.Port.Out;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>The relay's side of the outbox (ADR-0020): lock a batch, report outcomes, commit.</summary>
++public sealed class JdbcOutboxStore : IOutboxStore
++{
++    private readonly LoanDatabase _db;
++
++    public JdbcOutboxStore(LoanDatabase db)
++    {
++        _db = db;
++    }
++
++    public void RelayBatch(int limit, BatchHandler handler) => _db.Required(() =>
++    {
++        IReadOnlyList<OutboxMessage> messages = Lock(limit);
++        if (messages.Count > 0)
++        {
++            handler(messages, new Outcomes(_db));
++        }
++    });
++
++    /// <summary>
++    /// <c>SKIP LOCKED</c> lets replicas take different rows, but a second relay could then send a loan's later event
++    /// while the first still holds its earlier one. So rows are dropped when an earlier unpublished row of the same
++    /// loan is outside this batch (held by someone else, or beyond the limit).
++    /// </summary>
++    private List<OutboxMessage> Lock(int limit)
++    {
++        List<OutboxMessage> batch = _db.Sql("""
++                SELECT id, aggregate_type, aggregate_id, event_type, payload::text AS payload, occurred_at, attempts
++                FROM outbox WHERE published_at IS NULL
++                ORDER BY occurred_at LIMIT :limit FOR UPDATE SKIP LOCKED
++                """)
++            .Param("limit", limit)
++            .Query(rs => new OutboxMessage(
++                rs.GetGuid(0), rs.GetString(1), rs.GetGuid(2), rs.GetString(3), rs.GetString(4),
++                rs.GetFieldValue<DateTimeOffset>(5), rs.GetInt32(6)));
++        if (batch.Count == 0)
++        {
++            return batch;
++        }
++
++        Guid[] ids = batch.Select(m => m.Id).ToArray();
++        List<Guid> blocked = _db.Sql("""
++                SELECT o.id FROM outbox o WHERE o.id = ANY(:ids) AND EXISTS (
++                    SELECT 1 FROM outbox e
++                    WHERE e.aggregate_id = o.aggregate_id AND e.published_at IS NULL
++                      AND e.occurred_at < o.occurred_at AND e.id <> ALL(:ids))
++                """)
++            .Param("ids", ids)
++            .Query(rs => rs.GetGuid(0));
++        return batch.Where(m => !blocked.Contains(m.Id)).ToList();
++    }
++
++    public int DeletePublishedBefore(DateTimeOffset cutoff) =>
++        _db.Sql("DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < :cutoff")
++            .Param("cutoff", cutoff.ToUniversalTime()).Update();
++
++    private sealed class Outcomes : IOutcomes
++    {
++        private readonly LoanDatabase _db;
++
++        internal Outcomes(LoanDatabase db)
++        {
++            _db = db;
++        }
++
++        public void Published(Guid messageId) =>
++            _db.Sql("UPDATE outbox SET published_at = now() WHERE id = :id").Param("id", messageId).Update();
++
++        public void Failed(Guid messageId) =>
++            _db.Sql("UPDATE outbox SET attempts = attempts + 1 WHERE id = :id").Param("id", messageId).Update();
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanDatabase.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanDatabase.cs
+new file mode 100644
+index 0000000..3d8d096
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanDatabase.cs
+@@ -0,0 +1,222 @@
++using System.Globalization;
++using Npgsql;
++using NpgsqlTypes;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>
++/// What <c>JdbcClient</c> and <c>TransactionTemplate</c> are in the Java service: a transaction per thread and a small
++/// fluent way to run SQL with <c>:name</c> parameters. <see cref="Required{T}"/> joins the open transaction of the
++/// calling thread or starts one (read committed); <see cref="Sql"/> statements use it, or a connection of their own.
++/// Thread-bound like Spring's, because the ports are synchronous. The pool holds 10 connections (Hikari's default) and
++/// a command has no timeout, as in Java.
++/// </summary>
++public sealed class LoanDatabase : IDisposable
++{
++    internal const int PoolSize = 10;
++
++    private sealed class Scope
++    {
++        internal Scope(NpgsqlConnection connection, NpgsqlTransaction transaction)
++        {
++            Connection = connection;
++            Transaction = transaction;
++        }
++
++        internal NpgsqlConnection Connection { get; }
++
++        internal NpgsqlTransaction Transaction { get; }
++    }
++
++    private readonly NpgsqlDataSource _dataSource;
++    private readonly ThreadLocal<Scope?> _current = new();
++
++    private LoanDatabase(NpgsqlDataSource dataSource, string connectionString)
++    {
++        _dataSource = dataSource;
++        ConnectionString = connectionString;
++    }
++
++    /// <summary>The full connection string, with the password. Only the migrator needs it; never log it.</summary>
++    internal string ConnectionString { get; }
++
++    /// <summary>
++    /// A database from an Npgsql connection string. The user name and the password are separate, so a caller never
++    /// has to put a password into a string it might log.
++    /// </summary>
++    public static LoanDatabase Create(string connectionString, string? username = null, string? password = null)
++    {
++        var builder = new NpgsqlConnectionStringBuilder(connectionString)
++        {
++            MaxPoolSize = PoolSize,
++            CommandTimeout = 0,
++        };
++        if (username is not null)
++        {
++            builder.Username = username;
++        }
++
++        if (password is not null)
++        {
++            builder.Password = password;
++        }
++
++        return new LoanDatabase(new NpgsqlDataSourceBuilder(builder.ConnectionString).Build(), builder.ConnectionString);
++    }
++
++    public bool InTransaction => _current.Value is not null;
++
++    /// <summary>Runs <paramref name="work"/> in the transaction of this thread, or in a new one that it commits.</summary>
++    public T Required<T>(Func<T> work)
++    {
++        ArgumentNullException.ThrowIfNull(work);
++        if (_current.Value is not null)
++        {
++            return work();
++        }
++
++        using NpgsqlConnection connection = _dataSource.OpenConnection();
++        using NpgsqlTransaction transaction = connection.BeginTransaction(System.Data.IsolationLevel.ReadCommitted);
++        _current.Value = new Scope(connection, transaction);
++        try
++        {
++            T result = work();
++            transaction.Commit();
++            return result;
++        }
++        catch
++        {
++            Rollback(transaction);
++            throw;
++        }
++        finally
++        {
++            _current.Value = null;
++        }
++    }
++
++    public void Required(Action work)
++    {
++        ArgumentNullException.ThrowIfNull(work);
++        Required(() =>
++        {
++            work();
++            return 0;
++        });
++    }
++
++    /// <summary>Starts a statement; <c>:name</c> in <paramref name="sql"/> is a parameter.</summary>
++    public Statement Sql(string sql) => new(this, sql);
++
++    /// <summary>True when the database answers a trivial query. Used by the health check.</summary>
++    public bool Ping()
++    {
++        try
++        {
++            Sql("SELECT 1").Query(reader => reader.GetInt32(0));
++            return true;
++        }
++        catch (Exception e) when (e is NpgsqlException or TimeoutException or InvalidOperationException)
++        {
++            return false;
++        }
++    }
++
++    public void Dispose()
++    {
++        _current.Dispose();
++        _dataSource.Dispose();
++    }
++
++    private static void Rollback(NpgsqlTransaction transaction)
++    {
++        try
++        {
++            transaction.Rollback();
++        }
++        catch (Exception e) when (e is NpgsqlException or InvalidOperationException)
++        {
++            // The connection is gone; the server rolls the transaction back by itself.
++        }
++    }
++
++    private T Run<T>(Func<NpgsqlConnection, NpgsqlTransaction?, T> use)
++    {
++        Scope? scope = _current.Value;
++        if (scope is not null)
++        {
++            return use(scope.Connection, scope.Transaction);
++        }
++
++        using NpgsqlConnection connection = _dataSource.OpenConnection();
++        return use(connection, null);
++    }
++
++    /// <summary>One SQL statement with its parameters.</summary>
++    public sealed class Statement
++    {
++        private readonly LoanDatabase _database;
++        private readonly string _sql;
++        private readonly List<NpgsqlParameter> _parameters = [];
++
++        internal Statement(LoanDatabase database, string sql)
++        {
++            _database = database;
++            _sql = sql;
++        }
++
++        /// <summary>Adds a parameter. A null value needs <paramref name="type"/>, so the server knows what it is.</summary>
++        public Statement Param(string name, object? value, NpgsqlDbType? type = null)
++        {
++            var parameter = new NpgsqlParameter { ParameterName = name, Value = value ?? DBNull.Value };
++            if (type is { } given)
++            {
++                parameter.NpgsqlDbType = given;
++            }
++
++            _parameters.Add(parameter);
++            return this;
++        }
++
++        /// <summary>Reads every row with <paramref name="map"/>; the rows are read before the statement returns.</summary>
++        public List<T> Query<T>(Func<NpgsqlDataReader, T> map) => _database.Run((connection, transaction) =>
++        {
++            using NpgsqlCommand command = Command(connection, transaction);
++            using NpgsqlDataReader reader = command.ExecuteReader();
++            var rows = new List<T>();
++            while (reader.Read())
++            {
++                rows.Add(map(reader));
++            }
++
++            return rows;
++        });
++
++        /// <summary>The only row of the result; anything else is an error.</summary>
++        public T Single<T>(Func<NpgsqlDataReader, T> map)
++        {
++            List<T> rows = Query(map);
++            return rows.Count == 1 ? rows[0] : throw new InvalidOperationException("Expected one row but got " + rows.Count.ToString(CultureInfo.InvariantCulture));
++        }
++
++        public T? First<T>(Func<NpgsqlDataReader, T> map) where T : class => Query(map).FirstOrDefault();
++
++        /// <summary>Runs an INSERT, UPDATE or DELETE and returns the number of rows it changed.</summary>
++        public int Update() => _database.Run((connection, transaction) =>
++        {
++            using NpgsqlCommand command = Command(connection, transaction);
++            return command.ExecuteNonQuery();
++        });
++
++        private NpgsqlCommand Command(NpgsqlConnection connection, NpgsqlTransaction? transaction)
++        {
++            var command = new NpgsqlCommand(_sql, connection, transaction);
++            foreach (NpgsqlParameter parameter in _parameters)
++            {
++                command.Parameters.Add(parameter);
++            }
++
++            return command;
++        }
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanRowMapper.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanRowMapper.cs
+new file mode 100644
+index 0000000..a1e8b71
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanRowMapper.cs
+@@ -0,0 +1,84 @@
++using LoanServicing.LoanDomain.Model;
++using Npgsql;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>Hand-written mapping between rows and the aggregate (ADR-0017).</summary>
++internal static class LoanRowMapper
++{
++    /// <summary>The <c>loans</c> row, read completely before the installments are queried: a connection has one open reader.</summary>
++    internal sealed record Header(
++        Guid Id, Guid Borrower, decimal Principal, Currency Currency, decimal Rate, int Term, string State,
++        DateOnly? StateSince, int? DaysPastDue, long Version);
++
++    internal static Header ReadHeader(NpgsqlDataReader rs) => new(
++        rs.GetGuid(rs.GetOrdinal("id")),
++        rs.GetGuid(rs.GetOrdinal("borrower_id")),
++        rs.GetDecimal(rs.GetOrdinal("principal_amount")),
++        Currency.GetInstance(rs.GetString(rs.GetOrdinal("currency")).Trim()),
++        rs.GetDecimal(rs.GetOrdinal("annual_rate")),
++        rs.GetInt32(rs.GetOrdinal("term_months")),
++        rs.GetString(rs.GetOrdinal("state")),
++        NullableDate(rs, "state_since"),
++        NullableInt(rs, "days_past_due"),
++        rs.GetInt64(rs.GetOrdinal("version")));
++
++    internal static Loan Loan(Header header, IReadOnlyList<Installment> installments) => LoanDomain.Model.Loan.Restore(
++        new LoanId(header.Id),
++        new BorrowerId(header.Borrower),
++        new Money(header.Principal, header.Currency),
++        new InterestRate(Rate(header.Rate)),
++        new Term(header.Term),
++        new RepaymentSchedule(installments),
++        State(header.State, header.StateSince, header.DaysPastDue),
++        header.Version);
++
++    internal static Installment Installment(NpgsqlDataReader rs, Currency currency) => new(
++        rs.GetInt32(rs.GetOrdinal("number")),
++        rs.GetFieldValue<DateOnly>(rs.GetOrdinal("due_date")),
++        new Money(rs.GetDecimal(rs.GetOrdinal("principal_due")), currency),
++        new Money(rs.GetDecimal(rs.GetOrdinal("interest_due")), currency),
++        new Money(rs.GetDecimal(rs.GetOrdinal("principal_paid")), currency),
++        new Money(rs.GetDecimal(rs.GetOrdinal("interest_paid")), currency));
++
++    /// <summary>The column pads to four decimals; <c>12.0000</c> comes back as <c>12</c> (the scale is part of an <see cref="InterestRate"/>).</summary>
++    internal static decimal Rate(decimal stored) => stored / 1.000000000000000000000000000000000m;
++
++    internal static string StateName(LoanState state) => state.Match(
++        draft: _ => "DRAFT",
++        active: _ => "ACTIVE",
++        delinquent: _ => "DELINQUENT",
++        paidInFull: _ => "PAID_IN_FULL",
++        closed: _ => "CLOSED");
++
++    internal static DateOnly? StateSince(LoanState state) => state.Match<DateOnly?>(
++        draft: _ => null,
++        active: a => a.Since,
++        delinquent: d => d.Since,
++        paidInFull: p => p.On,
++        closed: c => c.On);
++
++    internal static int? DaysPastDue(LoanState state) => state is Delinquent d ? d.DaysPastDue : null;
++
++    internal static LoanState State(string name, DateOnly? since, int? daysPastDue) => name switch
++    {
++        "DRAFT" => new Draft(),
++        "ACTIVE" => new Active(since!.Value),
++        "DELINQUENT" => new Delinquent(since!.Value, daysPastDue!.Value),
++        "PAID_IN_FULL" => new PaidInFull(since!.Value),
++        "CLOSED" => new Closed(since!.Value),
++        _ => throw new InvalidOperationException("Unknown loan state " + name),
++    };
++
++    private static DateOnly? NullableDate(NpgsqlDataReader rs, string column)
++    {
++        int ordinal = rs.GetOrdinal(column);
++        return rs.IsDBNull(ordinal) ? null : rs.GetFieldValue<DateOnly>(ordinal);
++    }
++
++    private static int? NullableInt(NpgsqlDataReader rs, string column)
++    {
++        int ordinal = rs.GetOrdinal(column);
++        return rs.IsDBNull(ordinal) ? null : rs.GetInt32(ordinal);
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj
+new file mode 100644
+index 0000000..346a3e4
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj
+@@ -0,0 +1,15 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.LoanAdapterPersistence</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
++    <PackageReference Include="Npgsql" />
++    <PackageReference Include="dbup-postgresql" />
++    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
++    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
++  </ItemGroup>
++  <ItemGroup>
++    <InternalsVisibleTo Include="LoanServicing.LoanAdapterPersistence.Tests" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/OutboxWriter.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/OutboxWriter.cs
+new file mode 100644
+index 0000000..292ecce
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/OutboxWriter.cs
+@@ -0,0 +1,108 @@
++using System.Globalization;
++using System.Text.Encodings.Web;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanDomain.Event;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>
++/// Writes events into the <c>outbox</c> table (ADR-0020), in the caller's transaction; nothing reaches Kafka here.
++/// The row holds the event's <c>data</c> (the shape in <c>contracts/events/loan</c>) and its type, such as
++/// <c>loan.PaymentApplied.v1</c>; the envelope is built when the relay sends it.
++/// </summary>
++public sealed class OutboxWriter : ILoanEventPublisher
++{
++    internal const string AggregateType = "loan";
++
++    private const long TicksPerMicrosecond = 10;
++
++    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
++
++    private readonly LoanDatabase _db;
++    private readonly TimeProvider _clock;
++
++    public OutboxWriter(LoanDatabase db, TimeProvider clock)
++    {
++        _db = db;
++        _clock = clock;
++    }
++
++    /// <summary>Events of one save get timestamps 1 microsecond apart, so their order survives <c>ORDER BY occurred_at</c>.</summary>
++    public void Publish(IReadOnlyList<LoanEvent> events)
++    {
++        long ticks = _clock.GetUtcNow().UtcTicks;
++        var baseTime = new DateTimeOffset(ticks - ticks % TicksPerMicrosecond, TimeSpan.Zero);
++        for (int i = 0; i < events.Count; i++)
++        {
++            LoanEvent loanEvent = events[i];
++            _db.Sql("""
++                    INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
++                    VALUES (:id, :type, :aggregate, :eventType, :payload::jsonb, '{}'::jsonb, :occurredAt)
++                    """)
++                .Param("id", Guid.NewGuid())
++                .Param("type", AggregateType)
++                .Param("aggregate", loanEvent.LoanId.Value)
++                .Param("eventType", EventType(loanEvent))
++                .Param("payload", Data(loanEvent).ToJsonString(Json))
++                .Param("occurredAt", baseTime.AddTicks(i * TicksPerMicrosecond))
++                .Update();
++        }
++    }
++
++    internal static string EventType(LoanEvent loanEvent) => "loan." + loanEvent.GetType().Name + ".v1";
++
++    /// <summary>A test goes over all seven event types, because a new type is not caught by the compiler here.</summary>
++    private static JsonObject Data(LoanEvent loanEvent)
++    {
++        var data = new JsonObject { ["loanId"] = loanEvent.LoanId.ToString() };
++        switch (loanEvent)
++        {
++            case LoanOriginated e:
++                data["borrowerId"] = e.Borrower.Value.ToString();
++                data["principal"] = MoneyJson(e.Principal);
++                data["annualInterestRatePercent"] = Plain(e.Rate.AnnualPercent);
++                data["termMonths"] = e.Term.Months;
++                data["firstDueDate"] = Date(e.FirstDue);
++                break;
++            case LoanActivated e:
++                data["on"] = Date(e.On);
++                break;
++            case PaymentApplied e:
++                data["paymentId"] = e.PaymentId.Value.ToString();
++                data["applied"] = MoneyJson(e.Applied);
++                data["excess"] = MoneyJson(e.Excess);
++                data["on"] = Date(e.On);
++                break;
++            case LoanDelinquent e:
++                data["on"] = Date(e.On);
++                data["daysPastDue"] = e.DaysPastDue;
++                break;
++            case LoanCured e:
++                data["on"] = Date(e.On);
++                break;
++            case LoanPaidInFull e:
++                data["on"] = Date(e.On);
++                break;
++            case LoanClosed e:
++                data["on"] = Date(e.On);
++                break;
++            default:
++                throw new InvalidOperationException("No outbox mapping for " + loanEvent.GetType().Name);
++        }
++
++        return data;
++    }
++
++    private static JsonObject MoneyJson(Money money) => new()
++    {
++        ["amount"] = Plain(money.Amount),
++        ["currency"] = money.Currency.CurrencyCode,
++    };
++
++    private static string Plain(decimal value) => value.ToString(CultureInfo.InvariantCulture);
++
++    private static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/PersistenceAdapterExtensions.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/PersistenceAdapterExtensions.cs
+new file mode 100644
+index 0000000..44dff4f
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/PersistenceAdapterExtensions.cs
+@@ -0,0 +1,32 @@
++using LoanServicing.LoanApplication.Port.Out;
++using Microsoft.Extensions.DependencyInjection;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>Where the database is and how long an idempotency key lives.</summary>
++/// <param name="ConnectionString">An Npgsql connection string, without the user name and the password.</param>
++/// <param name="Username">The user name, or null when the connection string has it.</param>
++/// <param name="Password">The password, or null when the connection string has it.</param>
++/// <param name="IdempotencyTtl">How long a stored response is replayed (ADR-0015).</param>
++public sealed record PersistenceOptions(string ConnectionString, string? Username, string? Password, TimeSpan IdempotencyTtl)
++{
++    public override string ToString() => "PersistenceOptions[idempotencyTtl=" + IdempotencyTtl + "]";
++}
++
++/// <summary>Entry point for the host: <c>AddLoanPersistenceAdapter</c> gives the Npgsql adapters. The host registers <see cref="TimeProvider"/>.</summary>
++public static class PersistenceAdapterExtensions
++{
++    public static IServiceCollection AddLoanPersistenceAdapter(this IServiceCollection services, PersistenceOptions options)
++    {
++        ArgumentNullException.ThrowIfNull(options);
++        services.AddSingleton(_ => LoanDatabase.Create(options.ConnectionString, options.Username, options.Password));
++        services.AddSingleton<SchemaMigrator>();
++        services.AddSingleton<ILoanRepository>(p => new JdbcLoanRepository(p.GetRequiredService<LoanDatabase>()));
++        services.AddSingleton<ILoanEventPublisher>(p => new OutboxWriter(
++            p.GetRequiredService<LoanDatabase>(), p.GetRequiredService<TimeProvider>()));
++        services.AddSingleton<IOutboxStore>(p => new JdbcOutboxStore(p.GetRequiredService<LoanDatabase>()));
++        services.AddSingleton<IIdempotencyStore>(p => new JdbcIdempotencyStore(
++            p.GetRequiredService<LoanDatabase>(), p.GetRequiredService<TimeProvider>(), options.IdempotencyTtl));
++        return services;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterPersistence/SchemaMigrator.cs b/loan-service/src/LoanServicing.LoanAdapterPersistence/SchemaMigrator.cs
+new file mode 100644
+index 0000000..8dbd04e
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanAdapterPersistence/SchemaMigrator.cs
+@@ -0,0 +1,109 @@
++using System.Text.RegularExpressions;
++using DbUp;
++using DbUp.Engine;
++using DbUp.Engine.Output;
++using Microsoft.Extensions.Logging;
++using Npgsql;
++
++namespace LoanServicing.LoanAdapterPersistence;
++
++/// <summary>
++/// Applies the shared SQL migrations (ADR-0018), the work Flyway does in the Java service: files named
++/// <c>V&lt;n&gt;__*.sql</c> in version order, one transaction per script, no variable substitution, and a Postgres
++/// advisory lock so that two instances starting together do not migrate at once. The journal is DbUp's
++/// <c>schemaversions</c> table.
++/// </summary>
++public sealed partial class SchemaMigrator
++{
++    /// <summary>Held on a connection of its own while the scripts run.</summary>
++    private const long AdvisoryLockKey = 7_231_864_402_113L;
++
++    private readonly LoanDatabase _database;
++    private readonly ILogger<SchemaMigrator> _log;
++
++    public SchemaMigrator(LoanDatabase database, ILogger<SchemaMigrator> log)
++    {
++        _database = database;
++        _log = log;
++    }
++
++    /// <summary>Applies what is missing from <paramref name="folder"/>; returns the names of the scripts it ran.</summary>
++    public IReadOnlyList<string> Migrate(string folder)
++    {
++        if (!Directory.Exists(folder))
++        {
++            // Spring's Flyway only warns about a location that does not exist.
++            LogMissingFolder(folder);
++            return [];
++        }
++
++        List<SqlScript> scripts = Directory.EnumerateFiles(folder, "*.sql")
++            .Select(path => (Path: path, Match: ScriptName().Match(Path.GetFileName(path))))
++            .Where(file => file.Match.Success)
++            .OrderBy(file => long.Parse(file.Match.Groups["version"].Value, System.Globalization.CultureInfo.InvariantCulture))
++            .Select(file => new SqlScript(Path.GetFileName(file.Path), File.ReadAllText(file.Path)))
++            .ToList();
++
++        using var lockConnection = new NpgsqlConnection(_database.ConnectionString);
++        lockConnection.Open();
++        using (var acquire = new NpgsqlCommand("SELECT pg_advisory_lock(:key)", lockConnection))
++        {
++            acquire.Parameters.AddWithValue("key", AdvisoryLockKey);
++            acquire.ExecuteNonQuery();
++        }
++
++        try
++        {
++            UpgradeEngine engine = DeployChanges.To
++                .PostgresqlDatabase(_database.ConnectionString)
++                .WithScripts(scripts)
++                .WithTransactionPerScript()
++                .WithVariablesDisabled()
++                .LogTo(new LoggerUpgradeLog(_log))
++                .Build();
++            DatabaseUpgradeResult result = engine.PerformUpgrade();
++            if (!result.Successful)
++            {
++                throw new InvalidOperationException("Database migration failed", result.Error);
++            }
++
++            return result.Scripts.Select(script => script.Name).ToList();
++        }
++        finally
++        {
++            using var release = new NpgsqlCommand("SELECT pg_advisory_unlock(:key)", lockConnection);
++            release.Parameters.AddWithValue("key", AdvisoryLockKey);
++            release.ExecuteNonQuery();
++        }
++    }
++
++    [GeneratedRegex(@"^V(?<version>\d+)__.+\.sql$", RegexOptions.CultureInvariant)]
++    private static partial Regex ScriptName();
++
++    [LoggerMessage(Level = LogLevel.Warning, Message = "Skipping migrations: the folder {Folder} does not exist")]
++    private partial void LogMissingFolder(string folder);
++
++    private sealed class LoggerUpgradeLog : IUpgradeLog
++    {
++        private readonly ILogger _log;
++
++        internal LoggerUpgradeLog(ILogger log)
++        {
++            _log = log;
++        }
++
++#pragma warning disable CA2254 // DbUp passes finished format strings.
++        public void LogTrace(string format, params object[] args) => _log.LogTrace(format, args);
++
++        public void LogDebug(string format, params object[] args) => _log.LogDebug(format, args);
++
++        public void LogInformation(string format, params object[] args) => _log.LogInformation(format, args);
++
++        public void LogWarning(string format, params object[] args) => _log.LogWarning(format, args);
++
++        public void LogError(string format, params object[] args) => _log.LogError(format, args);
++
++        public void LogError(Exception ex, string format, params object[] args) => _log.LogError(ex, format, args);
++#pragma warning restore CA2254
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/DelinquencyRunsController.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/DelinquencyRunsController.cs
+index 00974bd..50e87d7 100644
+--- a/loan-service/src/LoanServicing.LoanAdapterWeb/DelinquencyRunsController.cs
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/DelinquencyRunsController.cs
+@@ -20,7 +20,7 @@ public sealed class DelinquencyRunsController : Dto.DelinquencyRunsControllerBas
+     public override Task<ActionResult<Dto.Loan>> RunDelinquencyEvaluation(string? idempotency_Key, Dto.DelinquencyRunRequest body)
+     {
+         LoanId id = LoanMapper.LoanId(body.LoanId!.Value);
+-        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run("delinquency-run", idempotency_Key, body, () =>
++        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run<Dto.Loan>("delinquency-run", idempotency_Key, body, () =>
+             new Reply(
+                 StatusCodes.Status202Accepted,
+                 LoanMapper.ToDto(_evaluateDelinquency.Execute(new IEvaluateDelinquency.Command(id))))));
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/IdempotentExecution.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/IdempotentExecution.cs
+index ec801f7..0190e9a 100644
+--- a/loan-service/src/LoanServicing.LoanAdapterWeb/IdempotentExecution.cs
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/IdempotentExecution.cs
+@@ -1,5 +1,6 @@
+ using System.Security.Cryptography;
+ using System.Text;
++using System.Text.Json;
+ using LoanServicing.LoanApplication.Port.Out;
+ using Microsoft.AspNetCore.Mvc;
+ 
+@@ -26,7 +27,8 @@ public sealed class IdempotentExecution
+     /// <param name="clientKey">The <c>Idempotency-Key</c> header, or null when the client sent none.</param>
+     /// <param name="request">The request body (or null); its JSON is hashed, so white space does not matter.</param>
+     /// <param name="action">Runs the use case; called at most once per key.</param>
+-    internal ActionResult Run(string scope, string? clientKey, object? request, Func<Reply> action)
++    /// <typeparam name="T">The response DTO. A stored body is read back into it and written again, as the Java service does.</typeparam>
++    internal ActionResult Run<T>(string scope, string? clientKey, object? request, Func<Reply> action)
+     {
+         if (clientKey is null)
+         {
+@@ -46,7 +48,22 @@ public sealed class IdempotentExecution
+             throw new IdempotencyConflict(clientKey);
+         }
+ 
+-        return new JsonBodyResult(stored.Status, stored.Location, stored.Body);
++        return Replay<T>(stored);
++    }
++
++    /// <summary>
++    /// A stored body goes through the response DTO, because the table keeps it as <c>jsonb</c>, which does not keep the
++    /// order of the members.
++    /// </summary>
++    private static JsonBodyResult Replay<T>(IIdempotencyStore.StoredResponse stored)
++    {
++        T? body = JsonSerializer.Deserialize<T>(stored.Body, WebJson.Options);
++        if (body is null)
++        {
++            throw new InvalidOperationException("Stored response cannot be read");
++        }
++
++        return new JsonBodyResult(stored.Status, stored.Location, WebJson.Serialize(body));
+     }
+ 
+     private static string Sha256(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/LoansController.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/LoansController.cs
+index 725cadf..894f838 100644
+--- a/loan-service/src/LoanServicing.LoanAdapterWeb/LoansController.cs
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/LoansController.cs
+@@ -27,7 +27,7 @@ public sealed class LoansController : Dto.LoansControllerBase
+     {
+         // The command is mapped first: a request the domain refuses is not stored under the key.
+         IOriginateLoan.Command command = LoanMapper.ToCommand(body);
+-        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run("originate", idempotency_Key, body, () =>
++        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run<Dto.Loan>("originate", idempotency_Key, body, () =>
+         {
+             Loan loan = _originateLoan.Execute(command);
+             return new Reply(StatusCodes.Status201Created, LoanMapper.ToDto(loan), "/v1/loans/" + loan.Id);
+@@ -49,14 +49,14 @@ public sealed class LoansController : Dto.LoansControllerBase
+     public override Task<ActionResult<Dto.Loan>> ActivateLoan(Guid loanId, string? idempotency_Key)
+     {
+         LoanId id = LoanMapper.LoanId(loanId);
+-        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run("activate:" + id, idempotency_Key, null, () =>
++        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run<Dto.Loan>("activate:" + id, idempotency_Key, null, () =>
+             new Reply(StatusCodes.Status200OK, LoanMapper.ToDto(_activateLoan.Execute(new IActivateLoan.Command(id))))));
+     }
+ 
+     public override Task<ActionResult<Dto.Loan>> CloseLoan(Guid loanId, string? idempotency_Key)
+     {
+         LoanId id = LoanMapper.LoanId(loanId);
+-        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run("close:" + id, idempotency_Key, null, () =>
++        return Task.FromResult<ActionResult<Dto.Loan>>(_idempotent.Run<Dto.Loan>("close:" + id, idempotency_Key, null, () =>
+             new Reply(StatusCodes.Status200OK, LoanMapper.ToDto(_closeLoan.Execute(new ICloseLoan.Command(id))))));
+     }
+ }
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/PaymentsController.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/PaymentsController.cs
+index b82f737..6ab60b0 100644
+--- a/loan-service/src/LoanServicing.LoanAdapterWeb/PaymentsController.cs
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/PaymentsController.cs
+@@ -21,7 +21,7 @@ public sealed class PaymentsController : Dto.PaymentsControllerBase
+     {
+         LoanId id = LoanMapper.LoanId(loanId);
+         Money amount = LoanMapper.ToMoney(body.Amount!);
+-        return Task.FromResult<ActionResult<Dto.PaymentResult>>(_idempotent.Run("payment:" + id, idempotency_Key, body, () =>
++        return Task.FromResult<ActionResult<Dto.PaymentResult>>(_idempotent.Run<Dto.PaymentResult>("payment:" + id, idempotency_Key, body, () =>
+             new Reply(
+                 StatusCodes.Status200OK,
+                 LoanMapper.ToDto(_applyPayment.Execute(new IApplyPayment.Command(id, PaymentId.NewId(), amount))))));
+diff --git a/loan-service/src/LoanServicing.LoanAdapterWeb/ProblemDetailsAdvice.cs b/loan-service/src/LoanServicing.LoanAdapterWeb/ProblemDetailsAdvice.cs
+index 1e574d2..36c84a4 100644
+--- a/loan-service/src/LoanServicing.LoanAdapterWeb/ProblemDetailsAdvice.cs
++++ b/loan-service/src/LoanServicing.LoanAdapterWeb/ProblemDetailsAdvice.cs
+@@ -1,3 +1,4 @@
++using LoanServicing.LoanApplication.Error;
+ using LoanServicing.LoanDomain.Error;
+ using Microsoft.AspNetCore.Mvc.Filters;
+ using Microsoft.Extensions.Logging;
+@@ -33,6 +34,8 @@ public sealed class ProblemDetailsAdvice : IExceptionFilter
+             illegalTransition: x => Problem.Of(409, "illegal-transition", x.Code, x.Message),
+             currencyMismatch: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message),
+             invalidAmount: x => Problem.Of(422, "unprocessable-amount", x.Code, x.Message)),
++        // ADR-0019: the request was valid but lost a race; the client may retry. Not a DomainException (ADR-0007).
++        ConcurrentModification => Problem.Of(409, "concurrent-modification", "concurrent-modification", e.Message),
+         IdempotencyConflict conflict => Problem.Of(422, "idempotency-conflict", "idempotency-conflict", conflict.Message),
+         // A missing argument is a bug (a NullPointerException in Java), not bad input.
+         ArgumentNullException => Unexpected(e),
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Error/ConcurrentModification.cs b/loan-service/src/LoanServicing.LoanApplication/Error/ConcurrentModification.cs
+new file mode 100644
+index 0000000..b6227e8
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Error/ConcurrentModification.cs
+@@ -0,0 +1,14 @@
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanApplication.Error;
++
++/// <summary>
++/// The loan was changed by someone else since it was loaded (ADR-0019). Not a domain error: the request was valid,
++/// so it is retried or answered with 409 rather than rejected (ADR-0007).
++/// </summary>
++public sealed class ConcurrentModification : Exception
++{
++    public ConcurrentModification(LoanId id) : base("Loan " + id + " was modified concurrently")
++    {
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanApplication/Port/Out/IOutboxStore.cs b/loan-service/src/LoanServicing.LoanApplication/Port/Out/IOutboxStore.cs
+new file mode 100644
+index 0000000..a75e622
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanApplication/Port/Out/IOutboxStore.cs
+@@ -0,0 +1,35 @@
++namespace LoanServicing.LoanApplication.Port.Out;
++
++/// <summary>
++/// The relay's view of the transactional outbox (ADR-0020), so the messaging adapter needs no database access.
++/// Rows are written by <see cref="ILoanEventPublisher"/>, never through this port.
++/// </summary>
++public interface IOutboxStore
++{
++    /// <summary>
++    /// Locks up to <paramref name="limit"/> unpublished messages (skipping rows another relay holds), hands them to
++    /// <paramref name="handler"/> in order and commits what the handler reported. If the handler throws, nothing is
++    /// committed. A loan's message is never offered while an earlier unpublished message of that loan is held
++    /// elsewhere, so replicas cannot overtake each other.
++    /// </summary>
++    void RelayBatch(int limit, BatchHandler handler);
++
++    /// <summary>Deletes messages published before <paramref name="cutoff"/>; returns how many.</summary>
++    int DeletePublishedBefore(DateTimeOffset cutoff);
++
++    delegate void BatchHandler(IReadOnlyList<OutboxMessage> messages, IOutcomes outcomes);
++
++    interface IOutcomes
++    {
++        void Published(Guid messageId);
++
++        /// <summary>Counts one more failed attempt.</summary>
++        void Failed(Guid messageId);
++    }
++
++    /// <summary>
++    /// <c>Payload</c> is the event's <c>data</c> as JSON; <c>EventType</c> looks like <c>loan.PaymentApplied.v1</c>.
++    /// </summary>
++    sealed record OutboxMessage(Guid Id, string AggregateType, Guid AggregateId, string EventType, string Payload,
++        DateTimeOffset OccurredAt, int Attempts);
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/DatabaseHealthCheck.cs b/loan-service/src/LoanServicing.LoanBootstrap/DatabaseHealthCheck.cs
+new file mode 100644
+index 0000000..0b99b80
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/DatabaseHealthCheck.cs
+@@ -0,0 +1,18 @@
++using LoanServicing.LoanAdapterPersistence;
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>The <c>db</c> component of <c>/health</c>, which Spring Boot Actuator adds when there is a JDBC data source.</summary>
++internal sealed class DatabaseHealthCheck : IHealthCheck
++{
++    private readonly LoanDatabase _database;
++
++    public DatabaseHealthCheck(LoanDatabase database)
++    {
++        _database = database;
++    }
++
++    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
++        Task.FromResult(_database.Ping() ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy("Database is not reachable"));
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/DatabaseUrl.cs b/loan-service/src/LoanServicing.LoanBootstrap/DatabaseUrl.cs
+new file mode 100644
+index 0000000..ff1c1b1
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/DatabaseUrl.cs
+@@ -0,0 +1,206 @@
++using System.Globalization;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>
++/// Translates the runtime contract's <c>DATABASE_URL</c> (<c>postgres://user:password@host:5432/db</c>) into the
++/// <c>Datasource</c> settings (ADR-0016): <c>ConnectionString</c> (an Npgsql connection string without credentials),
++/// <c>Username</c> and <c>Password</c>. Without the variable nothing changes, so local runs and tests use the defaults of
++/// <see cref="LoanServiceSettings"/>. A URL without user info leaves the default credentials alone.
++/// </summary>
++public static class DatabaseUrl
++{
++    public const string Variable = "DATABASE_URL";
++    public const string ConnectionStringKey = "Datasource:ConnectionString";
++    public const string UsernameKey = "Datasource:Username";
++    public const string PasswordKey = "Datasource:Password";
++
++    private const int DefaultPort = 5432;
++
++    /// <summary>
++    /// JDBC URL parameters that Npgsql has a setting for. Others are ignored, as Npgsql has nothing to map them to.
++    /// </summary>
++    private static readonly Dictionary<string, string> Parameters = new(StringComparer.OrdinalIgnoreCase)
++    {
++        ["sslmode"] = "SSL Mode",
++        ["sslrootcert"] = "Root Certificate",
++        ["sslcert"] = "SSL Certificate",
++        ["sslkey"] = "SSL Key",
++        ["sslpassword"] = "SSL Password",
++        ["applicationname"] = "Application Name",
++        ["application_name"] = "Application Name",
++        ["connecttimeout"] = "Timeout",
++        ["connect_timeout"] = "Timeout",
++        ["currentschema"] = "Search Path",
++        ["search_path"] = "Search Path",
++        ["targetservertype"] = "Target Session Attributes",
++        ["target_session_attributes"] = "Target Session Attributes",
++    };
++
++    private static readonly Dictionary<string, string> SslModes = new(StringComparer.OrdinalIgnoreCase)
++    {
++        ["disable"] = "Disable",
++        ["allow"] = "Allow",
++        ["prefer"] = "Prefer",
++        ["require"] = "Require",
++        ["verify-ca"] = "VerifyCA",
++        ["verify-full"] = "VerifyFull",
++    };
++
++    /// <summary>Adds the translated settings to <paramref name="configuration"/> when <c>DATABASE_URL</c> is set and not blank.</summary>
++    public static void Apply(ConfigurationManager configuration)
++    {
++        string? url = configuration[Variable];
++        if (string.IsNullOrWhiteSpace(url))
++        {
++            return;
++        }
++
++        configuration.AddInMemoryCollection(Translate(url.Trim()));
++    }
++
++    /// <summary>Never put the URL in an error message: it contains the password.</summary>
++    public static Dictionary<string, string?> Translate(string databaseUrl)
++    {
++        ArgumentNullException.ThrowIfNull(databaseUrl);
++        const string Separator = "://";
++        int schemeEnd = databaseUrl.IndexOf(Separator, StringComparison.Ordinal);
++        if (schemeEnd <= 0 || databaseUrl.Any(char.IsWhiteSpace))
++        {
++            throw new ArgumentException(Variable + " is not a valid URI");
++        }
++
++        string scheme = databaseUrl[..schemeEnd];
++        if (scheme is not ("postgres" or "postgresql"))
++        {
++            throw new ArgumentException(Variable + " must start with postgres:// or postgresql://");
++        }
++
++        string rest = databaseUrl[(schemeEnd + Separator.Length)..];
++        int fragment = rest.IndexOf('#', StringComparison.Ordinal);
++        if (fragment >= 0)
++        {
++            rest = rest[..fragment];
++        }
++
++        int queryStart = rest.IndexOf('?', StringComparison.Ordinal);
++        string query = queryStart < 0 ? string.Empty : rest[(queryStart + 1)..];
++        string beforeQuery = queryStart < 0 ? rest : rest[..queryStart];
++        int pathStart = beforeQuery.IndexOf('/', StringComparison.Ordinal);
++        string authority = pathStart < 0 ? beforeQuery : beforeQuery[..pathStart];
++        string path = pathStart < 0 ? string.Empty : beforeQuery[pathStart..];
++
++        string? userInfo = null;
++        int at = authority.LastIndexOf('@');
++        if (at >= 0)
++        {
++            userInfo = authority[..at];
++            authority = authority[(at + 1)..];
++        }
++
++        (string host, int port) = HostAndPort(authority);
++        if (host.Length == 0 || path.Length < 2)
++        {
++            throw new ArgumentException(Variable + " must name a host and a database");
++        }
++
++        var connection = new List<string>
++        {
++            Setting("Host", host),
++            Setting("Port", port.ToString(CultureInfo.InvariantCulture)),
++            Setting("Database", Decode(path[1..])),
++        };
++        connection.AddRange(QuerySettings(query));
++
++        var properties = new Dictionary<string, string?> { [ConnectionStringKey] = string.Join(';', connection) };
++        if (userInfo is not null)
++        {
++            int colon = userInfo.IndexOf(':', StringComparison.Ordinal);
++            properties[UsernameKey] = Decode(colon < 0 ? userInfo : userInfo[..colon]);
++            if (colon >= 0)
++            {
++                properties[PasswordKey] = Decode(userInfo[(colon + 1)..]);
++            }
++        }
++
++        return properties;
++    }
++
++    private static (string Host, int Port) HostAndPort(string authority)
++    {
++        string host = authority;
++        string? port = null;
++        if (authority.StartsWith('['))
++        {
++            int close = authority.IndexOf(']', StringComparison.Ordinal);
++            if (close < 0)
++            {
++                throw new ArgumentException(Variable + " is not a valid URI");
++            }
++
++            host = authority[1..close];
++            string after = authority[(close + 1)..];
++            if (after.Length > 0)
++            {
++                port = after.StartsWith(':') ? after[1..] : throw new ArgumentException(Variable + " is not a valid URI");
++            }
++        }
++        else
++        {
++            int colon = authority.LastIndexOf(':');
++            if (colon >= 0)
++            {
++                host = authority[..colon];
++                port = authority[(colon + 1)..];
++            }
++        }
++
++        if (string.IsNullOrEmpty(port))
++        {
++            return (Decode(host), DefaultPort);
++        }
++
++        if (!int.TryParse(port, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number is < 1 or > 65535)
++        {
++            throw new ArgumentException(Variable + " has an invalid port");
++        }
++
++        return (Decode(host), number);
++    }
++
++    private static IEnumerable<string> QuerySettings(string query)
++    {
++        foreach (string pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
++        {
++            int equals = pair.IndexOf('=', StringComparison.Ordinal);
++            string name = Decode(equals < 0 ? pair : pair[..equals]);
++            string value = equals < 0 ? string.Empty : Decode(pair[(equals + 1)..]);
++            if (!Parameters.TryGetValue(name, out string? setting))
++            {
++                continue;
++            }
++
++            if (setting == "SSL Mode")
++            {
++                if (SslModes.TryGetValue(value, out string? mode))
++                {
++                    yield return Setting(setting, mode);
++                }
++
++                continue;
++            }
++
++            yield return Setting(setting, value);
++        }
++    }
++
++    /// <summary>One <c>Name=value</c> pair; a value with a quote or a semicolon is quoted, as Npgsql wants it.</summary>
++    private static string Setting(string name, string value)
++    {
++        bool plain = value.Length > 0 && value.IndexOfAny([';', '"', '\'', '=', ' ']) < 0;
++        return name + "=" + (plain ? value : "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"");
++    }
++
++    /// <summary>Percent-decoding only: a literal '+' in a password stays a '+'.</summary>
++    private static string Decode(string raw) => Uri.UnescapeDataString(raw);
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceApplication.cs b/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceApplication.cs
+index d8bd52e..62279c7 100644
+--- a/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceApplication.cs
++++ b/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceApplication.cs
+@@ -21,8 +21,11 @@ public sealed class LoanServiceApplication
+         // Runtime contract (ADR-0016): the HTTP port is PORT, 8080 when it is not set.
+         builder.WebHost.UseUrls("http://*:" + ListenPort.Resolve(builder.Configuration["PORT"]).ToString(CultureInfo.InvariantCulture));
+         builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+-        builder.Services.AddLoanUseCases();
++        // Runtime contract (ADR-0016): DATABASE_URL becomes the datasource settings.
++        DatabaseUrl.Apply(builder.Configuration);
++        builder.Services.AddLoanUseCases(LoanServiceSettings.From(builder.Configuration));
+         builder.Services.AddHealthChecks()
++            .AddCheck<DatabaseHealthCheck>("db")
+             .AddCheck("liveness", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), [HealthEndpoints.Live])
+             .AddCheck("readiness", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), [HealthEndpoints.Ready]);
+ 
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceSettings.cs b/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceSettings.cs
+new file mode 100644
+index 0000000..14b74a3
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/LoanServiceSettings.cs
+@@ -0,0 +1,154 @@
++using System.Globalization;
++using System.Text.RegularExpressions;
++using System.Xml;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>
++/// The settings of the service. The defaults live in code, because <c>appsettings.json</c> is not found when the service
++/// starts from the workspace root. A setting is read under the name the Java service uses (<c>loan.messaging.enabled</c>),
++/// as a configuration key (<c>loan:messaging:enabled</c>) and as an environment variable (<c>LOAN_MESSAGING_ENABLED</c>).
++/// </summary>
++public sealed partial record LoanServiceSettings
++{
++    /// <summary>ADR-0015: keys expire after 24 hours.</summary>
++    public static readonly TimeSpan DefaultIdempotencyTtl = TimeSpan.FromHours(24);
++
++    public const string MessagingEnabledName = "loan.messaging.enabled";
++    public const string RelayIntervalName = "loan.outbox.relay.interval";
++    public const string JanitorIntervalName = "loan.outbox.janitor.interval";
++    public const string IdempotencyTtlName = "loan.idempotency.ttl";
++    public const string MigrationsEnabledName = "spring.flyway.enabled";
++    public const string MigrationsLocationName = "spring.flyway.locations";
++    public const string KafkaBootstrapServersName = "KAFKA_BOOTSTRAP_SERVERS";
++
++    /// <summary>Local defaults match <c>infra/docker/compose.yaml</c>; <c>DATABASE_URL</c> overrides them.</summary>
++    public const string DefaultConnectionString = "Host=localhost;Port=5432;Database=loans";
++
++    public const string DefaultUsername = "loan";
++    public const string DefaultPassword = "loan";
++    public const string DefaultMigrationsLocation = "filesystem:infra/docker/db/migrations/loan";
++    public const string DefaultKafkaBootstrapServers = "localhost:9092";
++
++    public bool MessagingEnabled { get; init; } = true;
++
++    public TimeSpan RelayInterval { get; init; } = TimeSpan.FromMilliseconds(500);
++
++    public TimeSpan JanitorInterval { get; init; } = TimeSpan.FromHours(1);
++
++    public TimeSpan IdempotencyTtl { get; init; } = DefaultIdempotencyTtl;
++
++    public bool MigrationsEnabled { get; init; } = true;
++
++    /// <summary>A folder, with or without Spring's <c>filesystem:</c> prefix; relative to the working directory.</summary>
++    public string MigrationsLocation { get; init; } = DefaultMigrationsLocation;
++
++    public string ConnectionString { get; init; } = DefaultConnectionString;
++
++    public string Username { get; init; } = DefaultUsername;
++
++    public string Password { get; init; } = DefaultPassword;
++
++    public string KafkaBootstrapServers { get; init; } = DefaultKafkaBootstrapServers;
++
++    /// <summary>The folder of <see cref="MigrationsLocation"/>.</summary>
++    public string MigrationsFolder => MigrationsLocation.StartsWith("filesystem:", StringComparison.Ordinal)
++        ? MigrationsLocation["filesystem:".Length..]
++        : MigrationsLocation;
++
++    public override string ToString() => "LoanServiceSettings[messaging=" + MessagingEnabled + ", migrations=" + MigrationsEnabled + "]";
++
++    public static LoanServiceSettings From(IConfiguration configuration)
++    {
++        ArgumentNullException.ThrowIfNull(configuration);
++        var defaults = new LoanServiceSettings();
++        return new LoanServiceSettings
++        {
++            MessagingEnabled = Flag(configuration, MessagingEnabledName, defaults.MessagingEnabled),
++            RelayInterval = Duration(configuration, RelayIntervalName, defaults.RelayInterval),
++            JanitorInterval = Duration(configuration, JanitorIntervalName, defaults.JanitorInterval),
++            IdempotencyTtl = Duration(configuration, IdempotencyTtlName, defaults.IdempotencyTtl),
++            MigrationsEnabled = Flag(configuration, MigrationsEnabledName, defaults.MigrationsEnabled),
++            MigrationsLocation = Text(configuration, MigrationsLocationName) ?? defaults.MigrationsLocation,
++            ConnectionString = Value(configuration, DatabaseUrl.ConnectionStringKey) ?? defaults.ConnectionString,
++            Username = Value(configuration, DatabaseUrl.UsernameKey) ?? defaults.Username,
++            Password = Value(configuration, DatabaseUrl.PasswordKey) ?? defaults.Password,
++            KafkaBootstrapServers = Text(configuration, KafkaBootstrapServersName) ?? defaults.KafkaBootstrapServers,
++        };
++    }
++
++    /// <summary>Reads <c>1h</c>, <c>500ms</c>, a bare number of milliseconds, or an ISO-8601 duration such as <c>PT0.5S</c>.</summary>
++    public static TimeSpan ParseDuration(string name, string text)
++    {
++        string trimmed = text.Trim();
++        TimeSpan? parsed = null;
++        if (trimmed.StartsWith('P') || trimmed.StartsWith('p'))
++        {
++            try
++            {
++                parsed = XmlConvert.ToTimeSpan(trimmed.ToUpperInvariant());
++            }
++            catch (FormatException)
++            {
++                parsed = null;
++            }
++        }
++        else if (SimpleDuration().Match(trimmed) is { Success: true } match)
++        {
++            double amount = double.Parse(match.Groups["amount"].Value, CultureInfo.InvariantCulture);
++            parsed = match.Groups["unit"].Value.ToLowerInvariant() switch
++            {
++                "ns" => TimeSpan.FromTicks((long)(amount / 100)),
++                "us" => TimeSpan.FromTicks((long)(amount * 10)),
++                "" or "ms" => TimeSpan.FromMilliseconds(amount),
++                "s" => TimeSpan.FromSeconds(amount),
++                "m" => TimeSpan.FromMinutes(amount),
++                "h" => TimeSpan.FromHours(amount),
++                _ => TimeSpan.FromDays(amount),
++            };
++        }
++
++        if (parsed is not { } duration || duration <= TimeSpan.Zero)
++        {
++            throw new ArgumentException(name + " must be a positive duration such as PT0.5S or 500ms");
++        }
++
++        return duration;
++    }
++
++    [GeneratedRegex(@"^(?<amount>\d+)(?<unit>ns|us|ms|s|m|h|d)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
++    private static partial Regex SimpleDuration();
++
++    /// <summary>The value under the Java name, its configuration key form or its environment form.</summary>
++    private static string? Text(IConfiguration configuration, string javaName)
++    {
++        foreach (string key in new[] { javaName, javaName.Replace('.', ':'), javaName.Replace('.', '_').ToUpperInvariant() })
++        {
++            string? value = Value(configuration, key);
++            if (value is not null)
++            {
++                return value;
++            }
++        }
++
++        return null;
++    }
++
++    private static string? Value(IConfiguration configuration, string key)
++    {
++        string? value = configuration[key];
++        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
++    }
++
++    private static bool Flag(IConfiguration configuration, string name, bool fallback) =>
++        Text(configuration, name) switch
++        {
++            null => fallback,
++            { } text when text.Equals("true", StringComparison.OrdinalIgnoreCase) => true,
++            { } text when text.Equals("false", StringComparison.OrdinalIgnoreCase) => false,
++            _ => throw new ArgumentException(name + " must be true or false"),
++        };
++
++    private static TimeSpan Duration(IConfiguration configuration, string name, TimeSpan fallback) =>
++        Text(configuration, name) is { } text ? ParseDuration(name, text) : fallback;
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj b/loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj
+index 9370083..160d098 100644
+--- a/loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj
++++ b/loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj
+@@ -9,5 +9,7 @@
+   </ItemGroup>
+   <ItemGroup>
+     <ProjectReference Include="../LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
++    <ProjectReference Include="../LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
++    <ProjectReference Include="../LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
+   </ItemGroup>
+ </Project>
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryLoanRepository.cs b/loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryLoanRepository.cs
+deleted file mode 100644
+index 2018475..0000000
+--- a/loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryLoanRepository.cs
++++ /dev/null
+@@ -1,18 +0,0 @@
+-using System.Collections.Concurrent;
+-using LoanServicing.LoanApplication.Port.Out;
+-using LoanServicing.LoanDomain.Model;
+-
+-namespace LoanServicing.LoanBootstrap.Memory;
+-
+-/// <summary>Thread-safe; stores and returns copies, so callers never share a mutable aggregate. Replaced by SQL in P5.</summary>
+-public sealed class InMemoryLoanRepository : ILoanRepository
+-{
+-    private readonly ConcurrentDictionary<LoanId, Loan> _stored = new();
+-
+-    public Loan? FindById(LoanId id) => _stored.TryGetValue(id, out Loan? loan) ? Copy(loan) : null;
+-
+-    public void Save(Loan loan) => _stored[loan.Id] = Copy(loan);
+-
+-    private static Loan Copy(Loan loan) =>
+-        Loan.Restore(loan.Id, loan.Borrower, loan.Principal, loan.Rate, loan.Term, loan.Schedule, loan.State, loan.Version);
+-}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/Memory/LoggingEventPublisher.cs b/loan-service/src/LoanServicing.LoanBootstrap/Memory/LoggingEventPublisher.cs
+deleted file mode 100644
+index 3748702..0000000
+--- a/loan-service/src/LoanServicing.LoanBootstrap/Memory/LoggingEventPublisher.cs
++++ /dev/null
+@@ -1,26 +0,0 @@
+-using LoanServicing.LoanApplication.Port.Out;
+-using LoanServicing.LoanDomain.Event;
+-
+-namespace LoanServicing.LoanBootstrap.Memory;
+-
+-/// <summary>Logs events; the outbox and the broker arrive in P5.</summary>
+-public sealed partial class LoggingEventPublisher : ILoanEventPublisher
+-{
+-    private readonly ILogger<LoggingEventPublisher> _log;
+-
+-    public LoggingEventPublisher(ILogger<LoggingEventPublisher> log)
+-    {
+-        _log = log;
+-    }
+-
+-    public void Publish(IReadOnlyList<LoanEvent> events)
+-    {
+-        foreach (LoanEvent loanEvent in events)
+-        {
+-            LogEvent(loanEvent);
+-        }
+-    }
+-
+-    [LoggerMessage(Level = LogLevel.Information, Message = "Loan event: {Event}")]
+-    private partial void LogEvent(LoanEvent @event);
+-}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/SchemaMigrationService.cs b/loan-service/src/LoanServicing.LoanBootstrap/SchemaMigrationService.cs
+new file mode 100644
+index 0000000..8319949
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/SchemaMigrationService.cs
+@@ -0,0 +1,32 @@
++using LoanServicing.LoanAdapterPersistence;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>
++/// Flyway at start-up (ADR-0018): applies the shared migrations before anything else starts. It is the first hosted
++/// service, so the migrations are done before the relay and Kestrel start. Deployed environments run the migrations as a
++/// separate job and set <c>spring.flyway.enabled=false</c>.
++/// </summary>
++internal sealed class SchemaMigrationService : IHostedService
++{
++    private readonly SchemaMigrator _migrator;
++    private readonly LoanServiceSettings _settings;
++
++    public SchemaMigrationService(SchemaMigrator migrator, LoanServiceSettings settings)
++    {
++        _migrator = migrator;
++        _settings = settings;
++    }
++
++    public Task StartAsync(CancellationToken cancellationToken)
++    {
++        if (_settings.MigrationsEnabled)
++        {
++            _migrator.Migrate(_settings.MigrationsFolder);
++        }
++
++        return Task.CompletedTask;
++    }
++
++    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/TransactionBoundary.cs b/loan-service/src/LoanServicing.LoanBootstrap/TransactionBoundary.cs
+new file mode 100644
+index 0000000..26a6f4c
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/TransactionBoundary.cs
+@@ -0,0 +1,20 @@
++using LoanServicing.LoanAdapterPersistence;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>
++/// Runs one use case in one database transaction, so the use-case services stay free of framework code (ADR-0012). The
++/// loan save and the outbox insert of ADR-0020 commit or roll back together here. It joins a transaction that is already
++/// open, such as the idempotency store's, so the stored response shares the fate of the use case.
++/// </summary>
++public sealed class TransactionBoundary
++{
++    private readonly LoanDatabase _database;
++
++    public TransactionBoundary(LoanDatabase database)
++    {
++        _database = database;
++    }
++
++    public T Required<T>(Func<T> work) => _database.Required(work);
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/TransactionalUseCases.cs b/loan-service/src/LoanServicing.LoanBootstrap/TransactionalUseCases.cs
+new file mode 100644
+index 0000000..e44f4bd
+--- /dev/null
++++ b/loan-service/src/LoanServicing.LoanBootstrap/TransactionalUseCases.cs
+@@ -0,0 +1,37 @@
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanBootstrap;
++
++// Six small decorators: a C# lambda cannot implement an interface, so each use case gets a class that runs the real
++// service inside the TransactionBoundary (the Java configuration used a lambda per port).
++
++internal sealed class TransactionalOriginateLoan(IOriginateLoan inner, TransactionBoundary tx) : IOriginateLoan
++{
++    public Loan Execute(IOriginateLoan.Command command) => tx.Required(() => inner.Execute(command));
++}
++
++internal sealed class TransactionalGetLoan(IGetLoan inner, TransactionBoundary tx) : IGetLoan
++{
++    public Loan Execute(IGetLoan.Command command) => tx.Required(() => inner.Execute(command));
++}
++
++internal sealed class TransactionalActivateLoan(IActivateLoan inner, TransactionBoundary tx) : IActivateLoan
++{
++    public Loan Execute(IActivateLoan.Command command) => tx.Required(() => inner.Execute(command));
++}
++
++internal sealed class TransactionalCloseLoan(ICloseLoan inner, TransactionBoundary tx) : ICloseLoan
++{
++    public Loan Execute(ICloseLoan.Command command) => tx.Required(() => inner.Execute(command));
++}
++
++internal sealed class TransactionalApplyPayment(IApplyPayment inner, TransactionBoundary tx) : IApplyPayment
++{
++    public PaymentApplication Execute(IApplyPayment.Command command) => tx.Required(() => inner.Execute(command));
++}
++
++internal sealed class TransactionalEvaluateDelinquency(IEvaluateDelinquency inner, TransactionBoundary tx) : IEvaluateDelinquency
++{
++    public Loan Execute(IEvaluateDelinquency.Command command) => tx.Required(() => inner.Execute(command));
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/UseCaseConfiguration.cs b/loan-service/src/LoanServicing.LoanBootstrap/UseCaseConfiguration.cs
+index 990b1fc..a9b53c5 100644
+--- a/loan-service/src/LoanServicing.LoanBootstrap/UseCaseConfiguration.cs
++++ b/loan-service/src/LoanServicing.LoanBootstrap/UseCaseConfiguration.cs
+@@ -1,40 +1,59 @@
+-using LoanServicing.LoanAdapterWeb;
+-using LoanServicing.LoanApplication.Port.In;
+-using LoanServicing.LoanApplication.Port.Out;
+-using LoanServicing.LoanApplication.Service;
+-using LoanServicing.LoanBootstrap.Memory;
+-using LoanServicing.LoanDomain.Service;
+-
+-namespace LoanServicing.LoanBootstrap;
+-
+-/// <summary>Wires the framework-free use-case services and, until P5, the in-memory adapters.</summary>
+-public static class UseCaseConfiguration
+-{
+-    /// <summary>ADR-0015: keys expire after 24 hours.</summary>
+-    internal static readonly TimeSpan IdempotencyTtl = TimeSpan.FromHours(24);
+-
+-    public static IServiceCollection AddLoanUseCases(this IServiceCollection services)
+-    {
+-        services.AddLoanWebAdapter();
+-        services.AddSingleton<TimeProvider, UtcClock>();
+-        services.AddSingleton(DelinquencyPolicy.Standard());
+-        services.AddSingleton<ILoanRepository, InMemoryLoanRepository>();
+-        services.AddSingleton<ILoanEventPublisher, LoggingEventPublisher>();
+-        services.AddSingleton<IExchangeRates, NoExchangeRates>();
+-        services.AddSingleton<IIdempotencyStore>(provider => new InMemoryIdempotencyStore(provider.GetRequiredService<TimeProvider>(), IdempotencyTtl));
+-        services.AddSingleton<IOriginateLoan>(p => new OriginateLoanService(
+-            p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>()));
+-        services.AddSingleton<IGetLoan>(p => new GetLoanService(p.GetRequiredService<ILoanRepository>()));
+-        services.AddSingleton<IActivateLoan>(p => new ActivateLoanService(
+-            p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(), p.GetRequiredService<TimeProvider>()));
+-        services.AddSingleton<ICloseLoan>(p => new CloseLoanService(
+-            p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(), p.GetRequiredService<TimeProvider>()));
+-        services.AddSingleton<IApplyPayment>(p => new ApplyPaymentService(
+-            p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
+-            p.GetRequiredService<IExchangeRates>(), p.GetRequiredService<TimeProvider>()));
+-        services.AddSingleton<IEvaluateDelinquency>(p => new EvaluateDelinquencyService(
+-            p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
+-            p.GetRequiredService<TimeProvider>(), p.GetRequiredService<DelinquencyPolicy>()));
+-        return services;
+-    }
+-}
++using LoanServicing.LoanAdapterMessaging;
++using LoanServicing.LoanAdapterPersistence;
++using LoanServicing.LoanAdapterWeb;
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanApplication.Port.Out;
++using LoanServicing.LoanApplication.Service;
++using LoanServicing.LoanBootstrap.Memory;
++using LoanServicing.LoanDomain.Service;
++
++namespace LoanServicing.LoanBootstrap;
++
++/// <summary>
++/// Wires the framework-free use-case services to the adapters. Each use case runs inside <see cref="TransactionBoundary"/>,
++/// so saving the loan and writing its events to the outbox are one transaction (ADR-0020).
++/// </summary>
++public static class UseCaseConfiguration
++{
++    public static IServiceCollection AddLoanUseCases(this IServiceCollection services, LoanServiceSettings settings)
++    {
++        services.AddLoanWebAdapter();
++        services.AddSingleton(settings);
++        services.AddSingleton<TimeProvider, UtcClock>();
++        services.AddSingleton(DelinquencyPolicy.Standard());
++        services.AddSingleton<IExchangeRates, NoExchangeRates>();
++        services.AddLoanPersistenceAdapter(new PersistenceOptions(
++            settings.ConnectionString, settings.Username, settings.Password, settings.IdempotencyTtl));
++        services.AddSingleton<TransactionBoundary>();
++        // The first hosted service: the migrations finish before the relay and Kestrel start.
++        services.AddSingleton<IHostedService, SchemaMigrationService>();
++        services.AddLoanMessagingAdapter(new MessagingOptions(
++            settings.MessagingEnabled, settings.KafkaBootstrapServers, settings.RelayInterval, settings.JanitorInterval));
++
++        services.AddSingleton<IOriginateLoan>(p => new TransactionalOriginateLoan(
++            new OriginateLoanService(p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        services.AddSingleton<IGetLoan>(p => new TransactionalGetLoan(
++            new GetLoanService(p.GetRequiredService<ILoanRepository>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        services.AddSingleton<IActivateLoan>(p => new TransactionalActivateLoan(
++            new ActivateLoanService(
++                p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(), p.GetRequiredService<TimeProvider>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        services.AddSingleton<ICloseLoan>(p => new TransactionalCloseLoan(
++            new CloseLoanService(
++                p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(), p.GetRequiredService<TimeProvider>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        services.AddSingleton<IApplyPayment>(p => new TransactionalApplyPayment(
++            new ApplyPaymentService(
++                p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
++                p.GetRequiredService<IExchangeRates>(), p.GetRequiredService<TimeProvider>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        services.AddSingleton<IEvaluateDelinquency>(p => new TransactionalEvaluateDelinquency(
++            new EvaluateDelinquencyService(
++                p.GetRequiredService<ILoanRepository>(), p.GetRequiredService<ILoanEventPublisher>(),
++                p.GetRequiredService<TimeProvider>(), p.GetRequiredService<DelinquencyPolicy>()),
++            p.GetRequiredService<TransactionBoundary>()));
++        return services;
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs b/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs
+index 4af9f89..8b38d1e 100644
+--- a/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs
++++ b/loan-service/src/LoanServicing.LoanDomain/Model/Loan.cs
+@@ -12,7 +12,7 @@ public sealed class Loan : IEquatable<Loan>
+ {
+     private readonly List<LoanEvent> _events = [];
+ 
+-    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version)
++    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version, long storedVersion)
+     {
+         ArgumentNullException.ThrowIfNull(id);
+         ArgumentNullException.ThrowIfNull(borrower);
+@@ -29,6 +29,7 @@ public sealed class Loan : IEquatable<Loan>
+         Schedule = schedule;
+         State = state;
+         Version = version;
++        StoredVersion = storedVersion;
+     }
+ 
+     public LoanId Id { get; }
+@@ -48,6 +49,12 @@ public sealed class Loan : IEquatable<Loan>
+     /// <summary>Number of state changes so far; repositories use it for optimistic locking (ADR-0019).</summary>
+     public long Version { get; private set; }
+ 
++    /// <summary>
++    /// The version this loan had when it was loaded, or -1 if it was never stored. Unlike <see cref="Version"/> it does
++    /// not move with commands, so a repository can use it as the expected version in its lock check.
++    /// </summary>
++    public long StoredVersion { get; }
++
+     /// <summary>Principal not yet paid: principal minus principal paid.</summary>
+     public Money Outstanding => Schedule.OutstandingPrincipal();
+ 
+@@ -64,14 +71,14 @@ public sealed class Loan : IEquatable<Loan>
+         }
+ 
+         RepaymentSchedule schedule = RepaymentSchedule.Annuity(principal, rate, term, firstDue);
+-        var loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0);
++        var loan = new Loan(id, borrower, principal, rate, term, schedule, new Draft(), 0, -1);
+         loan.Record(new LoanOriginated(id, borrower, principal, rate, term, firstDue));
+         return loan;
+     }
+ 
+-    /// <summary>Rebuilds a stored loan. Records no events; used by repositories (in-memory now, SQL in P5).</summary>
++    /// <summary>Rebuilds a stored loan. Records no events; used by repositories. The loan remembers <paramref name="version"/> as its stored version.</summary>
+     public static Loan Restore(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule, LoanState state, long version) =>
+-        new(id, borrower, principal, rate, term, schedule, state, version);
++        new(id, borrower, principal, rate, term, schedule, state, version, version);
+ 
+     public void Activate(DateOnly on)
+     {
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/EventEnvelopeSerializerTests.cs b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/EventEnvelopeSerializerTests.cs
+new file mode 100644
+index 0000000..13e9903
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/EventEnvelopeSerializerTests.cs
+@@ -0,0 +1,80 @@
++using System.Globalization;
++using System.Text.Json.Nodes;
++using FluentAssertions;
++using Json.Schema;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterMessaging.Tests;
++
++public class EventEnvelopeSerializerTests
++{
++    private readonly EventEnvelopeSerializer _serializer = new();
++
++    private readonly Guid _rowId = Guid.NewGuid();
++    private readonly Guid _loanId = Guid.NewGuid();
++    private readonly OutboxMessage _message;
++
++    public EventEnvelopeSerializerTests()
++    {
++        _message = new OutboxMessage(_rowId, "loan", _loanId, "loan.LoanActivated.v1",
++            "{\"loanId\":\"" + _loanId + "\",\"on\":\"2024-01-01\"}",
++            DateTimeOffset.Parse("2024-05-01T10:00:00.000123Z", CultureInfo.InvariantCulture), 0);
++    }
++
++    [Fact]
++    public void the_envelope_has_exactly_the_cloud_events_attributes()
++    {
++        JsonObject envelope = JsonNode.Parse(_serializer.Serialize(_message))!.AsObject();
++
++        envelope.Select(p => p.Key).Should().BeEquivalentTo(["id", "type", "source", "subject", "time", "dataschema", "data"]);
++        envelope["id"]!.GetValue<string>().Should().Be(_rowId.ToString());
++        envelope["type"]!.GetValue<string>().Should().Be("loan.LoanActivated.v1");
++        envelope["source"]!.GetValue<string>().Should().Be("/loan-service");
++        envelope["subject"]!.GetValue<string>().Should().Be(_loanId.ToString());
++        DateTimeOffset.Parse(envelope["time"]!.GetValue<string>(), CultureInfo.InvariantCulture).Should().Be(_message.OccurredAt);
++        envelope["dataschema"]!.GetValue<string>().Should().EndWith("/LoanActivated.v1.json");
++        envelope["data"]!["on"]!.GetValue<string>().Should().Be("2024-01-01");
++    }
++
++    [Fact]
++    public void the_data_schema_names_the_schema_file_of_the_type()
++    {
++        EventEnvelopeSerializer.SchemaFile("loan.PaymentApplied.v1").Should().Be("PaymentApplied.v1.json");
++    }
++
++    [Fact]
++    public void the_envelope_identifies_a_redelivery_by_the_same_id()
++    {
++        _serializer.Serialize(_message).Should().Be(_serializer.Serialize(_message));
++    }
++
++    [Fact]
++    public void the_data_schema_file_exists_and_accepts_the_data()
++    {
++        string file = Path.Combine(AppContext.BaseDirectory, "schemas", EventEnvelopeSerializer.SchemaFile(_message.EventType));
++        JsonObject envelope = JsonNode.Parse(_serializer.Serialize(_message))!.AsObject();
++
++        JsonSchema schema = JsonSchema.FromText(File.ReadAllText(file));
++
++        schema.Evaluate(envelope["data"], new EvaluationOptions { OutputFormat = OutputFormat.List }).IsValid.Should().BeTrue();
++    }
++
++    [Fact]
++    public void the_attributes_come_in_the_documented_order()
++    {
++        _serializer.Serialize(_message).Should().StartWith("{\"id\":\"" + _rowId + "\",\"type\":\"loan.LoanActivated.v1\",\"source\":\"/loan-service\",\"subject\":\"" + _loanId + "\",\"time\":\"2024-05-01T10:00:00.000123Z\",\"dataschema\":")
++            .And.EndWith(",\"data\":{\"loanId\":\"" + _loanId + "\",\"on\":\"2024-01-01\"}}");
++    }
++
++    [Theory]
++    [InlineData("2024-05-01T10:00:00Z", "2024-05-01T10:00:00Z")]
++    [InlineData("2024-05-01T10:00:00.5Z", "2024-05-01T10:00:00.500Z")]
++    [InlineData("2024-05-01T10:00:00.012Z", "2024-05-01T10:00:00.012Z")]
++    [InlineData("2024-05-01T10:00:00.000123Z", "2024-05-01T10:00:00.000123Z")]
++    [InlineData("2024-05-01T10:00:00.1234567Z", "2024-05-01T10:00:00.123456700Z")]
++    [InlineData("2024-05-01T12:00:00+02:00", "2024-05-01T10:00:00Z")]
++    public void times_are_written_like_java_instant_to_string(string input, string expected)
++    {
++        InstantText.Format(DateTimeOffset.Parse(input, CultureInfo.InvariantCulture)).Should().Be(expected);
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/KafkaSettingsTests.cs b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/KafkaSettingsTests.cs
+new file mode 100644
+index 0000000..6d00d90
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/KafkaSettingsTests.cs
+@@ -0,0 +1,55 @@
++using Confluent.Kafka;
++using FluentAssertions;
++
++namespace LoanServicing.LoanAdapterMessaging.Tests;
++
++/// <summary>.NET only: the producer and error settings that the Java service got from Spring Boot and the Kafka client.</summary>
++public class KafkaSettingsTests
++{
++    [Fact]
++    public void the_producer_waits_for_all_replicas_is_idempotent_and_uses_the_java_partitioner()
++    {
++        ProducerConfig config = KafkaEventSender.CreateConfig("broker:9092");
++
++        config.BootstrapServers.Should().Be("broker:9092");
++        config.Acks.Should().Be(Acks.All);
++        config.EnableIdempotence.Should().BeTrue();
++        config.LingerMs.Should().Be(0);
++        config.MessageTimeoutMs.Should().Be(15_000);
++        // librdkafka's default (consistent_random) would put a key on another partition than the Java client does.
++        config.Partitioner.Should().Be(Partitioner.Murmur2Random);
++    }
++
++    [Theory]
++    [InlineData(ErrorCode.Local_MsgTimedOut, true)]
++    [InlineData(ErrorCode.Local_AllBrokersDown, true)]
++    [InlineData(ErrorCode.Local_Transport, true)]
++    [InlineData(ErrorCode.LeaderNotAvailable, true)]
++    [InlineData(ErrorCode.NotEnoughReplicas, true)]
++    [InlineData(ErrorCode.RequestTimedOut, true)]
++    [InlineData(ErrorCode.Local_MsgSizeTooLarge, false)]
++    [InlineData(ErrorCode.MsgSizeTooLarge, false)]
++    [InlineData(ErrorCode.TopicAuthorizationFailed, false)]
++    [InlineData(ErrorCode.InvalidTopic, false)]
++    public void only_errors_that_say_the_broker_is_not_there_stop_the_batch(ErrorCode code, bool unavailable)
++    {
++        RetriableKafkaErrors.IsUnavailable(new KafkaException(new Error(code))).Should().Be(unavailable);
++        RetriableKafkaErrors.IsUnavailable(new InvalidOperationException("wrapped", new KafkaException(new Error(code)))).Should().Be(unavailable);
++    }
++
++    [Fact]
++    public void a_timeout_anywhere_in_the_chain_stops_the_batch_and_other_errors_do_not()
++    {
++        RetriableKafkaErrors.IsUnavailable(new TimeoutException()).Should().BeTrue();
++        RetriableKafkaErrors.IsUnavailable(new AggregateException(new TimeoutException())).Should().BeTrue();
++        RetriableKafkaErrors.IsUnavailable(new InvalidOperationException("nope")).Should().BeFalse();
++        RetriableKafkaErrors.IsUnavailable(null).Should().BeFalse();
++    }
++
++    [Fact]
++    public void an_unreachable_broker_is_only_logged_at_startup()
++    {
++        // Nothing listens on port 1: the initializer must come back without throwing.
++        new KafkaTopicInitializer("127.0.0.1:1").Initialize();
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj
+new file mode 100644
+index 0000000..8e42429
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj
+@@ -0,0 +1,22 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="JsonSchema.Net" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++    <None Include="../../../contracts/events/loan/*.json" Link="schemas/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxJanitorTests.cs b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxJanitorTests.cs
+new file mode 100644
+index 0000000..f38a09e
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxJanitorTests.cs
+@@ -0,0 +1,55 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanApplication.Port.Out;
++
++namespace LoanServicing.LoanAdapterMessaging.Tests;
++
++public class OutboxJanitorTests
++{
++    private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2024-05-10T12:00:00Z", CultureInfo.InvariantCulture);
++
++    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
++    {
++        public override DateTimeOffset GetUtcNow() => now;
++    }
++
++    private sealed class RecordingStore : IOutboxStore
++    {
++        internal List<DateTimeOffset> Cutoffs { get; } = [];
++
++        public void RelayBatch(int limit, IOutboxStore.BatchHandler handler)
++        {
++        }
++
++        public int DeletePublishedBefore(DateTimeOffset cutoff)
++        {
++            Cutoffs.Add(cutoff);
++            return 3;
++        }
++    }
++
++    private sealed class BrokenStore : IOutboxStore
++    {
++        public void RelayBatch(int limit, IOutboxStore.BatchHandler handler)
++        {
++        }
++
++        public int DeletePublishedBefore(DateTimeOffset cutoff) => throw new InvalidOperationException("db down");
++    }
++
++    [Fact]
++    public void deletes_rows_published_more_than_seven_days_ago()
++    {
++        var store = new RecordingStore();
++
++        new OutboxJanitor(store, new FixedClock(Now)).Clean();
++
++        store.Cutoffs.Should().Equal(DateTimeOffset.Parse("2024-05-03T12:00:00Z", CultureInfo.InvariantCulture));
++    }
++
++    [Fact]
++    public void a_failing_store_does_not_escape_the_scheduler()
++    {
++        new OutboxJanitor(new BrokenStore(), new FixedClock(Now)).Clean();
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxRelayTests.cs b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxRelayTests.cs
+new file mode 100644
+index 0000000..8787bad
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/OutboxRelayTests.cs
+@@ -0,0 +1,156 @@
++using System.Globalization;
++using Confluent.Kafka;
++using FluentAssertions;
++using LoanServicing.LoanApplication.Port.Out;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterMessaging.Tests;
++
++public class OutboxRelayTests
++{
++    private sealed class FakeStore(IReadOnlyList<OutboxMessage> pending) : IOutboxStore
++    {
++        internal List<Guid> Published { get; } = [];
++
++        internal List<Guid> Failed { get; } = [];
++
++        internal int RequestedLimit { get; private set; }
++
++        public void RelayBatch(int limit, BatchHandler handler)
++        {
++            RequestedLimit = limit;
++            handler(pending, new Outcomes(this));
++        }
++
++        public int DeletePublishedBefore(DateTimeOffset cutoff) => 0;
++
++        private sealed class Outcomes(FakeStore store) : IOutcomes
++        {
++            public void Published(Guid messageId) => store.Published.Add(messageId);
++
++            public void Failed(Guid messageId) => store.Failed.Add(messageId);
++        }
++    }
++
++    private sealed class BrokenStore : IOutboxStore
++    {
++        public void RelayBatch(int limit, BatchHandler handler) => throw new InvalidOperationException("db down");
++
++        public int DeletePublishedBefore(DateTimeOffset cutoff) => 0;
++    }
++
++    private sealed record Sent(string Topic, string Key, string Value);
++
++    private sealed class LambdaSender(Action<string, string, string> send) : IEventSender
++    {
++        public void Send(string topic, string key, string value, CancellationToken cancellationToken = default) => send(topic, key, value);
++    }
++
++    private readonly List<Sent> _sent = [];
++    private readonly EventEnvelopeSerializer _serializer = new();
++
++    private readonly Guid _loanA = Guid.NewGuid();
++    private readonly Guid _loanB = Guid.NewGuid();
++    private readonly OutboxMessage _a1;
++    private readonly OutboxMessage _a2;
++    private readonly OutboxMessage _b1;
++
++    public OutboxRelayTests()
++    {
++        _a1 = Message(_loanA, 1);
++        _a2 = Message(_loanA, 2);
++        _b1 = Message(_loanB, 3);
++    }
++
++    private static OutboxMessage Message(Guid loan, int second) => new(
++        Guid.NewGuid(), "loan", loan, "loan.LoanActivated.v1", "{\"loanId\":\"" + loan + "\"}",
++        DateTimeOffset.Parse("2024-05-01T10:00:00Z", CultureInfo.InvariantCulture).AddSeconds(second), 0);
++
++    private OutboxRelay Relay(IOutboxStore store, IEventSender sender) => new(store, sender, _serializer, KafkaTopics.LoanEvents);
++
++    private IEventSender Recording() => new LambdaSender((topic, key, value) => _sent.Add(new Sent(topic, key, value)));
++
++    [Fact]
++    public void sends_in_order_keyed_by_loan_and_marks_published()
++    {
++        var store = new FakeStore([_a1, _b1, _a2]);
++
++        Relay(store, Recording()).Relay();
++
++        store.RequestedLimit.Should().Be(100);
++        store.Published.Should().Equal(_a1.Id, _b1.Id, _a2.Id);
++        store.Failed.Should().BeEmpty();
++        _sent.Select(s => s.Topic).Should().OnlyContain(topic => topic == "loan.events.v1");
++        _sent.Select(s => s.Key).Should().Equal(_loanA.ToString(), _loanB.ToString(), _loanA.ToString());
++        _sent[0].Value.Should().Be(_serializer.Serialize(_a1));
++    }
++
++    [Fact]
++    public void a_failed_send_counts_an_attempt_and_holds_back_that_loans_later_events_only()
++    {
++        var store = new FakeStore([_a1, _b1, _a2]);
++        var failsForA = new LambdaSender((topic, key, value) =>
++        {
++            if (key == _loanA.ToString())
++            {
++                throw new KafkaException(new Error(ErrorCode.Local_MsgSizeTooLarge, "too big"));
++            }
++
++            _sent.Add(new Sent(topic, key, value));
++        });
++
++        Relay(store, failsForA).Relay();
++
++        store.Failed.Should().Equal(_a1.Id);
++        store.Published.Should().Equal(_b1.Id);
++    }
++
++    [Fact]
++    public void a_broker_outage_stops_the_batch()
++    {
++        var store = new FakeStore([_a1, _b1, _a2]);
++        var down = new LambdaSender((_, _, _) => throw new InvalidOperationException("send failed", new TimeoutException("broker down")));
++
++        Relay(store, down).Relay();
++
++        store.Failed.Should().Equal(_a1.Id);
++        store.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void a_store_failure_does_not_escape_the_scheduler()
++    {
++        new OutboxRelay(new BrokenStore(), Recording(), _serializer, KafkaTopics.LoanEvents).Relay();
++
++        _sent.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void the_loan_events_topic_has_six_partitions()
++    {
++        KafkaTopics.LoanEvents.Should().Be("loan.events.v1");
++        KafkaTopics.Partitions.Should().Be(6);
++    }
++
++    [Fact]
++    public void cancelling_stops_the_batch_without_counting_an_attempt()
++    {
++        var store = new FakeStore([_a1, _b1]);
++        using var cancellation = new CancellationTokenSource();
++        var sender = new CancellingSender(cancellation);
++
++        Relay(store, sender).Relay(cancellation.Token);
++
++        store.Failed.Should().BeEmpty();
++        store.Published.Should().BeEmpty();
++    }
++
++    private sealed class CancellingSender(CancellationTokenSource source) : IEventSender
++    {
++        public void Send(string topic, string key, string value, CancellationToken cancellationToken = default)
++        {
++            source.Cancel();
++            cancellationToken.ThrowIfCancellationRequested();
++        }
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/AssemblyInfo.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/AssemblyInfo.cs
+new file mode 100644
+index 0000000..a36a5bc
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/AssemblyInfo.cs
+@@ -0,0 +1,2 @@
++// The test classes share one database (triggers, TRUNCATE, row counts), so they run one after another.
++[assembly: CollectionBehavior(DisableTestParallelization = true)]
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcIdempotencyStoreTests.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcIdempotencyStoreTests.cs
+new file mode 100644
+index 0000000..abe33eb
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcIdempotencyStoreTests.cs
+@@ -0,0 +1,108 @@
++using FluentAssertions;
++using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++public class JdbcIdempotencyStoreTests
++{
++    private static readonly TimeSpan Ttl = TimeSpan.FromHours(24);
++
++    private readonly LoanDatabase _db = PostgresSupport.Database;
++    private readonly MutableClock _clock = new();
++    private readonly JdbcIdempotencyStore _store;
++
++    public JdbcIdempotencyStoreTests()
++    {
++        _store = new JdbcIdempotencyStore(_db, _clock, Ttl);
++    }
++
++    private static string NewKey() => "test|" + Guid.NewGuid();
++
++    private static StoredResponse Response(string hash, string? location) => new(hash, 201, location, "{\"id\":\"1\"}");
++
++    [Fact]
++    public void a_replay_returns_the_stored_response_without_running_the_action()
++    {
++        string key = NewKey();
++        int runs = 0;
++        StoredResponse first = _store.ComputeIfAbsent(key, () =>
++        {
++            runs++;
++            return Response("h1", "/v1/loans/1");
++        });
++        StoredResponse replay = _store.ComputeIfAbsent(key, () =>
++        {
++            runs++;
++            return Response("other", null);
++        });
++
++        runs.Should().Be(1);
++        replay.Should().Be(first);
++        replay.Location.Should().Be("/v1/loans/1");
++        replay.Body.Should().Be("{\"id\":\"1\"}");
++    }
++
++    [Fact]
++    public void a_missing_location_stays_null()
++    {
++        string key = NewKey();
++        _store.ComputeIfAbsent(key, () => Response("h", null));
++
++        _store.ComputeIfAbsent(key, () => Response("x", "/nope")).Location.Should().BeNull();
++    }
++
++    [Fact]
++    public void an_expired_key_runs_the_action_again_and_is_overwritten()
++    {
++        string key = NewKey();
++        _store.ComputeIfAbsent(key, () => Response("old", null));
++        _clock.Advance(Ttl - TimeSpan.FromSeconds(1));
++        _store.ComputeIfAbsent(key, () => Response("never", null)).RequestHash.Should().Be("old");
++
++        _clock.Advance(TimeSpan.FromSeconds(2));
++        _store.ComputeIfAbsent(key, () => Response("new", null)).RequestHash.Should().Be("new");
++        _store.ComputeIfAbsent(key, () => Response("never", null)).RequestHash.Should().Be("new");
++        _db.Sql("SELECT count(*) FROM idempotency_keys WHERE key = :k").Param("k", key)
++            .Single(rs => rs.GetInt64(0)).Should().Be(1L);
++    }
++
++    [Fact]
++    public void a_failing_action_stores_nothing()
++    {
++        string key = NewKey();
++
++        FluentActions.Invoking(() => _store.ComputeIfAbsent(key, () => throw new InvalidOperationException("boom")))
++            .Should().Throw<InvalidOperationException>().WithMessage("boom");
++
++        _store.ComputeIfAbsent(key, () => Response("retry", null)).RequestHash.Should().Be("retry");
++    }
++
++    [Fact]
++    public async Task concurrent_calls_with_one_key_run_the_action_once()
++    {
++        string key = NewKey();
++        const int Callers = 8;
++        int runs = 0;
++        using var start = new ManualResetEventSlim();
++        Task<StoredResponse>[] results = Enumerable.Range(0, Callers)
++            .Select(_ => Task.Factory.StartNew(
++                () =>
++                {
++                    start.Wait();
++                    return _store.ComputeIfAbsent(key, () =>
++                    {
++                        Interlocked.Increment(ref runs);
++                        Thread.Sleep(200);
++                        return Response("h", "/v1/loans/1");
++                    });
++                },
++                TaskCreationOptions.LongRunning))
++            .ToArray();
++        start.Set();
++
++        await Task.WhenAll(results).WaitAsync(TimeSpan.FromSeconds(60));
++
++        results.Select(r => r.Result.RequestHash).Should().OnlyContain(hash => hash == "h");
++        runs.Should().Be(1);
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcLoanRepositoryTests.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcLoanRepositoryTests.cs
+new file mode 100644
+index 0000000..7f7bd10
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcLoanRepositoryTests.cs
+@@ -0,0 +1,114 @@
++using FluentAssertions;
++using LoanServicing.LoanApplication.Error;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++public class JdbcLoanRepositoryTests
++{
++    private readonly LoanDatabase _db = PostgresSupport.Database;
++    private readonly JdbcLoanRepository _repository;
++
++    public JdbcLoanRepositoryTests()
++    {
++        _repository = new JdbcLoanRepository(_db);
++    }
++
++    private void Save(Loan loan) => _db.Required(() => _repository.Save(loan));
++
++    private Loan Load(LoanId id) => _repository.FindById(id)!;
++
++    [Fact]
++    public void migrations_create_the_specified_tables()
++    {
++        List<string> tables = _db.Sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")
++            .Query(rs => rs.GetString(0));
++
++        // DbUp keeps its journal in schemaversions; Flyway used flyway_schema_history.
++        tables.Should().Contain(["loans", "installments", "outbox", "idempotency_keys", "schemaversions"]);
++    }
++
++    [Fact]
++    public void all_five_states_round_trip()
++    {
++        Dictionary<Type, Loan> loans = new[]
++            {
++                LoanFixtures.Draft(), LoanFixtures.Active(), LoanFixtures.Delinquent(), LoanFixtures.PaidInFull(),
++                LoanFixtures.Closed(),
++            }
++            .ToDictionary(l => l.State.GetType());
++        loans.Keys.Should().BeEquivalentTo([typeof(Draft), typeof(Active), typeof(Delinquent), typeof(PaidInFull), typeof(Closed)]);
++
++        foreach (Loan original in loans.Values)
++        {
++            Save(original);
++            Loan loaded = Load(original.Id);
++            loaded.State.Should().Be(original.State);
++            loaded.Borrower.Should().Be(original.Borrower);
++            loaded.Principal.Should().Be(original.Principal);
++            loaded.Rate.Should().Be(original.Rate);
++            loaded.Term.Should().Be(original.Term);
++            loaded.Schedule.Should().Be(original.Schedule);
++        }
++
++        loans[typeof(Delinquent)].State.Should().Be(new Delinquent(new DateOnly(2024, 3, 5), 33));
++    }
++
++    [Fact]
++    public void whole_number_rates_come_back_without_padding()
++    {
++        Loan loan = LoanFixtures.Draft();
++        var twelve = Loan.Originate(LoanId.NewId(), loan.Borrower, loan.Principal, InterestRate.OfPercent("12"), loan.Term, new DateOnly(2024, 2, 1));
++        Save(twelve);
++
++        Load(twelve.Id).Rate.AnnualPercent.ToString(System.Globalization.CultureInfo.InvariantCulture).Should().Be("12");
++    }
++
++    [Fact]
++    public void missing_loan_is_empty()
++    {
++        _repository.FindById(LoanId.NewId()).Should().BeNull();
++    }
++
++    [Fact]
++    public void a_stale_save_throws_concurrent_modification()
++    {
++        Loan stored = LoanFixtures.Active();
++        Save(stored);
++
++        Loan first = Load(stored.Id);
++        Loan second = Load(stored.Id);
++        first.ApplyPayment(PaymentId.NewId(), LoanFixtures.EurAmount("100.00"), new DateOnly(2024, 1, 10));
++        second.ApplyPayment(PaymentId.NewId(), LoanFixtures.EurAmount("50.00"), new DateOnly(2024, 1, 10));
++
++        Save(first);
++        FluentActions.Invoking(() => Save(second)).Should().Throw<ConcurrentModification>();
++        // The loser changed nothing: the winner's payment is what is stored.
++        Load(stored.Id).Schedule.Should().Be(first.Schedule);
++    }
++
++    [Fact]
++    public void only_changed_installments_are_rewritten()
++    {
++        Loan stored = LoanFixtures.Active();
++        Save(stored);
++        Dictionary<int, string> before = RowVersions(stored.Id);
++
++        Loan loan = Load(stored.Id);
++        Installment first = loan.Schedule.Installments[0];
++        loan.ApplyPayment(PaymentId.NewId(), first.InterestDue, new DateOnly(2024, 1, 10));
++        Save(loan);
++        Dictionary<int, string> after = RowVersions(stored.Id);
++
++        after[1].Should().NotBe(before[1]);
++        after[2].Should().Be(before[2]);
++        after[3].Should().Be(before[3]);
++        Load(stored.Id).Schedule.Should().Be(loan.Schedule);
++    }
++
++    private Dictionary<int, string> RowVersions(LoanId id) =>
++        _db.Sql("SELECT number, xmin::text AS x FROM installments WHERE loan_id = :id")
++            .Param("id", id.Value)
++            .Query(rs => (Number: rs.GetInt32(0), Version: rs.GetString(1)))
++            .ToDictionary(row => row.Number, row => row.Version);
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcOutboxStoreTests.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcOutboxStoreTests.cs
+new file mode 100644
+index 0000000..f42a410
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/JdbcOutboxStoreTests.cs
+@@ -0,0 +1,151 @@
++using FluentAssertions;
++using static LoanServicing.LoanApplication.Port.Out.IOutboxStore;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++public class JdbcOutboxStoreTests
++{
++    private static readonly DateTimeOffset T0 = DateTimeOffset.Parse("2024-05-01T10:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
++
++    private readonly LoanDatabase _db = PostgresSupport.Database;
++    private readonly JdbcOutboxStore _store;
++
++    public JdbcOutboxStoreTests()
++    {
++        _store = new JdbcOutboxStore(_db);
++        _db.Sql("TRUNCATE outbox").Update();
++    }
++
++    private Guid Insert(Guid loan, int second, string type)
++    {
++        Guid id = Guid.NewGuid();
++        _db.Sql("""
++                INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, occurred_at)
++                VALUES (:id, 'loan', :loan, :type, '{}'::jsonb, :at)
++                """)
++            .Param("id", id).Param("loan", loan).Param("type", type).Param("at", T0.AddSeconds(second)).Update();
++        return id;
++    }
++
++    private bool Published(Guid id) =>
++        _db.Sql("SELECT published_at IS NOT NULL FROM outbox WHERE id = :id").Param("id", id).Single(rs => rs.GetBoolean(0));
++
++    [Fact]
++    public void published_messages_are_marked_and_not_offered_again()
++    {
++        Guid loan = Guid.NewGuid();
++        Guid first = Insert(loan, 1, "a");
++        Guid second = Insert(loan, 2, "b");
++
++        var seen = new List<Guid>();
++        _store.RelayBatch(100, (messages, outcomes) =>
++        {
++            foreach (OutboxMessage m in messages)
++            {
++                seen.Add(m.Id);
++                outcomes.Published(m.Id);
++            }
++        });
++        seen.Should().Equal(first, second);
++        Published(first).Should().BeTrue();
++
++        var again = new List<Guid>();
++        _store.RelayBatch(100, (messages, _) => again.AddRange(messages.Select(m => m.Id)));
++        again.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void failures_count_an_attempt_and_stay_unpublished()
++    {
++        Guid id = Insert(Guid.NewGuid(), 1, "a");
++        _store.RelayBatch(100, (_, outcomes) => outcomes.Failed(id));
++        Published(id).Should().BeFalse();
++
++        var attempts = new List<int>();
++        _store.RelayBatch(100, (messages, _) => attempts.AddRange(messages.Select(m => m.Attempts)));
++
++        attempts.Should().Equal(1);
++    }
++
++    [Fact]
++    public void a_handler_that_throws_commits_nothing()
++    {
++        Guid id = Insert(Guid.NewGuid(), 1, "a");
++
++        FluentActions.Invoking(() => _store.RelayBatch(100, (_, outcomes) =>
++            {
++                outcomes.Published(id);
++                throw new InvalidOperationException("crash after send");
++            }))
++            .Should().Throw<InvalidOperationException>();
++
++        Published(id).Should().BeFalse();
++    }
++
++    [Fact]
++    public async Task a_second_relay_cannot_overtake_a_loan_whose_earlier_message_is_held()
++    {
++        Guid loanA = Guid.NewGuid();
++        Guid loanB = Guid.NewGuid();
++        Guid a1 = Insert(loanA, 1, "a1");
++        Guid a2 = Insert(loanA, 3, "a2");
++        Guid b1 = Insert(loanB, 2, "b1");
++
++        using var holding = new ManualResetEventSlim();
++        using var release = new ManualResetEventSlim();
++        // Relay 1 takes only the oldest row (a1) and keeps it locked.
++        Task first = Task.Factory.StartNew(
++            () => _store.RelayBatch(1, (messages, outcomes) =>
++            {
++                messages.Select(m => m.Id).Should().Equal(a1);
++                holding.Set();
++                release.Wait(TimeSpan.FromSeconds(10));
++                outcomes.Published(a1);
++            }),
++            TaskCreationOptions.LongRunning);
++        holding.Wait(TimeSpan.FromSeconds(10)).Should().BeTrue();
++
++        // Relay 2 skips the locked a1; a2 must be held back with it, but loan B is free to go.
++        var offered = new List<Guid>();
++        _store.RelayBatch(100, (messages, _) => offered.AddRange(messages.Select(m => m.Id)));
++        offered.Should().Equal(b1);
++
++        release.Set();
++        await first.WaitAsync(TimeSpan.FromSeconds(10));
++
++        var later = new List<Guid>();
++        _store.RelayBatch(100, (messages, _) => later.AddRange(messages.Select(m => m.Id)));
++        later.Should().Contain(a2).And.NotContain(a1);
++    }
++
++    [Fact]
++    public void rows_beyond_the_batch_limit_hold_back_their_loans_later_rows()
++    {
++        Guid loan = Guid.NewGuid();
++        Guid other = Guid.NewGuid();
++        Guid first = Insert(loan, 1, "first");
++        Insert(other, 2, "other");
++        Insert(loan, 3, "third");
++        // The batch is {first, other}; "third" has "first" in the batch, so it is simply not selected (limit).
++        var offered = new List<Guid>();
++
++        _store.RelayBatch(2, (messages, _) => offered.AddRange(messages.Select(m => m.Id)));
++
++        offered.Should().HaveCount(2).And.Contain(first);
++    }
++
++    [Fact]
++    public void deletes_only_old_published_rows()
++    {
++        Guid oldPublished = Insert(Guid.NewGuid(), 1, "old");
++        Guid freshPublished = Insert(Guid.NewGuid(), 2, "fresh");
++        Guid unpublished = Insert(Guid.NewGuid(), 3, "pending");
++        _db.Sql("UPDATE outbox SET published_at = :at WHERE id = :id").Param("id", oldPublished).Param("at", T0.AddDays(-8)).Update();
++        _db.Sql("UPDATE outbox SET published_at = :at WHERE id = :id").Param("id", freshPublished).Param("at", T0.AddDays(-6)).Update();
++
++        int deleted = _store.DeletePublishedBefore(T0.AddDays(-7));
++
++        deleted.Should().Be(1);
++        _db.Sql("SELECT id FROM outbox").Query(rs => rs.GetGuid(0)).Should().BeEquivalentTo([freshPublished, unpublished]);
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanFixtures.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanFixtures.cs
+new file mode 100644
+index 0000000..a8f49b8
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanFixtures.cs
+@@ -0,0 +1,57 @@
++using LoanServicing.LoanDomain.Model;
++using LoanServicing.LoanDomain.Service;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++/// <summary>Loans in each of the five states, built only through the domain's own commands.</summary>
++internal static class LoanFixtures
++{
++    internal static readonly Currency Eur = Currency.GetInstance("EUR");
++    internal static readonly DateOnly ActiveSince = new(2024, 1, 1);
++
++    internal static Money EurAmount(string amount) =>
++        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Eur);
++
++    internal static Loan Draft() => Loan.Originate(
++        LoanId.NewId(), new BorrowerId(Guid.NewGuid()), EurAmount("1000.00"),
++        InterestRate.OfPercent("7.25"), new Term(3), new DateOnly(2024, 2, 1));
++
++    internal static Loan Active()
++    {
++        Loan loan = Draft();
++        loan.Activate(ActiveSince);
++        return loan;
++    }
++
++    /// <summary>33 days past due on the first installment.</summary>
++    internal static Loan Delinquent()
++    {
++        Loan loan = Active();
++        loan.EvaluateDelinquency(new DateOnly(2024, 3, 5), DelinquencyPolicy.Standard());
++        return loan;
++    }
++
++    internal static Loan PaidInFull()
++    {
++        Loan loan = Active();
++        loan.ApplyPayment(PaymentId.NewId(), loan.Schedule.TotalOutstanding(), new DateOnly(2024, 1, 15));
++        return loan;
++    }
++
++    internal static Loan Closed()
++    {
++        Loan loan = PaidInFull();
++        loan.Close(new DateOnly(2024, 1, 20));
++        return loan;
++    }
++
++    /// <summary>Delinquent, then the first installment is paid and the next evaluation cures it.</summary>
++    internal static Loan Cured()
++    {
++        Loan loan = Delinquent();
++        Installment first = loan.Schedule.Installments[0];
++        loan.ApplyPayment(PaymentId.NewId(), first.PrincipalDue.Plus(first.InterestDue), new DateOnly(2024, 3, 5));
++        loan.EvaluateDelinquency(new DateOnly(2024, 3, 5), DelinquencyPolicy.Standard());
++        return loan;
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj
+new file mode 100644
+index 0000000..7b906dd
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj
+@@ -0,0 +1,25 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="Testcontainers.PostgreSql" />
++    <PackageReference Include="JsonSchema.Net" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
++    <ProjectReference Include="../../src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++    <!-- The real migration files and event schemas, from their one place in the repository (ADR-0018). -->
++    <None Include="../../../infra/docker/db/migrations/loan/*.sql" Link="migrations/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../contracts/events/loan/*.json" Link="schemas/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++</Project>
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/MutableClock.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/MutableClock.cs
+new file mode 100644
+index 0000000..b6f0c47
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/MutableClock.cs
+@@ -0,0 +1,18 @@
++using System.Globalization;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++/// <summary>A clock that stands still until a test moves it.</summary>
++internal sealed class MutableClock : TimeProvider
++{
++    private DateTimeOffset _now;
++
++    internal MutableClock(string utc = "2024-05-01T10:00:00Z")
++    {
++        _now = DateTimeOffset.Parse(utc, CultureInfo.InvariantCulture);
++    }
++
++    public override DateTimeOffset GetUtcNow() => _now;
++
++    internal void Advance(TimeSpan by) => _now += by;
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/OutboxWriterTests.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/OutboxWriterTests.cs
+new file mode 100644
+index 0000000..e312551
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/OutboxWriterTests.cs
+@@ -0,0 +1,83 @@
++using System.Text.Json.Nodes;
++using FluentAssertions;
++using Json.Schema;
++using LoanServicing.LoanDomain.Event;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++public class OutboxWriterTests
++{
++    private readonly LoanDatabase _db = PostgresSupport.Database;
++    private readonly OutboxWriter _writer;
++
++    public OutboxWriterTests()
++    {
++        _writer = new OutboxWriter(_db, new MutableClock());
++        _db.Sql("TRUNCATE outbox").Update();
++    }
++
++    private sealed record Row(string Type, string Payload, string AggregateId, DateTimeOffset OccurredAt);
++
++    private List<Row> Rows() =>
++        _db.Sql("SELECT event_type, payload::text AS payload, aggregate_id::text AS aggregate_id, occurred_at FROM outbox ORDER BY occurred_at")
++            .Query(rs => new Row(rs.GetString(0), rs.GetString(1), rs.GetString(2), rs.GetFieldValue<DateTimeOffset>(3)));
++
++    private static JsonSchema Schema(string name) => JsonSchema.FromText(File.ReadAllText(Path.Combine(PostgresSupport.SchemasFolder, name)));
++
++    private static List<LoanEvent> AllEventTypes()
++    {
++        var events = new List<LoanEvent>();
++        // originated, activated, delinquent
++        events.AddRange(LoanFixtures.Delinquent().PullEvents());
++        // originated, activated, delinquent, payment applied, cured
++        events.AddRange(LoanFixtures.Cured().PullEvents());
++        // originated, activated, payment applied, paid in full, closed
++        events.AddRange(LoanFixtures.Closed().PullEvents());
++        return events;
++    }
++
++    private static bool Valid(JsonSchema schema, string json) =>
++        schema.Evaluate(JsonNode.Parse(json), new EvaluationOptions { OutputFormat = OutputFormat.List }).IsValid;
++
++    [Fact]
++    public void every_event_type_matches_its_schema()
++    {
++        _writer.Publish(AllEventTypes());
++
++        var seen = new SortedSet<string>(StringComparer.Ordinal);
++        foreach (Row row in Rows())
++        {
++            string name = row.Type["loan.".Length..^".v1".Length];
++            string file = name + ".v1.json";
++            File.Exists(Path.Combine(PostgresSupport.SchemasFolder, file)).Should().BeTrue("schema for " + row.Type);
++            Valid(Schema(file), row.Payload).Should().BeTrue(row.Type + " " + row.Payload);
++            seen.Add(row.Type);
++        }
++
++        seen.Should().Equal(
++            "loan.LoanActivated.v1", "loan.LoanClosed.v1", "loan.LoanCured.v1", "loan.LoanDelinquent.v1",
++            "loan.LoanOriginated.v1", "loan.LoanPaidInFull.v1", "loan.PaymentApplied.v1");
++    }
++
++    [Fact]
++    public void a_schema_rejects_an_invalid_payload()
++    {
++        Valid(Schema("PaymentApplied.v1.json"), "{\"loanId\":\"x\",\"unexpected\":1}").Should().BeFalse();
++    }
++
++    [Fact]
++    public void events_of_one_save_keep_their_order_with_distinct_timestamps()
++    {
++        Loan loan = LoanFixtures.PaidInFull();
++        IReadOnlyList<LoanEvent> events = loan.PullEvents();
++        events.Should().HaveCount(4); // originated, activated, payment applied, paid in full
++        _writer.Publish(events);
++
++        List<Row> rows = Rows();
++        rows.Select(r => r.Type).Should().Equal(
++            "loan.LoanOriginated.v1", "loan.LoanActivated.v1", "loan.PaymentApplied.v1", "loan.LoanPaidInFull.v1");
++        rows.Select(r => r.OccurredAt).Should().OnlyHaveUniqueItems().And.BeInAscendingOrder();
++        rows.Select(r => r.AggregateId).Should().OnlyContain(id => id == loan.Id.ToString());
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PersistenceBehaviourTests.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PersistenceBehaviourTests.cs
+new file mode 100644
+index 0000000..73c7dca
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PersistenceBehaviourTests.cs
+@@ -0,0 +1,123 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanDomain.Model;
++using Microsoft.Extensions.Logging.Abstractions;
++using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++/// <summary>.NET only: the places where Npgsql and DbUp differ from JDBC and Flyway and a drift would go unnoticed.</summary>
++public class PersistenceBehaviourTests
++{
++    private readonly LoanDatabase _db = PostgresSupport.Database;
++
++    [Theory]
++    [InlineData("12.0000", "12")]
++    [InlineData("12.5000", "12.5")]
++    [InlineData("7.2500", "7.25")]
++    [InlineData("0.0000", "0")]
++    [InlineData("100.0000", "100")]
++    [InlineData("0.0001", "0.0001")]
++    public void rates_lose_trailing_zeros(string stored, string expected)
++    {
++        decimal rate = LoanRowMapper.Rate(decimal.Parse(stored, CultureInfo.InvariantCulture));
++
++        rate.ToString(CultureInfo.InvariantCulture).Should().Be(expected);
++        new InterestRate(rate).Should().Be(InterestRate.OfPercent(expected));
++    }
++
++    [Fact]
++    public void a_rate_with_four_decimals_round_trips()
++    {
++        Loan loan = Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), LoanFixtures.EurAmount("1000.00"),
++            InterestRate.OfPercent("5.1234"), new Term(3), new DateOnly(2024, 2, 1));
++        var repository = new JdbcLoanRepository(_db);
++        _db.Required(() => repository.Save(loan));
++
++        repository.FindById(loan.Id)!.Rate.Should().Be(loan.Rate);
++    }
++
++    [Fact]
++    public void a_loan_loaded_from_the_database_remembers_its_stored_version()
++    {
++        Loan loan = LoanFixtures.Active();
++        var repository = new JdbcLoanRepository(_db);
++        loan.StoredVersion.Should().Be(-1);
++        _db.Required(() => repository.Save(loan));
++
++        Loan loaded = repository.FindById(loan.Id)!;
++        loaded.StoredVersion.Should().Be(loaded.Version);
++        loaded.ApplyPayment(PaymentId.NewId(), LoanFixtures.EurAmount("10.00"), new DateOnly(2024, 1, 10));
++        _db.Required(() => repository.Save(loaded));
++
++        repository.FindById(loan.Id)!.StoredVersion.Should().Be(loaded.StoredVersion + 1);
++    }
++
++    [Fact]
++    public void required_joins_the_open_transaction_and_rolls_back_together()
++    {
++        Guid id = Guid.NewGuid();
++        Action work = () => _db.Required(() =>
++        {
++            _db.InTransaction.Should().BeTrue();
++            _db.Required(() => InsertKey(id));
++            throw new InvalidOperationException("outer fails");
++        });
++
++        work.Should().Throw<InvalidOperationException>();
++
++        _db.InTransaction.Should().BeFalse();
++        CountKeys(id).Should().Be(0);
++    }
++
++    [Fact]
++    public void required_commits_when_the_work_returns()
++    {
++        Guid id = Guid.NewGuid();
++
++        _db.Required(() => InsertKey(id));
++
++        CountKeys(id).Should().Be(1);
++    }
++
++    [Fact]
++    public void a_stored_body_comes_back_compact_and_unescaped()
++    {
++        var store = new JdbcIdempotencyStore(_db, new MutableClock(), TimeSpan.FromHours(24));
++        string key = "test|" + Guid.NewGuid();
++        store.ComputeIfAbsent(key, () => new StoredResponse("h", 200, null, "{ \"b\": 1.50,  \"a\": \"caf\u00e9 <x>\" }"));
++
++        string body = store.ComputeIfAbsent(key, () => throw new InvalidOperationException("must not run")).Body;
++
++        // jsonb orders short names first and then alphabetically, and keeps numbers as written.
++        body.Should().Be("{\"a\":\"caf\u00e9 <x>\",\"b\":1.50}");
++    }
++
++    [Fact]
++    public void the_migrator_runs_nothing_twice_and_a_missing_folder_is_only_a_warning()
++    {
++        var migrator = new SchemaMigrator(_db, NullLogger<SchemaMigrator>.Instance);
++
++        migrator.Migrate(PostgresSupport.MigrationsFolder).Should().BeEmpty();
++        migrator.Migrate(Path.Combine(AppContext.BaseDirectory, "no-such-folder")).Should().BeEmpty();
++
++        _db.Sql("SELECT scriptname FROM schemaversions ORDER BY scriptname").Query(rs => rs.GetString(0))
++            .Should().Equal("V001__loans.sql", "V002__outbox.sql", "V003__idempotency.sql");
++    }
++
++    [Fact]
++    public void the_database_answers_a_ping()
++    {
++        _db.Ping().Should().BeTrue();
++    }
++
++    private void InsertKey(Guid id) =>
++        _db.Sql("""
++                INSERT INTO idempotency_keys (key, request_hash, response_status, response_body, created_at)
++                VALUES (:key, 'h', 200, '{}'::jsonb, now())
++                """)
++            .Param("key", "behaviour|" + id).Update();
++
++    private long CountKeys(Guid id) =>
++        _db.Sql("SELECT count(*) FROM idempotency_keys WHERE key = :key").Param("key", "behaviour|" + id).Single(rs => rs.GetInt64(0));
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PostgresSupport.cs b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PostgresSupport.cs
+new file mode 100644
+index 0000000..ccd2984
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/PostgresSupport.cs
+@@ -0,0 +1,26 @@
++using LoanServicing.LoanAdapterPersistence;
++using Microsoft.Extensions.Logging.Abstractions;
++using Testcontainers.PostgreSql;
++
++namespace LoanServicing.LoanAdapterPersistence.Tests;
++
++/// <summary>One Postgres 16 container for the whole test run, migrated with the real migration files (ADR-0018).</summary>
++internal static class PostgresSupport
++{
++    internal static readonly string MigrationsFolder = Path.Combine(AppContext.BaseDirectory, "migrations");
++
++    internal static readonly string SchemasFolder = Path.Combine(AppContext.BaseDirectory, "schemas");
++
++    private static readonly Lazy<LoanDatabase> Instance = new(Start, LazyThreadSafetyMode.ExecutionAndPublication);
++
++    internal static LoanDatabase Database => Instance.Value;
++
++    private static LoanDatabase Start()
++    {
++        var container = new PostgreSqlBuilder("postgres:16-alpine").Build();
++        container.StartAsync().GetAwaiter().GetResult();
++        LoanDatabase database = LoanDatabase.Create(container.GetConnectionString());
++        new SchemaMigrator(database, NullLogger<SchemaMigrator>.Instance).Migrate(MigrationsFolder);
++        return database;
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ConcurrentModificationAdviceTests.cs b/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ConcurrentModificationAdviceTests.cs
+new file mode 100644
+index 0000000..0d6c986
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ConcurrentModificationAdviceTests.cs
+@@ -0,0 +1,48 @@
++using System.Net;
++using FluentAssertions;
++using LoanServicing.LoanApplication.Error;
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanDomain.Model;
++using NSubstitute;
++using NSubstitute.ExceptionExtensions;
++
++namespace LoanServicing.LoanAdapterWeb.Tests;
++
++/// <summary>ADR-0019: a lost optimistic-lock race is HTTP 409 Problem Details, distinct from an illegal transition.</summary>
++public sealed class ConcurrentModificationAdviceTests : IDisposable
++{
++    private static readonly LoanId Loan = new(Guid.Parse("0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"));
++
++    private readonly WebTestSupport _web = new();
++
++    public void Dispose() => _web.Dispose();
++
++    [Fact]
++    public async Task a_payment_that_loses_the_race_is_409()
++    {
++        _web.ApplyPayment.Execute(Arg.Any<IApplyPayment.Command>()).Throws(new ConcurrentModification(Loan));
++
++        HttpResponseMessage response = await _web.Post(
++            "/v1/loans/" + Loan + "/payments",
++            "{\"amount\":{\"amount\":\"10.00\",\"currency\":\"EUR\"}}",
++            Guid.NewGuid().ToString());
++
++        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
++        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
++        var problem = await WebTestSupport.Json(response);
++        problem.GetProperty("type").GetString().Should().Be("/problems/concurrent-modification");
++        problem.GetProperty("status").GetInt32().Should().Be(409);
++        problem.GetProperty("code").GetString().Should().Be("concurrent-modification");
++    }
++
++    [Fact]
++    public async Task a_delinquency_run_that_loses_the_race_is_409()
++    {
++        _web.EvaluateDelinquency.Execute(Arg.Any<IEvaluateDelinquency.Command>()).Throws(new ConcurrentModification(Loan));
++
++        HttpResponseMessage response = await _web.Post("/v1/delinquency-runs", "{\"loanId\":\"" + Loan + "\"}");
++
++        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
++        (await WebTestSupport.Json(response)).GetProperty("code").GetString().Should().Be("concurrent-modification");
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ReplayAndRateTests.cs b/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ReplayAndRateTests.cs
+new file mode 100644
+index 0000000..70c918b
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/ReplayAndRateTests.cs
+@@ -0,0 +1,46 @@
++using System.Net;
++using FluentAssertions;
++using LoanServicing.LoanApplication.Port.In;
++using LoanServicing.LoanDomain.Model;
++using NSubstitute;
++
++namespace LoanServicing.LoanAdapterWeb.Tests;
++
++/// <summary>.NET only: the two places where the web adapter changed in P5 and a drift would not show in the Java tests.</summary>
++public sealed class ReplayAndRateTests : IDisposable
++{
++    private const string Originate =
++        "{\"borrowerId\":\"0b8c9a52-6f0d-4d4e-9a3e-1f2c3d4e5f60\",\"principal\":{\"amount\":\"1000.00\",\"currency\":\"EUR\"},"
++        + "\"annualInterestRatePercent\":\"{RATE}\",\"termMonths\":12,\"firstDueDate\":\"2030-02-01\"}";
++
++    private readonly WebTestSupport _web = new();
++
++    public void Dispose() => _web.Dispose();
++
++    [Fact]
++    public async Task a_replay_has_the_same_bytes_as_the_first_response()
++    {
++        Loan loan = WebTestSupport.DraftLoan();
++        _web.OriginateLoan.Execute(Arg.Any<IOriginateLoan.Command>()).Returns(loan);
++        string body = Originate.Replace("{RATE}", "12", StringComparison.Ordinal);
++
++        HttpResponseMessage first = await _web.Post("/v1/loans", body, _web.Key);
++        HttpResponseMessage replay = await _web.Post("/v1/loans", body, _web.Key);
++
++        replay.StatusCode.Should().Be(first.StatusCode);
++        replay.Headers.Location.Should().Be(first.Headers.Location);
++        (await replay.Content.ReadAsByteArrayAsync()).Should().Equal(await first.Content.ReadAsByteArrayAsync());
++    }
++
++    [Theory]
++    [InlineData("12.5000", HttpStatusCode.Created)]
++    [InlineData("12.00001", HttpStatusCode.BadRequest)]
++    public async Task a_rate_has_at_most_four_decimals(string rate, HttpStatusCode expected)
++    {
++        _web.OriginateLoan.Execute(Arg.Any<IOriginateLoan.Command>()).Returns(WebTestSupport.DraftLoan());
++
++        HttpResponseMessage response = await _web.Post("/v1/loans", Originate.Replace("{RATE}", rate, StringComparison.Ordinal), _web.Key);
++
++        response.StatusCode.Should().Be(expected);
++    }
++}
+diff --git a/loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryIdempotencyStore.cs b/loan-service/tests/LoanServicing.LoanBootstrap.Tests/Memory/InMemoryIdempotencyStore.cs
+similarity index 90%
+rename from loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryIdempotencyStore.cs
+rename to loan-service/tests/LoanServicing.LoanBootstrap.Tests/Memory/InMemoryIdempotencyStore.cs
+index 01e3a41..6d6f3e8 100644
+--- a/loan-service/src/LoanServicing.LoanBootstrap/Memory/InMemoryIdempotencyStore.cs
++++ b/loan-service/tests/LoanServicing.LoanBootstrap.Tests/Memory/InMemoryIdempotencyStore.cs
+@@ -1,48 +1,48 @@
+-using System.Collections.Concurrent;
+-using LoanServicing.LoanApplication.Port.Out;
+-using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
+-
+-namespace LoanServicing.LoanBootstrap.Memory;
+-
+-/// <summary>Thread-safe, expiring store (ADR-0015). Replaced by the <c>idempotency_keys</c> table in P5.</summary>
+-public sealed class InMemoryIdempotencyStore : IIdempotencyStore
+-{
+-    private sealed record Entry(StoredResponse Response, DateTimeOffset ExpiresAt);
+-
+-    /// <summary>One lock per key; <c>GetOrAdd</c> of a dictionary may run its factory twice, so it cannot hold the action.</summary>
+-    private sealed class Slot
+-    {
+-        internal Entry? Entry;
+-    }
+-
+-    private readonly ConcurrentDictionary<string, Slot> _slots = new();
+-    private readonly TimeProvider _clock;
+-    private readonly TimeSpan _ttl;
+-
+-    public InMemoryIdempotencyStore(TimeProvider clock, TimeSpan ttl)
+-    {
+-        _clock = clock;
+-        _ttl = ttl;
+-    }
+-
+-    /// <summary>
+-    /// The key's lock is held while <paramref name="action"/> runs, so concurrent calls with one key run it once. If
+-    /// <paramref name="action"/> throws, nothing is stored. An entry is valid until exactly the TTL has passed.
+-    /// </summary>
+-    public StoredResponse ComputeIfAbsent(string key, Func<StoredResponse> action)
+-    {
+-        DateTimeOffset now = _clock.GetUtcNow();
+-        Slot slot = _slots.GetOrAdd(key, _ => new Slot());
+-        lock (slot)
+-        {
+-            if (slot.Entry is { } existing && now < existing.ExpiresAt)
+-            {
+-                return existing.Response;
+-            }
+-
+-            StoredResponse response = action();
+-            slot.Entry = new Entry(response, now + _ttl);
+-            return response;
+-        }
+-    }
+-}
++using System.Collections.Concurrent;
++using LoanServicing.LoanApplication.Port.Out;
++using static LoanServicing.LoanApplication.Port.Out.IIdempotencyStore;
++
++namespace LoanServicing.LoanBootstrap.Memory;
++
++/// <summary>Thread-safe, expiring store (ADR-0015). Test double: the service itself stores keys in the <c>idempotency_keys</c> table.</summary>
++public sealed class InMemoryIdempotencyStore : IIdempotencyStore
++{
++    private sealed record Entry(StoredResponse Response, DateTimeOffset ExpiresAt);
++
++    /// <summary>One lock per key; <c>GetOrAdd</c> of a dictionary may run its factory twice, so it cannot hold the action.</summary>
++    private sealed class Slot
++    {
++        internal Entry? Entry;
++    }
++
++    private readonly ConcurrentDictionary<string, Slot> _slots = new();
++    private readonly TimeProvider _clock;
++    private readonly TimeSpan _ttl;
++
++    public InMemoryIdempotencyStore(TimeProvider clock, TimeSpan ttl)
++    {
++        _clock = clock;
++        _ttl = ttl;
++    }
++
++    /// <summary>
++    /// The key's lock is held while <paramref name="action"/> runs, so concurrent calls with one key run it once. If
++    /// <paramref name="action"/> throws, nothing is stored. An entry is valid until exactly the TTL has passed.
++    /// </summary>
++    public StoredResponse ComputeIfAbsent(string key, Func<StoredResponse> action)
++    {
++        DateTimeOffset now = _clock.GetUtcNow();
++        Slot slot = _slots.GetOrAdd(key, _ => new Slot());
++        lock (slot)
++        {
++            if (slot.Entry is { } existing && now < existing.ExpiresAt)
++            {
++                return existing.Response;
++            }
++
++            StoredResponse response = action();
++            slot.Entry = new Entry(response, now + _ttl);
++            return response;
++        }
++    }
++}
+diff --git a/loan-service/tests/LoanServicing.LoanDomain.Tests/Model/StoredVersionTests.cs b/loan-service/tests/LoanServicing.LoanDomain.Tests/Model/StoredVersionTests.cs
+new file mode 100644
+index 0000000..55881f3
+--- /dev/null
++++ b/loan-service/tests/LoanServicing.LoanDomain.Tests/Model/StoredVersionTests.cs
+@@ -0,0 +1,36 @@
++using FluentAssertions;
++using LoanServicing.LoanDomain.Model;
++
++namespace LoanServicing.LoanDomain.Tests.Model;
++
++/// <summary>.NET only: <c>StoredVersion</c> is what the optimistic lock of the repository compares (ADR-0019).</summary>
++public class StoredVersionTests
++{
++    private static Loan NewLoan() => Loan.Originate(
++        LoanId.NewId(),
++        new BorrowerId(Guid.NewGuid()),
++        new Money(1000.00m, Currency.GetInstance("EUR")),
++        new InterestRate(12m),
++        new Term(3),
++        new DateOnly(2030, 2, 1));
++
++    [Fact]
++    public void a_loan_that_was_never_stored_has_stored_version_minus_one()
++    {
++        NewLoan().StoredVersion.Should().Be(-1);
++    }
++
++    [Fact]
++    public void a_restored_loan_has_the_loaded_version_and_commands_do_not_move_it()
++    {
++        Loan original = NewLoan();
++        Loan restored = Loan.Restore(original.Id, original.Borrower, original.Principal, original.Rate, original.Term,
++            original.Schedule, original.State, 7);
++
++        restored.StoredVersion.Should().Be(7);
++        restored.Activate(new DateOnly(2030, 1, 1));
++
++        restored.Version.Should().Be(8);
++        restored.StoredVersion.Should().Be(7);
++    }
++}

@@ -1,0 +1,233 @@
+{
+  "consumer": {
+    "name": "payments-client"
+  },
+  "provider": {
+    "name": "payments-service"
+  },
+  "interactions": [
+    {
+      "type": "Synchronous/HTTP",
+      "key": "post_payment_accepted",
+      "description": "post_payment_accepted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/payments",
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "contract-key-1"
+          ]
+        },
+        "body": {
+          "content": {
+            "loanId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "amount": {
+              "amount": "400.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2030-01-10"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Location": [
+            "/v1/payments/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c"
+          ]
+        },
+        "body": {
+          "content": {
+            "id": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c",
+            "loanId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "amount": {
+              "amount": "400.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2030-01-10",
+            "status": "AWAITING_LOAN"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "matchingRules": {
+          "header": {
+            "Location": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "/v1/payments/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          },
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "key": "post_payment_negative_amount",
+      "description": "post_payment_negative_amount",
+      "request": {
+        "method": "POST",
+        "path": "/v1/payments",
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "contract-key-2"
+          ]
+        },
+        "body": {
+          "content": {
+            "loanId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "amount": {
+              "amount": "-5.00",
+              "currency": "EUR"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "body": {
+          "content": {
+            "type": "/problems/invalid-payment",
+            "title": "Unprocessable Entity",
+            "status": 422,
+            "detail": "amount must not be negative",
+            "code": "invalid-payment"
+          },
+          "contentType": "application/problem+json",
+          "encoded": false
+        },
+        "matchingRules": {
+          "body": {
+            "$.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": ".*\\S.*"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "key": "get_payment_completed",
+      "description": "get_payment_completed",
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "body": {
+          "content": {
+            "id": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c",
+            "loanId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "amount": {
+              "amount": "400.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2030-01-10",
+            "status": "COMPLETED",
+            "applied": {
+              "amount": "350.00",
+              "currency": "EUR"
+            },
+            "refunded": {
+              "amount": "50.00",
+              "currency": "EUR"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "key": "get_payment_not_found",
+      "description": "get_payment_not_found",
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "body": {
+          "content": {
+            "type": "/problems/payment-not-found",
+            "title": "Not Found",
+            "status": 404,
+            "detail": "payment 0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99 not found",
+            "code": "payment-not-found"
+          },
+          "contentType": "application/problem+json",
+          "encoded": false
+        },
+        "matchingRules": {
+          "body": {
+            "$.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": ".*\\S.*"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  }
+}

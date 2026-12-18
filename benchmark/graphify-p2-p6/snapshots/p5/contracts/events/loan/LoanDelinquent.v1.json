@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.loan-servicing.example/events/loan/LoanDelinquent.v1.json",
+  "title": "loan.LoanDelinquent.v1",
+  "description": "An active loan passed the delinquency threshold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["loanId", "on", "daysPastDue"],
+  "properties": {
+    "loanId": { "type": "string", "format": "uuid" },
+    "on": { "type": "string", "format": "date" },
+    "daysPastDue": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^[0-9]{1,15}(\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    }
+  }
+}

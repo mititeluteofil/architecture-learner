@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LoanServicing.LoanBootstrap</RootNamespace>
+    <AssemblyName>LoanServicing.LoanBootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LoanServicing.LoanBootstrap.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+    <ProjectReference Include="../LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
+    <ProjectReference Include="../LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
+    <PackageReference Include="dbup-postgresql" />
+  </ItemGroup>
+  <!-- ADR-0018: the migration files have one source of truth, infra/docker/db/migrations/loan; they are linked into the output. -->
+  <ItemGroup>
+    <Content Include="../../../infra/docker/db/migrations/loan/*.sql" Link="migrations/loan/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

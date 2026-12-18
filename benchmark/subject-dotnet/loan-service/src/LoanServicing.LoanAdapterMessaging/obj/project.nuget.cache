@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "ZYdZrkO6xlQ=",
+  "success": true,
+  "projectFilePath": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterMessaging\\LoanServicing.LoanAdapterMessaging.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mtoma\\.nuget\\packages\\confluent.kafka\\2.16.0\\confluent.kafka.2.16.0.nupkg.sha512",
+    "C:\\Users\\mtoma\\.nuget\\packages\\librdkafka.redist\\2.16.0\\librdkafka.redist.2.16.0.nupkg.sha512"
+  ],
+  "logs": []
+}

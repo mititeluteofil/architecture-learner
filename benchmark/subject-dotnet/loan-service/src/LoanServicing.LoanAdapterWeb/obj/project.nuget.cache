@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "cwY0WOYwPEQ=",
+  "success": true,
+  "projectFilePath": "D:\\ai-tasks\\prezentare ai cache improvement\\architecture-learner\\benchmark\\subject-dotnet\\loan-service\\src\\LoanServicing.LoanAdapterWeb\\LoanServicing.LoanAdapterWeb.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mtoma\\.nuget\\packages\\nswag.msbuild\\14.8.0\\nswag.msbuild.14.8.0.nupkg.sha512"
+  ],
+  "logs": []
+}

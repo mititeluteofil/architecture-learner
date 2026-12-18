@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "session": 2,
+  "day": 1,
+  "project": "p1-loan-core-java8",
+  "masterplan": "loan-servicing",
+  "stack": "java",
+  "mode": "hands-on",
+  "run": 1,
+  "date": "2026-11-05",
+  "duration_minutes": 220,
+  "planned_minutes": 150,
+  "xp_earned": 165,
+  "events": ["debrief", "micro_step", "adr", "adr"],
+  "xp_breakdown": [
+    { "event": "debrief", "xp": 25 },
+    { "event": "micro_step", "xp": 20 },
+    { "event": "adr", "xp": 35 },
+    { "event": "adr", "xp": 35 }
+  ],
+  "main_quest": {
+    "goals": [
+      { "id": "kickoff", "description": "Run /kickoff p1", "status": "done" },
+      { "id": "write-adrs", "description": "Review PLAN.md and write ADRs before code", "status": "done" },
+      { "id": "implement-loan", "description": "Implement Loan aggregate", "status": "in_progress" },
+      { "id": "implement-money", "description": "Implement Money value object", "status": "done" },
+      { "id": "tests-pass", "description": "Make unit tests pass", "status": "in_progress" }
+    ]
+  },
+  "decisions": [
+    "ADR-0002: LoanId constructor validates and rejects non-v7 UUIDs (conversion would change identity); LoanId.random() is the generator.",
+    "ADR-0004: Money rounds half-even to two decimals.",
+    "ADR-0003: Loan construction and transitions recorded; Loan construction invariants still to implement."
+  ],
+  "blockers": [
+    "Same-millisecond UUIDv7 ordering test was flaky; it now passes but the root cause is not confirmed (v7 only guarantees millisecond-level ordering)."
+  ],
+  "side_quests": [],
+  "verification": { "all_passed": false },
+  "reflection": "Q1: I attempted to finish day 1. I wrote the aggregate root, the Money value object and the tests to cover the code. I understood how in DDD business rules might come from another party, and that is one of the main reasons I struggled with ADRs and decisions in general: I was trying to be the BA and the developer as well. From a business perspective I should ease down since this is just a learning project, but I wanted to create something correct and similar to production-grade software. Q2: ADR-0002 guarantees a V7 UUID. The constructor throws, so a service will handle that and convert to v7 before creating a valid LoanId. Q3: The promise is that ids generated in different timespans get sorted. If ids are created in the same millisecond that does not mean the same id is generated, but when sorting them they are in the same place. Feedback on the buddy: I was most frustrated that I felt I was going through the same questions just rephrased. I would have appreciated being told that an answer is wrong and that I have to think and answer again. It frustrates me that when I ask about something unclear I get questions back even where an answer from the buddy would fit the situation. I still need a guide to DDD and TDD besides this project; if so, give me sources and narrow it down, or update the agents so they give answers when the question is theoretical rather than project specific, after a few runs. I appreciate that it makes me think, but the continuous flow of questions felt like going nowhere.",
+  "buddy_questions_asked": [
+    "What did you attempt today, and how far did you get?",
+    "You settled on a validating LoanId constructor that rejects non-v7 UUIDs instead of converting them, and you noticed ADR-0002 says generate() while the code and tests say random(). In your own words, what is the ADR now promising, and what would have to be true for the ADR, the constructor, and the tests to all tell the same story?",
+    "Your flaky time-ordering test showed that ids from the same millisecond aren't guaranteed to be ordered. What does \"time-sortable\" actually promise in your domain, and is the test asserting that promise or a stronger one? Separately, when you got frustrated with the questions today, what kind of help would have moved you forward faster?"
+  ],
+  "achievements_unlocked": [
+    {
+      "id": "property-pioneer",
+      "stack": "java",
+      "scope": "per-stack",
+      "xp": 50,
+      "evidence": "./mvnw -pl projects/p1-loan-core-java8 -am test -Dtest='*Properties,*Property' exited 0; MoneyPropertiesTest ran 6 jqwik tests, 0 failures (2026-11-05, HEAD 55fbe48)"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Runtime contract (ADR-0016): PORT, /health/live and /health/ready.
+server:
+  port: ${PORT:8080}
+
+spring:
+  jackson:
+    default-property-inclusion: non_null
+  application:
+    name: loan-service
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState

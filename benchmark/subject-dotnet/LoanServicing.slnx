@@ -1,0 +1,27 @@
+<Solution>
+  <Project Path="loan-service/src/LoanServicing.LoanDomain/LoanServicing.LoanDomain.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanDomain.Tests/LoanServicing.LoanDomain.Tests.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanApplication/LoanServicing.LoanApplication.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanAdapterWeb/LoanServicing.LoanAdapterWeb.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanBootstrap/LoanServicing.LoanBootstrap.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanApplication.Tests/LoanServicing.LoanApplication.Tests.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanAdapterWeb.Tests/LoanServicing.LoanAdapterWeb.Tests.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanBootstrap.Tests/LoanServicing.LoanBootstrap.Tests.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanAdapterPersistence/LoanServicing.LoanAdapterPersistence.csproj" />
+  <Project Path="loan-service/src/LoanServicing.LoanAdapterMessaging/LoanServicing.LoanAdapterMessaging.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanAdapterPersistence.Tests/LoanServicing.LoanAdapterPersistence.Tests.csproj" />
+  <Project Path="loan-service/tests/LoanServicing.LoanAdapterMessaging.Tests/LoanServicing.LoanAdapterMessaging.Tests.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsDomain/LoanServicing.PaymentsDomain.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsApplication/LoanServicing.PaymentsApplication.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsDomain.Tests/LoanServicing.PaymentsDomain.Tests.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsApplication.Tests/LoanServicing.PaymentsApplication.Tests.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsAdapterWeb/LoanServicing.PaymentsAdapterWeb.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsAdapterWeb.Tests/LoanServicing.PaymentsAdapterWeb.Tests.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsAdapterPersistence/LoanServicing.PaymentsAdapterPersistence.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsAdapterPersistence.Tests/LoanServicing.PaymentsAdapterPersistence.Tests.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsAdapterMessaging/LoanServicing.PaymentsAdapterMessaging.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsAdapterMessaging.Tests/LoanServicing.PaymentsAdapterMessaging.Tests.csproj" />
+  <Project Path="payments-service/src/LoanServicing.PaymentsBootstrap/LoanServicing.PaymentsBootstrap.csproj" />
+  <Project Path="payments-service/tests/LoanServicing.PaymentsBootstrap.Tests/LoanServicing.PaymentsBootstrap.Tests.csproj" />
+  <Project Path="system-tests/tests/LoanServicing.SystemTests/LoanServicing.SystemTests.csproj" />
+</Solution>

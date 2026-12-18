@@ -1,0 +1,111 @@
+{
+  "arm": "graphify",
+  "task": "B2",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\mtoma\\AppData\\Local\\Temp\\bench-work\\graphify__B2__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 320.661,
+    "turns": 20
+  },
+  "tokens": {
+    "input": 40,
+    "output": 1219,
+    "cache_write": 132287,
+    "cache_read": 843268
+  },
+  "context": {
+    "peak": 93453,
+    "per_turn": [
+      27220,
+      32492,
+      36992,
+      58618,
+      74888,
+      89693,
+      93453,
+      28577,
+      32119,
+      40260,
+      44444,
+      45614,
+      48319,
+      49999,
+      56527,
+      66188,
+      66907,
+      27495,
+      27764,
+      28026
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Read": 2,
+      "Bash": 24,
+      "Write": 1,
+      "Glob": 1
+    },
+    "bytes_returned": {
+      "Read": 34811,
+      "Bash": 131742,
+      "Write": 183,
+      "Glob": 112
+    },
+    "wasted_reads": 2
+  },
+  "cost": {
+    "api_equiv_usd": 0.6503897000000001,
+    "cli_usd": 1.5202872,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.4461508,
+      "impl": 0.1742438,
+      "fix": 0.029995099999999997
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.257638,
+      "editing": 0.074093,
+      "verification": 0.168601,
+      "context_carry": 0.1181192,
+      "other": 0.0319385
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 1.829
+  },
+  "quality": {
+    "acceptance": false,
+    "regression": false,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 24,
+      "lines": 1036,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

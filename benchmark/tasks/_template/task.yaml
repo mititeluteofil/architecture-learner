@@ -1,0 +1,16 @@
+# Copy this folder to benchmark/tasks/T01 and edit. Folders starting with _ are ignored.
+category: local-change        # locate | local-change | cross-context | bug-fix | refactor | build
+epoch: subject-p5             # git tag of the subject to start from (or 'empty')
+phases: [plan, impl]             # 'plan' only for locate/explain tasks
+verify_cmd: mvn -q -B test    # visible tests; if they fail after impl, one fix pass runs
+time_cap_min: 30
+max_turns_plan: 40
+max_turns_impl: 80
+scope: [loan-service/**]      # files outside these globs count as out_of_scope
+# include: [curriculum/plans:spec]   # extra repo paths copied in, as src:dest
+# answer_must_contain: [outbox, same transaction]   # locate tasks: facts the answer must mention (case-insensitive)
+grade:
+  acceptance: mvn -q -B test -Dtest='T01*'     # runs after hidden/ is copied into the workspace root
+  regression: mvn -q -B test
+  # mutation: mvn -q -B org.pitest:pitest-maven:mutationCoverage
+  # lint: mvn -B -Dmaven.compiler.showWarnings=true clean compile
