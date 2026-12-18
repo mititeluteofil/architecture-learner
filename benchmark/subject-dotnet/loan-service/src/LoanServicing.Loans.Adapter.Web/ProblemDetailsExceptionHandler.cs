@@ -55,6 +55,11 @@ public sealed class ProblemDetailsExceptionHandler(IProblemDetailsService proble
                     "Idempotency key reused", ex);
                 conflict.Extensions["code"] = "idempotency-conflict";
                 return conflict;
+            case PaymentEndpointGone ex:
+                var gone = Problem(StatusCodes.Status410Gone, "gone", "Endpoint removed", ex);
+                gone.Extensions["code"] = "gone";
+                gone.Extensions["alternate"] = ex.Alternate;
+                return gone;
             case ArgumentException ex:
                 return Validation(ex.Message);
             default:

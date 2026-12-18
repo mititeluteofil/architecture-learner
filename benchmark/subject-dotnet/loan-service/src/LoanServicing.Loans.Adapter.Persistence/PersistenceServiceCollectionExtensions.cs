@@ -19,6 +19,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddSingleton<ILoanEventPublisher, OutboxWriter>();
         services.AddSingleton<PostgresOutboxStore>();
         services.AddSingleton<PostgresIdempotencyStore>();
+        services.AddSingleton<PostgresInbox>();
         return services;
     }
 }

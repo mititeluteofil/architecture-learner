@@ -30,3 +30,22 @@ public sealed class TransactionTemplateWrapper(TransactionTemplate transaction) 
 {
     public T InTransaction<T>(Func<T> work) => transaction.Execute(work);
 }
+
+/// <summary>Lets the command consumer use the persistence adapter's inbox table.</summary>
+public sealed class PostgresCommandInbox(PostgresInbox inbox) : ICommandInbox
+{
+    public bool FirstDelivery(Guid messageId) => inbox.FirstDelivery(messageId);
+}
+
+/// <summary>Writes the command consumer's replies into the outbox table, in the caller's transaction.</summary>
+public sealed class PostgresReplyOutbox(PostgresOutboxStore store, TimeProvider clock) : IReplyOutbox
+{
+    public void Append(Guid aggregateId, string eventType, string payloadJson, string headersJson) =>
+        store.Append(Guid.NewGuid(), "Loan", aggregateId, eventType, payloadJson, headersJson, clock.GetUtcNow());
+}
+
+/// <summary>Runs the command consumer's work inside the persistence adapter's transaction.</summary>
+public sealed class TransactionTemplateRunner(TransactionTemplate transaction) : ITransactionRunner
+{
+    public void Execute(Action work) => transaction.Execute(work);
+}

@@ -101,9 +101,9 @@ public sealed class ProblemDetailsAdviceTest : IDisposable
     [Fact]
     public async Task CurrencyMismatchIs422()
     {
-        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Throws(new CurrencyMismatch("EUR", "USD"));
+        _host.Originate.Originate(Arg.Any<IOriginateLoan.Command>()).Throws(new CurrencyMismatch("EUR", "USD"));
 
-        var response = await _host.Post("/v1/loans/" + DraftLoan().Id + "/payments", PaymentJson("10.00"), "k");
+        var response = await _host.Post("/v1/loans", OriginateJson("10.00"), "k");
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         await AssertProblem(response, "/problems/unprocessable-amount", "currency-mismatch");
@@ -112,9 +112,9 @@ public sealed class ProblemDetailsAdviceTest : IDisposable
     [Fact]
     public async Task InvalidAmountIs422()
     {
-        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Throws(new InvalidAmount("too many decimals"));
+        _host.Originate.Originate(Arg.Any<IOriginateLoan.Command>()).Throws(new InvalidAmount("too many decimals"));
 
-        var response = await _host.Post("/v1/loans/" + DraftLoan().Id + "/payments", PaymentJson("10.00"), "k");
+        var response = await _host.Post("/v1/loans", OriginateJson("10.00"), "k");
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         await AssertProblem(response, "/problems/unprocessable-amount", "invalid-amount");

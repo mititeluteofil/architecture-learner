@@ -35,23 +35,16 @@ public sealed class LoanServiceEndToEndTest : IClassFixture<LoanServiceFactory>
         activated.StatusCode.Should().Be(HttpStatusCode.OK);
         (await Body(activated))["state"]!.GetValue<string>().Should().Be("ACTIVE");
 
+        // Payments moved to payments-service (P6): the old endpoint answers 410 and points there.
         var payment = new { amount = new { amount = "100.00", currency = "EUR" } };
-        var paid = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
-        paid.StatusCode.Should().Be(HttpStatusCode.OK);
-        var paidBody = await Body(paid);
-        paidBody["applied"]!["amount"]!.GetValue<string>().Should().Be("100.00");
+        var gone = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
+        gone.StatusCode.Should().Be(HttpStatusCode.Gone);
+        var goneBody = await Body(gone);
+        goneBody["alternate"]!.GetValue<string>().Should().Be("/v1/payments");
+        goneBody["code"]!.GetValue<string>().Should().Be("gone");
 
         var loan = await Body(await Send(HttpMethod.Get, $"/v1/loans/{id}", null, null));
-        var afterPayment = loan["outstandingBalance"]!.ToJsonString();
-
-        // Replaying the payment returns the stored response and does not apply it twice.
-        var replay = await Send(HttpMethod.Post, $"/v1/loans/{id}/payments", "pay-1", payment);
-        replay.StatusCode.Should().Be(HttpStatusCode.OK);
-        // The stored body comes back from a jsonb column, which reorders keys, so compare structure, not text.
-        JsonNode.DeepEquals(await Body(replay), paidBody).Should().BeTrue();
-
-        var afterReplay = await Body(await Send(HttpMethod.Get, $"/v1/loans/{id}", null, null));
-        afterReplay["outstandingBalance"]!.ToJsonString().Should().Be(afterPayment);
+        loan["outstandingBalance"]!["currency"]!.GetValue<string>().Should().Be("EUR");
 
         var schedule = await Send(HttpMethod.Get, $"/v1/loans/{id}/schedule", null, null);
         schedule.StatusCode.Should().Be(HttpStatusCode.OK);

@@ -50,6 +50,19 @@ public sealed class PostgresOutboxStore(PgClient db, TransactionTemplate transac
         return done;
     });
 
+    /// <summary>
+    /// Inserts one row in the caller's transaction. Used for messages that are not domain events (the replies to
+    /// commands), so they are as reliable as events are (ADR-0020).
+    /// </summary>
+    public void Append(Guid id, string aggregateType, Guid aggregateId, string eventType, string payloadJson,
+        string headersJson, DateTimeOffset occurredAt) => db.Execute("""
+            INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, headers, occurred_at)
+            VALUES (@id, @type, @aggregate, @eventType, CAST(@payload AS jsonb), CAST(@headers AS jsonb),
+                    @occurredAt)
+            """,
+        ("id", id), ("type", aggregateType), ("aggregate", aggregateId), ("eventType", eventType),
+        ("payload", payloadJson), ("headers", headersJson), ("occurredAt", occurredAt));
+
     /// <summary>Deletes rows published before the cutoff; unpublished rows are never touched.</summary>
     public int DeletePublishedBefore(DateTimeOffset cutoff) =>
         db.Execute("DELETE FROM outbox WHERE published_at IS NOT NULL AND published_at < @cutoff",

@@ -7,11 +7,31 @@ namespace LoanServicing.Loans.Adapter.Messaging;
 public static class KafkaTopics
 {
     public const string LoanEventsName = "loan.events.v1";
+    public const string LoanCommandsName = "loan.commands.v1";
+    public const string LoanRepliesName = "loan.replies.v1";
     public const int Partitions = 6;
 
-    public static TopicSpecification LoanEvents() => new()
+    public static TopicSpecification LoanEvents() => Topic(LoanEventsName);
+
+    /// <summary>Every topic loan-service publishes to or consumes from, plus the dead-letter topic of what it consumes.</summary>
+    public static IReadOnlyList<TopicSpecification> All() =>
+    [
+        Topic(LoanEventsName),
+        Topic(LoanCommandsName),
+        Topic(LoanRepliesName),
+        new TopicSpecification { Name = DeadLetter(LoanCommandsName), NumPartitions = 1, ReplicationFactor = 1 },
+    ];
+
+    /// <summary>Dead-letter topic of a consumed topic (ADR-0024).</summary>
+    public static string DeadLetter(string topic) => topic + ".dlt";
+
+    /// <summary>The two replies to a payment command go to <c>loan.replies.v1</c>; everything else is an event.</summary>
+    public static string TopicFor(string eventType) =>
+        LoanReplies.IsReply(eventType) ? LoanRepliesName : LoanEventsName;
+
+    private static TopicSpecification Topic(string name) => new()
     {
-        Name = LoanEventsName,
+        Name = name,
         NumPartitions = Partitions,
         ReplicationFactor = 1,
     };

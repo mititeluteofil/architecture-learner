@@ -17,4 +17,25 @@
     <Project Path="loan-service/tests/LoanServicing.Loans.Adapter.Messaging.Tests/LoanServicing.Loans.Adapter.Messaging.Tests.csproj" />
     <Project Path="loan-service/tests/LoanServicing.Loans.Host.Tests/LoanServicing.Loans.Host.Tests.csproj" />
   </Folder>
+  <Folder Name="/payments-service/">
+    <Project Path="payments-service/src/LoanServicing.Payments.Domain/LoanServicing.Payments.Domain.csproj" />
+    <Project Path="payments-service/tests/LoanServicing.Payments.Domain.Tests/LoanServicing.Payments.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/payments-service/src/">
+    <Project Path="payments-service/src/LoanServicing.Payments.Application/LoanServicing.Payments.Application.csproj" />
+    <Project Path="payments-service/src/LoanServicing.Payments.Adapter.Messaging/LoanServicing.Payments.Adapter.Messaging.csproj" />
+    <Project Path="payments-service/src/LoanServicing.Payments.Adapter.Persistence/LoanServicing.Payments.Adapter.Persistence.csproj" />
+    <Project Path="payments-service/src/LoanServicing.Payments.Adapter.Web/LoanServicing.Payments.Adapter.Web.csproj" />
+    <Project Path="payments-service/src/LoanServicing.Payments.Host/LoanServicing.Payments.Host.csproj" />
+  </Folder>
+  <Folder Name="/payments-service/tests/">
+    <Project Path="payments-service/tests/LoanServicing.Payments.Application.Tests/LoanServicing.Payments.Application.Tests.csproj" />
+    <Project Path="payments-service/tests/LoanServicing.Payments.Adapter.Messaging.Tests/LoanServicing.Payments.Adapter.Messaging.Tests.csproj" />
+    <Project Path="payments-service/tests/LoanServicing.Payments.Adapter.Persistence.Tests/LoanServicing.Payments.Adapter.Persistence.Tests.csproj" />
+    <Project Path="payments-service/tests/LoanServicing.Payments.Adapter.Web.Tests/LoanServicing.Payments.Adapter.Web.Tests.csproj" />
+    <Project Path="payments-service/tests/LoanServicing.Payments.Host.Tests/LoanServicing.Payments.Host.Tests.csproj" />
+  </Folder>
+  <Folder Name="/system-tests/">
+    <Project Path="system-tests/LoanServicing.SystemTests/LoanServicing.SystemTests.csproj" />
+  </Folder>
 </Solution>

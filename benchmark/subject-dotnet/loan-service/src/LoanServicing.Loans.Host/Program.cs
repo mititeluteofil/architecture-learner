@@ -13,8 +13,8 @@ DatabaseUrl.Apply(builder.Configuration, builder.Configuration["DATABASE_URL"]);
 var port = int.TryParse(builder.Configuration["PORT"], out var configuredPort) ? configuredPort : 8080;
 builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(port));
 
-var connectionString = builder.Configuration.GetConnectionString("Loan")
-    ?? throw new InvalidOperationException("ConnectionStrings:Loan is not configured");
+var connectionString = LoanConnectionString(builder.Configuration);
+var schema = builder.Configuration["Loan:Database:Schema"] ?? "loan";
 var kafkaBootstrapServers = builder.Configuration["KAFKA_BOOTSTRAP_SERVERS"] ?? "localhost:9092";
 
 builder.Services.AddLoanUseCases(connectionString, kafkaBootstrapServers);
@@ -22,6 +22,11 @@ builder.Services.AddLoanWebAdapter();
 if (builder.Configuration.GetValue("Loan:Outbox:Relay:Enabled", true))
 {
     builder.Services.AddHostedService<OutboxScheduler>();
+}
+
+if (builder.Configuration.GetValue("Loan:Consumer:Enabled", true))
+{
+    builder.Services.AddHostedService<LoanCommandConsumer>();
 }
 
 // Liveness is "the process runs"; readiness mirrors Spring's readinessState: up between start and shutdown.
@@ -36,7 +41,7 @@ var app = builder.Build();
 if (app.Configuration.GetValue("Loan:Migrations:Enabled", true))
 {
     DatabaseMigrator.Migrate(connectionString,
-        app.Configuration["Loan:Migrations:Location"] ?? "infra/docker/db/migrations/loan");
+        app.Configuration["Loan:Migrations:Location"] ?? "infra/docker/db/migrations/loan", schema);
 }
 
 var readiness = app.Services.GetRequiredService<ReadinessState>();
@@ -50,6 +55,15 @@ app.MapHealthChecks("/health/live", HealthOptions(check => check.Tags.Contains("
 app.MapHealthChecks("/health/ready", HealthOptions(check => check.Tags.Contains("ready")));
 
 app.Run();
+
+// The loan tables live in their own schema, payments-service has its own (ADR-0022): Hikari's schema in Java.
+static string LoanConnectionString(IConfiguration configuration)
+{
+    var configured = configuration.GetConnectionString("Loan")
+        ?? throw new InvalidOperationException("ConnectionStrings:Loan is not configured");
+    var schema = configuration["Loan:Database:Schema"] ?? "loan";
+    return DatabaseMigrator.WithSearchPath(configured, schema);
+}
 
 static HealthCheckOptions HealthOptions(Func<HealthCheckRegistration, bool> predicate) => new()
 {

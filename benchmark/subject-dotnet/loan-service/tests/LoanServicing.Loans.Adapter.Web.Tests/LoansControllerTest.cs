@@ -91,19 +91,19 @@ public sealed class LoansControllerTest : IDisposable
     }
 
     [Fact]
-    public async Task PaymentReturnsAllocation()
+    public async Task PaymentEndpointIsGoneAndPointsToPaymentsService()
     {
         var loan = DraftLoan();
-        var applied = new Money(100m, Eur);
-        _host.ApplyPayment.Apply(Arg.Any<IApplyPayment.Command>()).Returns(
-            new PaymentApplication(new PaymentId(Guid.NewGuid()), applied, Money.Zero(Eur), []));
 
         var response = await _host.Post("/v1/loans/" + loan.Id + "/payments", PaymentJson("100.00"), "pay-1");
 
-        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.Gone);
+        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
         var body = await ReadJson(response);
-        body.GetProperty("applied").GetProperty("amount").GetString().Should().Be("100.00");
-        body.GetProperty("excess").GetProperty("amount").GetString().Should().Be("0.00");
+        body.GetProperty("type").GetString().Should().Be("/problems/gone");
+        body.GetProperty("code").GetString().Should().Be("gone");
+        body.GetProperty("alternate").GetString().Should().Be("/v1/payments");
+        _host.ApplyPayment.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]

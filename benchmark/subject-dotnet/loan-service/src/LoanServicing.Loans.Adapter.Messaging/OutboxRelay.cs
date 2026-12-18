@@ -45,7 +45,7 @@ public sealed class OutboxRelay(IOutboxSource source, EventEnvelopeSerializer en
             ],
         };
         // The Confluent producer has no max.block.ms, so the timeout bounds the wait for the ack instead.
-        var send = producer.ProduceAsync(KafkaTopics.LoanEventsName, record);
+        var send = producer.ProduceAsync(KafkaTopics.TopicFor(message.EventType), record);
         if (!send.Wait(sendTimeout))
         {
             throw new TimeoutException($"No ack from the broker within {sendTimeout}");

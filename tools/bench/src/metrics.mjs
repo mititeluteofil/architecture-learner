@@ -132,7 +132,10 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
 
   const compactions = events.filter(e => (e.type === 'system' && e.subtype === 'compact_boundary') || e.isCompactSummary).length;
   const stamps = events.map(e => Date.parse(e.timestamp)).filter(Number.isFinite);
-  const wall_s = result?.duration_ms != null ? result.duration_ms / 1000
+  // A session that waits on background subagents emits a `result` per resumed segment, each timing only that
+  // segment: then the elapsed time is the span of the transcript.
+  const resumed = events.filter(e => e.type === 'result').length > 1 && stamps.length > 1;
+  const wall_s = !resumed && result?.duration_ms != null ? result.duration_ms / 1000
     : stamps.length > 1 ? (Math.max(...stamps) - Math.min(...stamps)) / 1000 : 0;
 
   return {

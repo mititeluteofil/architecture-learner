@@ -68,7 +68,7 @@ public sealed class OutboxScheduler(OutboxRelay relay, OutboxJanitor janitor, IC
         try
         {
             using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = bootstrap }).Build();
-            admin.CreateTopicsAsync([KafkaTopics.LoanEvents()],
+            admin.CreateTopicsAsync(KafkaTopics.All(),
                 new CreateTopicsOptions { RequestTimeout = TimeSpan.FromSeconds(10) }).GetAwaiter().GetResult();
             return true;
         }
@@ -78,8 +78,8 @@ public sealed class OutboxScheduler(OutboxRelay relay, OutboxJanitor janitor, IC
         }
         catch (Exception e)
         {
-            log.LogWarning("Could not create topic {Topic} on {Bootstrap}, will retry: {Error}",
-                KafkaTopics.LoanEventsName, bootstrap, e.Message);
+            log.LogWarning("Could not create topics {Topics} on {Bootstrap}, will retry: {Error}",
+                string.Join(", ", KafkaTopics.All().Select(t => t.Name)), bootstrap, e.Message);
             return false;
         }
     }

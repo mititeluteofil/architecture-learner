@@ -70,3 +70,13 @@ test('architecture tests with a display name are found by class, once per test i
   assert.deepEqual(trxArchTests(ws), { total: 1, failed: 1 });
   fs.rmSync(ws, { recursive: true, force: true });
 });
+
+test('a session resumed by background subagents is timed by its transcript span, not its last result', () => {
+  const t = [
+    { type: 'assistant', timestamp: '2026-01-01T10:00:00Z', message: { id: 'm1', model: 'claude-test', usage: { input_tokens: 1, output_tokens: 1 }, content: [] } },
+    { type: 'result', timestamp: '2026-01-01T10:05:00Z', duration_ms: 300_000 },
+    { type: 'assistant', timestamp: '2026-01-01T10:20:00Z', message: { id: 'm2', model: 'claude-test', usage: { input_tokens: 1, output_tokens: 1 }, content: [] } },
+    { type: 'result', timestamp: '2026-01-01T10:20:10Z', duration_ms: 10_000 },
+  ].map(e => JSON.stringify(e)).join('\n');
+  assert.equal(phaseMetrics(t, { phase: 'impl', expectedModel: 'claude-test', pricing: { models: {} } }).wall_s, 1210);
+});

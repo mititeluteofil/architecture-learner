@@ -30,6 +30,9 @@ public static class UseCaseRegistration
         // The bridges are the only place the adapters meet (ADR-0012).
         services.AddSingleton<IOutboxEventSerializer, EnvelopeOutboxEventSerializer>();
         services.AddSingleton<IOutboxSource, PostgresOutboxSource>();
+        services.AddSingleton<ICommandInbox, PostgresCommandInbox>();
+        services.AddSingleton<IReplyOutbox, PostgresReplyOutbox>();
+        services.AddSingleton<ITransactionRunner, TransactionTemplateRunner>();
         services.AddSingleton<IIdempotencyStore, TableIdempotencyStore>();
         services.AddSingleton<ITransactionWrapper, TransactionTemplateWrapper>();
 

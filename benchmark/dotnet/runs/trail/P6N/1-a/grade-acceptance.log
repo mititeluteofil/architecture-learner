@@ -1,0 +1,98 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  LoanServicing.Payments.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Domain\bin\Debug\net10.0\LoanServicing.Payments.Domain.dll
+  LoanServicing.Payments.Application -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Application\bin\Debug\net10.0\LoanServicing.Payments.Application.dll
+  LoanServicing.Payments.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Domain.Tests\bin\Debug\net10.0\LoanServicing.Payments.Domain.Tests.dll
+  LoanServicing.Loans.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Domain\bin\Debug\net10.0\LoanServicing.Loans.Domain.dll
+  LoanServicing.Payments.Adapter.Persistence -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Adapter.Persistence\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Persistence.dll
+  LoanServicing.Payments.Adapter.Messaging -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Adapter.Messaging\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Messaging.dll
+  LoanServicing.Payments.Application.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Application.Tests\bin\Debug\net10.0\LoanServicing.Payments.Application.Tests.dll
+  LoanServicing.Payments.Adapter.Web -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Adapter.Web\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Web.dll
+  LoanServicing.Payments.Adapter.Persistence.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Persistence.Tests.dll
+  LoanServicing.Loans.Application -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Application\bin\Debug\net10.0\LoanServicing.Loans.Application.dll
+  LoanServicing.Payments.Adapter.Messaging.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Messaging.Tests.dll
+  LoanServicing.Loans.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll
+  LoanServicing.Loans.Adapter.Messaging -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Messaging\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.dll
+  LoanServicing.Loans.Application.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll
+  LoanServicing.Payments.Adapter.Web.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Web.Tests.dll
+  LoanServicing.Payments.Host -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\src\LoanServicing.Payments.Host\bin\Debug\net10.0\LoanServicing.Payments.Host.dll
+  LoanServicing.Loans.Adapter.Persistence -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Persistence\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.dll
+  LoanServicing.Loans.Adapter.Web -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Web\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.dll
+  LoanServicing.Loans.Adapter.Messaging.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.Tests.dll
+  LoanServicing.Loans.Adapter.Web.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll
+  LoanServicing.Loans.Adapter.Persistence.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.Tests.dll
+  LoanServicing.Payments.Host.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Host.Tests\bin\Debug\net10.0\LoanServicing.Payments.Host.Tests.dll
+  LoanServicing.Loans.Host -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\src\LoanServicing.Loans.Host\bin\Debug\net10.0\LoanServicing.Loans.Host.dll
+  LoanServicing.SystemTests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\system-tests\LoanServicing.SystemTests\bin\Debug\net10.0\LoanServicing.SystemTests.dll
+  LoanServicing.Loans.Host.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.26
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Messaging.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Domain.Tests\bin\Debug\net10.0\LoanServicing.Payments.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Persistence.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Payments.Adapter.Web.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Application.Tests\bin\Debug\net10.0\LoanServicing.Payments.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\payments-service\tests\LoanServicing.Payments.Host.Tests\bin\Debug\net10.0\LoanServicing.Payments.Host.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\system-tests\LoanServicing.SystemTests\bin\Debug\net10.0\LoanServicing.SystemTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0.trx
+
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 363 ms - LoanServicing.Loans.Application.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 260 ms - LoanServicing.Payments.Domain.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_02_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    23, Skipped:     0, Total:    23, Duration: 447 ms - LoanServicing.Payments.Application.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0[2].trx
+
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 2 s - LoanServicing.Loans.Adapter.Web.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_04_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 2 s - LoanServicing.Payments.Adapter.Web.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0[3].trx
+
+Passed!  - Failed:     0, Passed:   110, Skipped:     0, Total:   110, Duration: 4 s - LoanServicing.Loans.Domain.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_11_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    23, Skipped:     0, Total:    23, Duration: 1 s - LoanServicing.Loans.Adapter.Persistence.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_13_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 1 s - LoanServicing.Payments.Adapter.Persistence.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_02_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 11 s - LoanServicing.Payments.Host.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0[4].trx
+
+Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 15 s - LoanServicing.Payments.Adapter.Messaging.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_02_net10.0[2].trx
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 16 s - LoanServicing.Loans.Host.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_01_net10.0[5].trx
+
+Passed!  - Failed:     0, Passed:    23, Skipped:     0, Total:    23, Duration: 23 s - LoanServicing.Loans.Adapter.Messaging.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P6N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_13_57_21_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 44 s - LoanServicing.SystemTests.dll (net10.0)

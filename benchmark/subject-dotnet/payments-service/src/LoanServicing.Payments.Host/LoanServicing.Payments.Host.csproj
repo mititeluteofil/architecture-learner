@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.Payments.Host</RootNamespace>
+    <!-- Several hosts share one test process (system tests), so the entry point is an explicit Main, not top-level code. -->
+    <StartupObject>LoanServicing.Payments.Host.PaymentsServiceApplication</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.Payments.Adapter.Web/LoanServicing.Payments.Adapter.Web.csproj" />
+    <ProjectReference Include="../LoanServicing.Payments.Adapter.Persistence/LoanServicing.Payments.Adapter.Persistence.csproj" />
+    <ProjectReference Include="../LoanServicing.Payments.Adapter.Messaging/LoanServicing.Payments.Adapter.Messaging.csproj" />
+    <ProjectReference Include="../LoanServicing.Payments.Application/LoanServicing.Payments.Application.csproj" />
+    <InternalsVisibleTo Include="LoanServicing.Payments.Host.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="payments.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

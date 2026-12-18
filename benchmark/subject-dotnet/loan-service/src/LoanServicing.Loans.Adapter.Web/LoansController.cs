@@ -11,7 +11,6 @@ public sealed class LoansController(
     IOriginateLoan originate,
     IGetLoan getLoan,
     IActivateLoan activate,
-    IApplyPayment applyPayment,
     ICloseLoan close,
     LoanWebMapper mapper,
     IdempotentExecutor idempotency) : Api.ILoansApiController
@@ -42,16 +41,9 @@ public sealed class LoansController(
         }));
     }
 
-    public Task<ActionResult<Api.PaymentResult>> ApplyPaymentAsync(
-        Guid loanId, string idempotency_Key, Api.ApplyPaymentRequest body)
-    {
-        var id = new LoanId(loanId);
-        return Task.FromResult(idempotency.Execute(idempotency_Key, "applyPayment:" + id, body, () =>
-        {
-            var command = mapper.ToCommand(id, mapper.NewPaymentId(), body);
-            return (ActionResult<Api.PaymentResult>)new OkObjectResult(mapper.ToDto(applyPayment.Apply(command)));
-        }));
-    }
+    /// <summary>Removed in P6: payments are received by payments-service. Answered with 410 by <see cref="ProblemDetailsExceptionHandler"/>.</summary>
+    public Task<IActionResult> ApplyPaymentAsync(Guid loanId, string idempotency_Key, Api.ApplyPaymentRequest body) =>
+        throw new PaymentEndpointGone();
 
     public Task<ActionResult<Api.Loan>> CloseLoanAsync(Guid loanId, string idempotency_Key)
     {

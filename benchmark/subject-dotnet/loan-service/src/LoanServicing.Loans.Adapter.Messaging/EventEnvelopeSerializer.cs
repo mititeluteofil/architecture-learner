@@ -81,10 +81,18 @@ public sealed class EventEnvelopeSerializer
         return envelope.ToJsonString();
     }
 
-    /// <summary><c>loan.PaymentApplied.v1</c> to <c>contracts/events/loan/PaymentApplied.v1.json</c>.</summary>
+    /// <summary>
+    /// <c>loan.PaymentApplied.v1</c> to <c>contracts/events/loan/PaymentApplied.v1.json</c>. Replies are not events,
+    /// so theirs sit in <c>contracts/messages/</c>.
+    /// </summary>
     internal static string DataSchema(string type)
     {
         var parts = type.Split('.');
+        if (LoanReplies.IsReply(type))
+        {
+            return "contracts/messages/" + parts[1] + "." + parts[2] + ".json";
+        }
+
         return "contracts/events/" + parts[0] + "/" + parts[1] + "." + parts[2] + ".json";
     }
 

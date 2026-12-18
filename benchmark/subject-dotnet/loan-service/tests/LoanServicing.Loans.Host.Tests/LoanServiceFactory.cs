@@ -12,6 +12,8 @@ namespace LoanServicing.Loans.Host.Tests;
 /// </summary>
 public class LoanServiceFactory : WebApplicationFactory<Program>
 {
+    private const string Schema = "loan";
+
     private static readonly PostgreSqlContainer Postgres = StartPostgres();
 
     private readonly string? _kafkaBootstrapServers;
@@ -35,19 +37,24 @@ public class LoanServiceFactory : WebApplicationFactory<Program>
         var container = new PostgreSqlBuilder("postgres:16-alpine").Build();
         container.StartAsync().GetAwaiter().GetResult();
         // Migrated once here: factories in different test classes start in parallel against the same database.
-        DatabaseMigrator.Migrate(container.GetConnectionString(),
-            RepoRoot.Path("infra", "docker", "db", "migrations", "loan"));
+        DatabaseMigrator.Migrate(LoanConnectionString(container),
+            RepoRoot.Path("infra", "docker", "db", "migrations", "loan"), Schema);
         return container;
     }
+
+    // The loan tables live in their own schema, as in a deployed environment (ADR-0022).
+    private static string LoanConnectionString(PostgreSqlContainer container) =>
+        container.GetConnectionString() + ";Search Path=" + Schema;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("PORT", "0");
-        builder.UseSetting("ConnectionStrings:Loan", Postgres.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:Loan", LoanConnectionString(Postgres));
         builder.UseSetting("Loan:Migrations:Enabled", "false");
         builder.UseSetting("Loan:Migrations:Location",
             RepoRoot.Path("infra", "docker", "db", "migrations", "loan"));
         builder.UseSetting("Loan:Outbox:Relay:Enabled", "false");
+        builder.UseSetting("Loan:Consumer:Enabled", "false");
         if (_kafkaBootstrapServers is not null)
         {
             builder.UseSetting("KAFKA_BOOTSTRAP_SERVERS", _kafkaBootstrapServers);
