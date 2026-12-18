@@ -2,4 +2,7 @@
   <PropertyGroup>
     <RootNamespace>LoanServicing.Loans.Domain</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LoanServicing.Loans.Domain.Tests" />
+  </ItemGroup>
 </Project>

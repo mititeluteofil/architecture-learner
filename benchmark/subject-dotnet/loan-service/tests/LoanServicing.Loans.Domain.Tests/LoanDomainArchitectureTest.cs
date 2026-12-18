@@ -1,5 +1,6 @@
 using FluentAssertions;
 using LoanServicing.Loans.Domain.Error;
+using LoanServicing.Loans.Domain.Event;
 using LoanServicing.Loans.Domain.Model;
 using NetArchTest.Rules;
 
@@ -55,6 +56,16 @@ public class LoanDomainArchitectureTest
     {
         var result = Types.InAssembly(DomainAssembly)
             .That().Inherit(typeof(LoanState))
+            .Should().BeSealed()
+            .GetResult();
+        result.IsSuccessful.Should().BeTrue();
+    }
+
+    [Fact(DisplayName = "LoanEvent subtypes are sealed")]
+    public void Loan_events_are_sealed()
+    {
+        var result = Types.InAssembly(DomainAssembly)
+            .That().Inherit(typeof(LoanEvent))
             .Should().BeSealed()
             .GetResult();
         result.IsSuccessful.Should().BeTrue();

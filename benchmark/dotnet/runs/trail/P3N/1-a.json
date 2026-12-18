@@ -1,0 +1,133 @@
+{
+  "arm": "trail",
+  "task": "P3N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trail__P3N__1-a",
+  "env": {
+    "cli": "2.1.305 (Claude Code)",
+    "subject_epoch": "dotnet-p2",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 105631
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 141464
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 712.466,
+    "turns": 37
+  },
+  "tokens": {
+    "input": 76,
+    "output": 78190,
+    "cache_write": 213774,
+    "cache_read": 2956931
+  },
+  "context": {
+    "peak": 141464,
+    "per_turn": [
+      26138,
+      32652,
+      37696,
+      44714,
+      53230,
+      54709,
+      65016,
+      75924,
+      82136,
+      87962,
+      92020,
+      99585,
+      105631,
+      30062,
+      35578,
+      47686,
+      51754,
+      53552,
+      61729,
+      62415,
+      73060,
+      76920,
+      84401,
+      84955,
+      94837,
+      96774,
+      109602,
+      118346,
+      126594,
+      135157,
+      135663,
+      136660,
+      137178,
+      138763,
+      139639,
+      140579,
+      141464
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 1,
+      "Bash": 32,
+      "Write": 38,
+      "Read": 9
+    },
+    "bytes_returned": {
+      "Skill": 22,
+      "Bash": 192125,
+      "Write": 8951,
+      "Read": 56433
+    },
+    "wasted_reads": 9
+  },
+  "cost": {
+    "api_equiv_usd": 2.5832043000000002,
+    "cli_usd": 2.5832043,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.3007264000000003,
+      "impl": 1.2824779000000002,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 1.0955905795019925,
+      "editing": 0.8442545186344323,
+      "verification": 0.08053045554565529,
+      "context_carry": 0.37252830000000003,
+      "other": 0.19030044631791998
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 6.921
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 45,
+      "lines": 2295,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

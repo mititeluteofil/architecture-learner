@@ -1,0 +1,22 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  LoanServicing.Loans.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\src\LoanServicing.Loans.Domain\bin\Debug\net10.0\LoanServicing.Loans.Domain.dll
+  LoanServicing.Loans.Application -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\src\LoanServicing.Loans.Application\bin\Debug\net10.0\LoanServicing.Loans.Application.dll
+  LoanServicing.Loans.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll
+  LoanServicing.Loans.Application.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.84
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_03_51_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 188 ms - LoanServicing.Loans.Application.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P3N__1-a\.bench\trx\tmititelu_W3132_2026-12-18_12_03_51_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:   110, Skipped:     0, Total:   110, Duration: 2 s - LoanServicing.Loans.Domain.Tests.dll (net10.0)

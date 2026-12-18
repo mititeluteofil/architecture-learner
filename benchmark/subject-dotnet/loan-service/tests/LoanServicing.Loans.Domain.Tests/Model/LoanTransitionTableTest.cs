@@ -12,24 +12,51 @@ public class LoanTransitionTableTest
     private static Money Eur(string amount) =>
         new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Euro);
 
-    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"));
+    private static Loan NewDraft() => Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"),
+        new InterestRate(0m), new Term(1), Day.AddMonths(1));
+
+    private static Loan Activated(Loan loan)
+    {
+        loan.Activate(Day);
+        return loan;
+    }
+
+    private static Loan Paid(Loan loan)
+    {
+        loan.ApplyPayment(new PaymentId(Guid.NewGuid()), Eur("10"), Day);
+        return loan;
+    }
+
+    private static Loan Delinquent()
+    {
+        var loan = Activated(NewDraft());
+        loan.MarkDelinquent(Day, 3);
+        return loan;
+    }
+
+    private static Loan Closed()
+    {
+        var loan = Paid(Activated(NewDraft()));
+        loan.Close(Day);
+        return loan;
+    }
 
     private static readonly Dictionary<string, Func<Loan, Loan>> Commands = new()
     {
-        ["activate"] = l => l.Activate(Day),
-        ["markDelinquent"] = l => l.MarkDelinquent(Day, 3),
-        ["cure"] = l => l.Cure(Day),
-        ["applyPayment"] = l => l.ApplyPayment(Eur("10"), Day),
-        ["close"] = l => l.Close(Day),
+        ["activate"] = l => { l.Activate(Day); return l; },
+        ["markDelinquent"] = l => { l.MarkDelinquent(Day, 3); return l; },
+        ["cure"] = l => { l.Cure(Day); return l; },
+        ["applyPayment"] = Paid,
+        ["close"] = l => { l.Close(Day); return l; },
     };
 
     private static readonly Dictionary<string, Func<Loan>> States = new()
     {
         ["Draft"] = NewDraft,
-        ["Active"] = () => NewDraft().Activate(Day),
-        ["Delinquent"] = () => NewDraft().Activate(Day).MarkDelinquent(Day, 3),
-        ["PaidInFull"] = () => NewDraft().Activate(Day).ApplyPayment(Eur("10"), Day),
-        ["Closed"] = () => NewDraft().Activate(Day).ApplyPayment(Eur("10"), Day).Close(Day),
+        ["Active"] = () => Activated(NewDraft()),
+        ["Delinquent"] = Delinquent,
+        ["PaidInFull"] = () => Paid(Activated(NewDraft())),
+        ["Closed"] = Closed,
     };
 
     /// <summary>from-state/command to resulting state name; absent when refused.</summary>

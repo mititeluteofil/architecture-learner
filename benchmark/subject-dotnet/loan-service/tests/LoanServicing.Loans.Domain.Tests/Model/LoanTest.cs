@@ -8,6 +8,8 @@ public class LoanTest
 {
     private static readonly DateOnly D1 = new(2025, 1, 1);
     private static readonly DateOnly D2 = new(2025, 2, 1);
+    private static readonly InterestRate NoInterest = new(0m);
+    private static readonly Term OneMonth = new(1);
 
     private static readonly Currency Euro = Currency.GetInstance("EUR");
     private static readonly Currency Usd = Currency.GetInstance("USD");
@@ -15,9 +17,38 @@ public class LoanTest
     private static Money Eur(string amount) =>
         new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Euro);
 
-    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"));
+    private static PaymentId Payment() => new(Guid.NewGuid());
 
-    private static Loan NewActive() => NewDraft().Activate(D1);
+    private static Loan Draft() =>
+        Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("10"), NoInterest, OneMonth, D2);
+
+    private static Loan Active()
+    {
+        var loan = Draft();
+        loan.Activate(D1);
+        return loan;
+    }
+
+    private static Loan Delinquent()
+    {
+        var loan = Active();
+        loan.MarkDelinquent(D2, 5);
+        return loan;
+    }
+
+    private static Loan Paid()
+    {
+        var loan = Active();
+        loan.ApplyPayment(Payment(), Eur("10"), D2);
+        return loan;
+    }
+
+    private static Loan Closed()
+    {
+        var loan = Paid();
+        loan.Close(D2);
+        return loan;
+    }
 
     public class Construction
     {
@@ -26,9 +57,9 @@ public class LoanTest
         {
             var id = LoanId.NewId();
             var borrower = new BorrowerId(Guid.NewGuid());
-            var noId = () => Loan.Draft(null!, borrower, Eur("10"));
-            var noBorrower = () => Loan.Draft(id, null!, Eur("10"));
-            var noPrincipal = () => Loan.Draft(id, borrower, null!);
+            var noId = () => Loan.Originate(null!, borrower, Eur("10"), NoInterest, OneMonth, D2);
+            var noBorrower = () => Loan.Originate(id, null!, Eur("10"), NoInterest, OneMonth, D2);
+            var noPrincipal = () => Loan.Originate(id, borrower, null!, NoInterest, OneMonth, D2);
             noId.Should().Throw<ArgumentNullException>().WithParameterName("id");
             noBorrower.Should().Throw<ArgumentNullException>().WithParameterName("borrower");
             noPrincipal.Should().Throw<ArgumentNullException>().WithParameterName("principal");
@@ -39,8 +70,8 @@ public class LoanTest
         {
             var id = LoanId.NewId();
             var borrower = new BorrowerId(Guid.NewGuid());
-            var zero = () => Loan.Draft(id, borrower, Money.Zero(Euro));
-            var negative = () => Loan.Draft(id, borrower, Eur("-1"));
+            var zero = () => Loan.Originate(id, borrower, Money.Zero(Euro), NoInterest, OneMonth, D2);
+            var negative = () => Loan.Originate(id, borrower, Eur("-1"), NoInterest, OneMonth, D2);
             zero.Should().Throw<InvalidAmount>();
             negative.Should().Throw<InvalidAmount>();
         }
@@ -48,7 +79,7 @@ public class LoanTest
         [Fact(DisplayName = "a new loan is a draft with the balance equal to the principal")]
         public void Starts_as_draft()
         {
-            var loan = NewDraft();
+            var loan = Draft();
             loan.State.Should().Be(new LoanState.Draft());
             loan.OutstandingBalance.Should().Be(loan.Principal);
         }
@@ -58,36 +89,32 @@ public class LoanTest
         {
             var id = LoanId.NewId();
             var borrower = new BorrowerId(Guid.NewGuid());
-            var a = Loan.Draft(id, borrower, Eur("10"));
-            a.Should().Be(a.Activate(D1));
-            a.GetHashCode().Should().Be(a.Activate(D1).GetHashCode());
-            a.Should().NotBe(NewDraft());
+            var a = Loan.Originate(id, borrower, Eur("10"), NoInterest, OneMonth, D2);
+            var b = Loan.Originate(id, borrower, Eur("10"), NoInterest, OneMonth, D2);
+            b.Activate(D1);
+            a.Should().Be(b);
+            a.GetHashCode().Should().Be(b.GetHashCode());
+            a.Should().NotBe(Draft());
         }
     }
 
     public class Activate
     {
         [Fact(DisplayName = "draft loan becomes active when activated")]
-        public void Draft_becomes_active() =>
-            NewDraft().Activate(D1).State.Should().Be(new LoanState.Active(D1));
+        public void Draft_becomes_active() => Active().State.Should().Be(new LoanState.Active(D1));
 
-        [Fact(DisplayName = "activation returns a new instance and leaves the original unchanged")]
-        public void Immutable()
+        [Fact(DisplayName = "activation changes the loan in place")]
+        public void Mutates_in_place()
         {
-            var original = NewDraft();
-            var activated = original.Activate(D1);
-            original.State.Should().Be(new LoanState.Draft());
-            activated.Should().NotBeSameAs(original);
+            var loan = Draft();
+            loan.Activate(D1);
+            loan.State.Should().Be(new LoanState.Active(D1));
         }
 
         [Fact(DisplayName = "activation is rejected when loan is not in draft")]
         public void Rejected_when_not_draft()
         {
-            var active = NewActive();
-            var delinquent = active.MarkDelinquent(D2, 5);
-            var paid = active.ApplyPayment(Eur("10"), D2);
-            var closed = paid.Close(D2);
-            foreach (var loan in new[] { active, delinquent, paid, closed })
+            foreach (var loan in new[] { Active(), Delinquent(), Paid(), Closed() })
             {
                 var act = () => loan.Activate(D2);
                 act.Should().Throw<IllegalTransition>();
@@ -97,35 +124,49 @@ public class LoanTest
 
     public class ApplyPayment
     {
+        private static Loan TwelveMonths()
+        {
+            var loan = Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("12"), NoInterest,
+                new Term(12), D2);
+            loan.Activate(D1);
+            return loan;
+        }
+
         [Fact(DisplayName = "payment reduces the outstanding balance by the payment amount")]
         public void Reduces_balance()
         {
-            var loan = NewActive().ApplyPayment(Eur("4"), D2);
-            loan.OutstandingBalance.Should().Be(Eur("6"));
+            var loan = TwelveMonths();
+            var result = loan.ApplyPayment(Payment(), Eur("4"), D2);
+            result.Applied.Should().Be(Eur("4"));
+            result.Excess.Should().Be(Money.Zero(Euro));
+            loan.OutstandingBalance.Should().Be(Eur("8"));
             loan.State.Should().Be(new LoanState.Active(D1));
         }
 
         [Fact(DisplayName = "payment that clears the balance marks the loan paid in full")]
         public void Clears_balance()
         {
-            var loan = NewActive().ApplyPayment(Eur("10"), D2);
+            var loan = Paid();
             loan.State.Should().Be(new LoanState.PaidInFull(D2));
             loan.OutstandingBalance.Should().Be(Money.Zero(Euro));
         }
 
-        [Fact(DisplayName = "payment larger than the outstanding balance is rejected")]
+        [Fact(DisplayName = "payment larger than the outstanding balance returns the rest as excess (ADR-0026)")]
         public void Overpayment()
         {
-            var act = () => NewActive().ApplyPayment(Eur("10.01"), D2);
-            act.Should().Throw<InvalidAmount>();
+            var loan = Active();
+            var result = loan.ApplyPayment(Payment(), Eur("10.01"), D2);
+            result.Applied.Should().Be(Eur("10"));
+            result.Excess.Should().Be(Eur("0.01"));
+            loan.State.Should().Be(new LoanState.PaidInFull(D2));
         }
 
         [Fact(DisplayName = "zero or negative payment is rejected")]
         public void Non_positive_payment()
         {
-            var loan = NewActive();
-            var zero = () => loan.ApplyPayment(Money.Zero(Euro), D2);
-            var negative = () => loan.ApplyPayment(Eur("-1"), D2);
+            var loan = Active();
+            var zero = () => loan.ApplyPayment(Payment(), Money.Zero(Euro), D2);
+            var negative = () => loan.ApplyPayment(Payment(), Eur("-1"), D2);
             zero.Should().Throw<InvalidAmount>();
             negative.Should().Throw<InvalidAmount>();
         }
@@ -133,18 +174,17 @@ public class LoanTest
         [Fact(DisplayName = "payment in a different currency is rejected")]
         public void Other_currency()
         {
-            var loan = NewActive();
-            var act = () => loan.ApplyPayment(new Money(1m, Usd), D2);
+            var loan = Active();
+            var act = () => loan.ApplyPayment(Payment(), new Money(1m, Usd), D2);
             act.Should().Throw<CurrencyMismatch>();
         }
 
         [Fact(DisplayName = "payment is rejected when loan is draft, paid in full or closed")]
         public void Rejected_in_other_states()
         {
-            var paid = NewActive().ApplyPayment(Eur("10"), D2);
-            foreach (var loan in new[] { NewDraft(), paid, paid.Close(D2) })
+            foreach (var loan in new[] { Draft(), Paid(), Closed() })
             {
-                var act = () => loan.ApplyPayment(Eur("1"), D2);
+                var act = () => loan.ApplyPayment(Payment(), Eur("1"), D2);
                 act.Should().Throw<IllegalTransition>();
             }
         }
@@ -152,11 +192,14 @@ public class LoanTest
         [Fact(DisplayName = "payment on a delinquent loan is accepted and keeps it delinquent until cleared")]
         public void Delinquent_payment()
         {
-            var delinquent = NewActive().MarkDelinquent(D2, 5);
-            var partial = delinquent.ApplyPayment(Eur("3"), D2);
+            var partial = Delinquent();
+            partial.ApplyPayment(Payment(), Eur("3"), D2);
             partial.OutstandingBalance.Should().Be(Eur("7"));
             partial.State.Should().Be(new LoanState.Delinquent(D2, 5));
-            delinquent.ApplyPayment(Eur("10"), D2).State.Should().Be(new LoanState.PaidInFull(D2));
+
+            var full = Delinquent();
+            full.ApplyPayment(Payment(), Eur("10"), D2);
+            full.State.Should().Be(new LoanState.PaidInFull(D2));
         }
     }
 
@@ -165,7 +208,8 @@ public class LoanTest
         [Fact(DisplayName = "active loan becomes delinquent with balance unchanged")]
         public void Active_becomes_delinquent()
         {
-            var loan = NewActive().MarkDelinquent(D2, 30);
+            var loan = Active();
+            loan.MarkDelinquent(D2, 30);
             loan.State.Should().Be(new LoanState.Delinquent(D2, 30));
             loan.OutstandingBalance.Should().Be(Eur("10"));
         }
@@ -173,9 +217,7 @@ public class LoanTest
         [Fact(DisplayName = "marking delinquent is rejected when loan is not active")]
         public void Rejected_when_not_active()
         {
-            var delinquent = NewActive().MarkDelinquent(D2, 5);
-            var paid = NewActive().ApplyPayment(Eur("10"), D2);
-            foreach (var loan in new[] { NewDraft(), delinquent, paid, paid.Close(D2) })
+            foreach (var loan in new[] { Draft(), Delinquent(), Paid(), Closed() })
             {
                 var act = () => loan.MarkDelinquent(D2, 5);
                 act.Should().Throw<IllegalTransition>();
@@ -185,8 +227,10 @@ public class LoanTest
         [Fact(DisplayName = "a delinquent loan can be cured back to active")]
         public void Cure()
         {
-            NewActive().MarkDelinquent(D2, 5).Cure(D2).State.Should().Be(new LoanState.Active(D2));
-            var act = () => NewActive().Cure(D2);
+            var loan = Delinquent();
+            loan.Cure(D2);
+            loan.State.Should().Be(new LoanState.Active(D2));
+            var act = () => Active().Cure(D2);
             act.Should().Throw<IllegalTransition>();
         }
     }
@@ -194,14 +238,13 @@ public class LoanTest
     public class Close
     {
         [Fact(DisplayName = "paid in full loan can be closed")]
-        public void Paid_can_be_closed() =>
-            NewActive().ApplyPayment(Eur("10"), D2).Close(D2).State.Should().Be(new LoanState.Closed(D2));
+        public void Paid_can_be_closed() => Closed().State.Should().Be(new LoanState.Closed(D2));
 
         [Fact(DisplayName = "closing is rejected while an outstanding balance remains")]
         public void Rejected_with_balance()
         {
-            var active = () => NewActive().Close(D2);
-            var delinquent = () => NewActive().MarkDelinquent(D2, 1).Close(D2);
+            var active = () => Active().Close(D2);
+            var delinquent = () => Delinquent().Close(D2);
             active.Should().Throw<IllegalTransition>();
             delinquent.Should().Throw<IllegalTransition>();
         }
@@ -209,8 +252,7 @@ public class LoanTest
         [Fact(DisplayName = "closing an already closed loan is rejected")]
         public void Rejected_when_closed()
         {
-            var closed = NewActive().ApplyPayment(Eur("10"), D2).Close(D2);
-            var act = () => closed.Close(D2);
+            var act = () => Closed().Close(D2);
             act.Should().Throw<IllegalTransition>();
         }
     }

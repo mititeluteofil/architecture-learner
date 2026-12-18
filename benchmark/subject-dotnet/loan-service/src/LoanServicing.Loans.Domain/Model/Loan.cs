@@ -1,25 +1,28 @@
 using System.Diagnostics;
 using LoanServicing.Loans.Domain.Error;
+using LoanServicing.Loans.Domain.Event;
+using LoanServicing.Loans.Domain.Service;
 
 namespace LoanServicing.Loans.Domain.Model;
 
 /// <summary>
-/// Loan aggregate (ADR-0005): identity-based equality, immutable; every command returns a new instance.
-/// Transitions follow ADR-0003 (plus cure) as one switch listing every LoanState (ADR-0006).
+/// Loan aggregate root (ADR-0005, ADR-0009): identity-based equality, mutable; commands change the loan in place
+/// and record events (ADR-0011). It owns its repayment schedule. Transitions follow ADR-0003 (plus cure) as one
+/// switch over every LoanState (ADR-0006).
 /// </summary>
 public sealed class Loan
 {
-    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstandingBalance, LoanState state)
+    private readonly List<LoanEvent> _events = [];
+
+    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+        RepaymentSchedule schedule, LoanState state)
     {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(borrower);
-        ArgumentNullException.ThrowIfNull(principal);
-        ArgumentNullException.ThrowIfNull(outstandingBalance);
-        ArgumentNullException.ThrowIfNull(state);
         Id = id;
         Borrower = borrower;
         Principal = principal;
-        OutstandingBalance = outstandingBalance;
+        Rate = rate;
+        Term = term;
+        Schedule = schedule;
         State = state;
     }
 
@@ -29,95 +32,229 @@ public sealed class Loan
 
     public Money Principal { get; }
 
-    public Money OutstandingBalance { get; }
+    public InterestRate Rate { get; }
 
-    public LoanState State { get; }
+    public Term Term { get; }
 
-    public static Loan Draft(LoanId id, BorrowerId borrower, Money principal)
+    public RepaymentSchedule Schedule { get; private set; }
+
+    /// <summary>Principal not yet repaid: principal minus principal paid.</summary>
+    public Money OutstandingBalance => Schedule.OutstandingPrincipal();
+
+    public LoanState State { get; private set; }
+
+    /// <summary>Optimistic-lock version, managed by persistence from P5 (ADR-0019).</summary>
+    public long Version { get; } = 0L;
+
+    public static Loan Originate(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term,
+        DateOnly firstDue)
     {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(borrower);
         ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(term);
         if (!principal.IsPositive)
         {
             throw new InvalidAmount("Principal must be positive");
         }
 
-        return new Loan(id, borrower, principal, principal, new LoanState.Draft());
+        var schedule = RepaymentSchedule.Annuity(principal, rate, term, firstDue);
+        var loan = new Loan(id, borrower, principal, rate, term, schedule, new LoanState.Draft());
+        loan._events.Add(new LoanOriginated(id, borrower, principal, rate, term, firstDue));
+        return loan;
     }
 
-    public Loan Activate(DateOnly on) => State switch
+    /// <summary>Returns the events recorded since the last pull and clears them (ADR-0011).</summary>
+    public IReadOnlyList<LoanEvent> PullEvents()
     {
-        LoanState.Draft => WithState(new LoanState.Active(on)),
-        LoanState.Active => Refuse("Active"),
-        LoanState.Delinquent => Refuse("Active"),
-        LoanState.PaidInFull => Refuse("Active"),
-        LoanState.Closed => Refuse("Active"),
+        var pulled = _events.ToArray();
+        _events.Clear();
+        return pulled;
+    }
+
+    public void Activate(DateOnly on)
+    {
+        switch (State)
+        {
+            case LoanState.Draft:
+                State = new LoanState.Active(on);
+                _events.Add(new LoanActivated(Id, on));
+                break;
+            case LoanState.Active:
+            case LoanState.Delinquent:
+            case LoanState.PaidInFull:
+            case LoanState.Closed:
+                Refuse<object>("Active");
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    internal void MarkDelinquent(DateOnly on, int daysPastDue)
+    {
+        switch (State)
+        {
+            case LoanState.Active:
+                State = new LoanState.Delinquent(on, daysPastDue);
+                _events.Add(new LoanDelinquent(Id, on, daysPastDue));
+                break;
+            case LoanState.Draft:
+            case LoanState.Delinquent:
+            case LoanState.PaidInFull:
+            case LoanState.Closed:
+                Refuse<object>("Delinquent");
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    internal void Cure(DateOnly on)
+    {
+        switch (State)
+        {
+            case LoanState.Delinquent:
+                State = new LoanState.Active(on);
+                _events.Add(new LoanCured(Id, on));
+                break;
+            case LoanState.Draft:
+            case LoanState.Active:
+            case LoanState.PaidInFull:
+            case LoanState.Closed:
+                Refuse<object>("Active");
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    /// <summary>
+    /// Waterfall (ADR-0026): oldest unsettled installment first, interest then principal. Whatever is left once
+    /// every installment is settled is returned as excess.
+    /// </summary>
+    public PaymentApplication ApplyPayment(PaymentId paymentId, Money amount, DateOnly on) => State switch
+    {
+        LoanState.Active => Pay(paymentId, amount, on),
+        LoanState.Delinquent => Pay(paymentId, amount, on),
+        LoanState.Draft => Refuse<PaymentApplication>("PaidInFull"),
+        LoanState.PaidInFull => Refuse<PaymentApplication>("PaidInFull"),
+        LoanState.Closed => Refuse<PaymentApplication>("PaidInFull"),
         _ => throw new UnreachableException(),
     };
 
-    public Loan MarkDelinquent(DateOnly on, int daysPastDue) => State switch
+    /// <summary>Active loans 30+ days past due become delinquent; delinquent loans back under the threshold are cured.</summary>
+    public void EvaluateDelinquency(DateOnly today, DelinquencyPolicy policy)
     {
-        LoanState.Active => WithState(new LoanState.Delinquent(on, daysPastDue)),
-        LoanState.Draft => Refuse("Delinquent"),
-        LoanState.Delinquent => Refuse("Delinquent"),
-        LoanState.PaidInFull => Refuse("Delinquent"),
-        LoanState.Closed => Refuse("Delinquent"),
-        _ => throw new UnreachableException(),
-    };
+        ArgumentNullException.ThrowIfNull(policy);
+        switch (State)
+        {
+            case LoanState.Active:
+                var days = DaysPastDue(today);
+                if (policy.IsDelinquent(days))
+                {
+                    MarkDelinquent(today, (int)days);
+                }
 
-    public Loan Cure(DateOnly on) => State switch
-    {
-        LoanState.Delinquent => WithState(new LoanState.Active(on)),
-        LoanState.Draft => Refuse("Active"),
-        LoanState.Active => Refuse("Active"),
-        LoanState.PaidInFull => Refuse("Active"),
-        LoanState.Closed => Refuse("Active"),
-        _ => throw new UnreachableException(),
-    };
+                break;
+            case LoanState.Delinquent:
+                if (!policy.IsDelinquent(DaysPastDue(today)))
+                {
+                    Cure(today);
+                }
 
-    public Loan ApplyPayment(Money amount, DateOnly on) => State switch
-    {
-        LoanState.Active => Pay(amount, on),
-        LoanState.Delinquent => Pay(amount, on),
-        LoanState.Draft => Refuse("PaidInFull"),
-        LoanState.PaidInFull => Refuse("PaidInFull"),
-        LoanState.Closed => Refuse("PaidInFull"),
-        _ => throw new UnreachableException(),
-    };
+                break;
+            case LoanState.Draft:
+            case LoanState.PaidInFull:
+            case LoanState.Closed:
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
 
-    public Loan Close(DateOnly on) => State switch
+    public void Close(DateOnly on)
     {
-        LoanState.PaidInFull => WithState(new LoanState.Closed(on)),
-        LoanState.Draft => Refuse("Closed"),
-        LoanState.Active => Refuse("Closed"),
-        LoanState.Delinquent => Refuse("Closed"),
-        LoanState.Closed => Refuse("Closed"),
-        _ => throw new UnreachableException(),
-    };
+        switch (State)
+        {
+            case LoanState.PaidInFull:
+                State = new LoanState.Closed(on);
+                _events.Add(new LoanClosed(Id, on));
+                break;
+            case LoanState.Draft:
+            case LoanState.Active:
+            case LoanState.Delinquent:
+            case LoanState.Closed:
+                Refuse<object>("Closed");
+                break;
+            default:
+                throw new UnreachableException();
+        }
+    }
 
     public override bool Equals(object? obj) =>
         ReferenceEquals(this, obj) || (obj is Loan other && Id.Equals(other.Id));
 
     public override int GetHashCode() => Id.GetHashCode();
 
-    private Loan Pay(Money amount, DateOnly on)
+    private long DaysPastDue(DateOnly today)
     {
+        var oldest = Schedule.OldestUnsettled();
+        if (oldest is null || oldest.DueDate >= today)
+        {
+            return 0;
+        }
+
+        return (long)today.DayNumber - oldest.DueDate.DayNumber;
+    }
+
+    private PaymentApplication Pay(PaymentId paymentId, Money amount, DateOnly on)
+    {
+        ArgumentNullException.ThrowIfNull(paymentId);
         ArgumentNullException.ThrowIfNull(amount);
+        if (!amount.Currency.Equals(Principal.Currency))
+        {
+            throw new CurrencyMismatch(Principal.Currency.Code, amount.Currency.Code);
+        }
+
         if (!amount.IsPositive)
         {
             throw new InvalidAmount("Payment must be positive");
         }
 
-        var remaining = OutstandingBalance.Minus(amount);
-        if (remaining.Amount < 0)
+        var left = amount;
+        var updated = Schedule.Installments.ToList();
+        var lines = new List<InstallmentAllocation>();
+        for (var i = 0; i < updated.Count && left.IsPositive; i++)
         {
-            throw new InvalidAmount("Payment exceeds the outstanding balance");
+            var installment = updated[i];
+            if (installment.IsSettled)
+            {
+                continue;
+            }
+
+            var interest = Min(left, installment.InterestOutstanding);
+            left = left.Minus(interest);
+            var principalPart = Min(left, installment.PrincipalOutstanding);
+            left = left.Minus(principalPart);
+            updated[i] = installment.WithPayment(interest, principalPart);
+            lines.Add(new InstallmentAllocation(installment.Number, interest, principalPart));
         }
 
-        LoanState next = remaining.Amount == 0 ? new LoanState.PaidInFull(on) : State;
-        return new Loan(Id, Borrower, Principal, remaining, next);
+        Schedule = new RepaymentSchedule(updated);
+        var applied = amount.Minus(left);
+        _events.Add(new PaymentApplied(Id, paymentId, applied, left, on));
+        if (Schedule.OldestUnsettled() is null)
+        {
+            State = new LoanState.PaidInFull(on);
+            _events.Add(new LoanPaidInFull(Id, on));
+        }
+
+        return new PaymentApplication(paymentId, applied, left, lines);
     }
 
-    private Loan WithState(LoanState next) => new(Id, Borrower, Principal, OutstandingBalance, next);
+    private static Money Min(Money a, Money b) => a.Amount <= b.Amount ? a : b;
 
-    private Loan Refuse(string to) => throw new IllegalTransition(State.GetType().Name, to);
+    private T Refuse<T>(string to) => throw new IllegalTransition(State.GetType().Name, to);
 }
