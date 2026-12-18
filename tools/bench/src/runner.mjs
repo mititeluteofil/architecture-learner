@@ -104,39 +104,85 @@ function killTree(child) {
   else child.kill('SIGKILL');
 }
 
-export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMin, outFile }) {
-  const settings = path.join(ws, '.bench', 'settings.json');
-  // Plan files go into this workspace instead of ~/.claude/plans, where the next run could read them.
-  fs.mkdirSync(path.join(ws, PLANS_DIR), { recursive: true });
-  writeJson(settings, { model, plansDirectory: PLANS_DIR, permissions: { deny: ['Read(~/.claude/plans/**)', 'Edit(~/.claude/plans/**)'] } });
-  const args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--permission-mode', mode,
-    '--setting-sources', 'project,local', '--settings', q(settings), '--strict-mcp-config', '--no-session-persistence'];
-  if (effort) args.push('--effort', effort);
-  if (fs.existsSync(path.join(ws, '.mcp.json'))) args.push('--mcp-config', q(path.join(ws, '.mcp.json')));
+const CLAUDE = process.env.BENCH_CLAUDE ?? 'claude';
+const MAX_SEGMENTS = Number(process.env.BENCH_MAX_SEGMENTS ?? 8);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/**
+ * {resetsAt: epoch ms | null} when a phase's final result is a usage-limit error, else null. The reset time is in the
+ * error message event (rate_limit_info.resetsAt, epoch seconds); without it the caller waits a default while.
+ */
+export function usageLimit(events) {
+  const result = [...events].reverse().find(e => e.type === 'result');
+  if (!result?.is_error || result.api_error !== 'usage_limit_reached') return null;
+  const info = events.map(e => e.api_error_params?.rate_limit_info).filter(Boolean).at(-1);
+  return { resetsAt: info?.resetsAt ? info.resetsAt * 1000 : null };
+}
+
+/** One claude process. Resolves with what the harness needs to decide on: the session, the final result, any cap hit. */
+function runSegment({ ws, args, prompt, out, seen, maxTurns, timeLeftMs }) {
   return new Promise(resolve => {
-    const out = fs.createWriteStream(outFile);
-    const child = spawn('claude', args, { cwd: ws, shell: true, env: { ...process.env, CLAUDE_CODE_SUBAGENT_MODEL: model } });
-    const seen = new Set();
-    let buf = '', capped = false;
+    const child = spawn(CLAUDE, args, { cwd: ws, shell: true, env: { ...process.env, CLAUDE_CODE_SUBAGENT_MODEL: args[args.indexOf('--model') + 1] } });
+    const events = [];
+    let buf = '', capped = false, sessionId = null;
     const stop = why => { if (!capped) { capped = why; killTree(child); } };
-    const timer = timeCapMin ? setTimeout(() => stop('time'), timeCapMin * 60_000) : null;
+    const timer = timeLeftMs ? setTimeout(() => stop('time'), timeLeftMs) : null;
+    const handle = l => {
+      try {
+        const e = JSON.parse(l);
+        if (e.type === 'system' && e.subtype === 'init') sessionId = e.session_id;
+        if (e.type === 'result' || e.api_error_params) events.push({ type: e.type, is_error: e.is_error, api_error: e.api_error, api_error_params: e.api_error_params });
+        const id = mainTurnId(e);
+        if (id) seen.add(id);
+        if (maxTurns && seen.size > maxTurns) stop('turns');
+      } catch { /* partial or non-JSON line */ }
+    };
     child.stdout.on('data', d => {
       out.write(d);
       buf += d;
       const lines = buf.split('\n'); buf = lines.pop();
-      for (const l of lines) {
-        try {
-          const e = JSON.parse(l);
-          const id = mainTurnId(e);
-          if (id) seen.add(id);
-          if (maxTurns && seen.size > maxTurns) stop('turns');
-        } catch { /* partial or non-JSON line */ }
-      }
+      lines.forEach(handle);
     });
     child.stderr.on('data', d => process.stderr.write(d));
-    child.on('close', code => { clearTimeout(timer); out.end(() => resolve({ code, capped })); });
+    child.on('close', code => { clearTimeout(timer); if (buf.trim()) handle(buf); resolve({ code, capped, sessionId, events }); });
     child.stdin.end(prompt);
   });
+}
+
+/**
+ * Runs one phase. When it ends on a usage limit (the 5-hour window), waits for the reset and resumes the same session
+ * with "continue", up to MAX_SEGMENTS times. Every segment goes to the same transcript, with a bench_segment marker
+ * between them (see metrics.mjs). `append` keeps an existing transcript instead of replacing it.
+ */
+export async function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMin, outFile, append = false, log = console.log }) {
+  const settings = path.join(ws, '.bench', 'settings.json');
+  // Plan files go into this workspace instead of ~/.claude/plans, where the next run could read them.
+  fs.mkdirSync(path.join(ws, PLANS_DIR), { recursive: true });
+  writeJson(settings, { model, plansDirectory: PLANS_DIR, permissions: { deny: ['Read(~/.claude/plans/**)', 'Edit(~/.claude/plans/**)'] } });
+  // Sessions are persisted so that a usage-limited phase can be resumed.
+  const base = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--permission-mode', mode,
+    '--setting-sources', 'project,local', '--settings', q(settings), '--strict-mcp-config'];
+  if (effort) base.push('--effort', effort);
+  if (fs.existsSync(path.join(ws, '.mcp.json'))) base.push('--mcp-config', q(path.join(ws, '.mcp.json')));
+  const out = fs.createWriteStream(outFile, { flags: append ? 'a' : 'w' });
+  const seen = new Set();
+  let activeMs = 0, resumeId = null, last;
+  for (let segment = 1; ; segment++) {
+    const t0 = Date.now();
+    const timeLeftMs = timeCapMin ? Math.max(1000, timeCapMin * 60_000 - activeMs) : 0;
+    last = await runSegment({ ws, out, seen, maxTurns, timeLeftMs, args: resumeId ? [...base, '--resume', resumeId] : base,
+      prompt: resumeId ? 'You were paused by a usage limit that has now reset. Continue exactly where you left off.' : prompt });
+    activeMs += Date.now() - t0;
+    const limit = last.capped ? null : usageLimit(last.events);
+    if (!limit || !last.sessionId || segment >= MAX_SEGMENTS) break;
+    const waitMs = Math.max(0, (limit.resetsAt ?? Date.now() + 20 * 60_000) - Date.now()) + Number(process.env.BENCH_RESET_GRACE_S ?? 90) * 1000;
+    log(`usage limit hit; waiting ${Math.round(waitMs / 60_000)} min for the reset, then resuming session ${last.sessionId} (segment ${segment + 1})`);
+    await sleep(waitMs);
+    out.write(JSON.stringify({ type: 'bench_segment', segment: segment + 1, session_id: last.sessionId, waited_s: Math.round(waitMs / 1000), at: new Date().toISOString() }) + '\n');
+    resumeId = last.sessionId;
+  }
+  await new Promise(r => out.end(r));
+  return { code: last.code, capped: last.capped };
 }
 
 // ---------------------------------------------------------------- metrics for a run directory
@@ -220,6 +266,47 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
   computeMetrics(dir, rec, { models, pricing });
   writeJson(runFile(arm, taskId, rep, person), rec);
   if (grade) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }
+  log(`done: ${runFile(arm, taskId, rep, person)}`);
+}
+
+// ---------------------------------------------------------------- bench continue
+/**
+ * Finishes a run whose implement phase was cut off by a usage limit, in the same workspace: a new implement session gets
+ * the same task and the saved plan, and is told that an earlier session already changed files. Its transcript is appended
+ * to impl.jsonl behind a bench_segment marker, so cost, turns and time of both sessions are counted.
+ */
+export async function continueRun({ arm, taskId, rep = 1, person = 'a', log = console.log }) {
+  const models = loadModels(), pricing = loadPricing();
+  const task = loadTask(taskId);
+  const dir = runDir(arm, taskId, rep, person);
+  const rec = readJson(runFile(arm, taskId, rep, person));
+  const ws = rec.workspace;
+  if (!ws || !fs.existsSync(ws)) throw new Error(`workspace gone: ${ws}`);
+  const plan = fs.readFileSync(path.join(dir, 'plan.md'), 'utf8');
+  const verify = task.meta.verify_cmd;
+  const implFile = path.join(dir, 'impl.jsonl');
+  fs.appendFileSync(implFile, JSON.stringify({ type: 'bench_segment', segment: 2, session_id: null, waited_s: 0, note: 'new session in the same workspace after a usage limit', at: new Date().toISOString() }) + '\n');
+  rec.env.continued = { reason: 'implement phase cut off by a usage limit; new session in the same workspace', at: new Date().toISOString() };
+  const mode = models.impl.permission_mode ?? 'bypassPermissions';
+  log('phase impl (continued)…');
+  const r = await runClaude({ ws, outFile: implFile, append: true, model: models.impl.model, effort: models.impl.effort, mode, maxTurns: task.meta.max_turns_impl ?? models.impl.max_turns, timeCapMin: task.meta.time_cap_min,
+    prompt: `${task.prompt}\n\nApply this plan:\n\n${plan}\n\nAn earlier session working from this plan was stopped by a usage limit after it had changed some files. Those edits are in the workspace now, and the solution may not build. Check the current state (git status, git diff against HEAD) and continue from there; do not start over.\n\n${verify ? `When done, run: ${verify}` : ''}` });
+  rec.env.capped = r.capped ? `impl:${r.capped}` : null;
+  const result = lastResult(implFile);
+  const failed = !r.capped && (!result || result.is_error === true);
+  if (verify && !rec.env.capped && !failed) {
+    const v = sh(verify, { cwd: ws });
+    if (v.code) {
+      log('visible tests failed → one fix pass…');
+      const f = await runClaude({ ws, outFile: path.join(dir, 'fix.jsonl'), model: models.impl.model, effort: models.impl.effort, mode, maxTurns: task.meta.max_turns_impl ?? models.impl.max_turns, timeCapMin: task.meta.time_cap_min,
+        prompt: `The visible tests fail after your change. Fix them in one pass. Command: ${verify}\n\nOutput (tail):\n${v.out.slice(-6000)}` });
+      if (f.capped) rec.env.capped = `fix:${f.capped}`;
+    }
+  }
+  computeMetrics(dir, rec, { models, pricing });
+  writeJson(runFile(arm, taskId, rep, person), rec);
+  const { gradeRun } = await import('./grade.mjs');
+  await gradeRun(runFile(arm, taskId, rep, person), { log });
   log(`done: ${runFile(arm, taskId, rep, person)}`);
 }
 

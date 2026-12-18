@@ -102,15 +102,19 @@ export function phaseMetrics(text, { phase, expectedModel, pricing, requireResul
   const phaseError = result?.is_error ? `ended with an API error: ${String(result.api_error ?? result.subtype ?? '')} ${String(result.result ?? '').slice(0, 160)}`.trim()
     : requireResult && !result ? 'ended without a result event' : null;
   const usageKey = Object.keys(result?.modelUsage ?? {}).find(k => !expectedModel || modelMatches(k, expectedModel));
-  const stamps = events.map(e => Date.parse(e.timestamp)).filter(Number.isFinite);
-  const wall_s = result?.duration_ms != null ? result.duration_ms / 1000
-    : stamps.length > 1 ? (Math.max(...stamps) - Math.min(...stamps)) / 1000 : 0;
+  // A phase that hit a usage limit is resumed after the reset; the harness writes a bench_segment marker before each
+  // new segment. Wall time and CLI cost add up per segment; the wait between segments is reported, not counted.
+  const segments = splitSegments(events);
+  const wall_s = segments.reduce((a, seg) => a + segmentWall(seg), 0);
+  const segResults = segments.map(seg => [...seg].reverse().find(e => e.type === 'result')).filter(Boolean);
+  const cliUsd = segResults.length ? segResults.reduce((a, x) => a + (x.total_cost_usd ?? 0), 0) : null;
+  const paused_s = events.filter(e => e.type === 'bench_segment').reduce((a, e) => a + (e.waited_s ?? 0), 0);
 
   return {
-    phase, tokens, turns: msgs.length, compactions, wall_s,
+    phase, tokens, turns: msgs.length, compactions, wall_s, segments: segments.length, paused_s,
     context: { peak: Math.max(0, ...perTurn), per_turn: perTurn, window: usageKey ? result.modelUsage[usageKey].contextWindow ?? null : null },
     tools: { calls, bytes_returned: bytes, wasted_reads: wasted.length, wasted_files: wasted },
-    cost: priced ? cost : null, cli_usd: result?.total_cost_usd ?? null, by_bucket: byBucket,
+    cost: priced ? cost : null, cli_usd: cliUsd, by_bucket: byBucket,
     models: [...new Set(msgs.map(m => m.model))],
     problems: [
       ...[...wrongModels].map(w => `phase ${phase}: message answered by "${w}", expected "${expectedModel}"`),
@@ -126,6 +130,21 @@ export function phaseMetrics(text, { phase, expectedModel, pricing, requireResul
 }
 
 const add = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (a[k] ?? 0) + v; return a; };
+
+/** Events of one phase, cut at the harness's bench_segment markers (one entry when the phase was never resumed). */
+export function splitSegments(events) {
+  const out = [[]];
+  for (const e of events) { if (e.type === 'bench_segment') out.push([]); else out.at(-1).push(e); }
+  return out.filter((seg, i) => i === 0 || seg.length);
+}
+function segmentWall(seg) {
+  const results = seg.filter(e => e.type === 'result');
+  // One result: its duration. Several (background tasks queue extra turns, each with its own short duration): the
+  // last one covers only its own turn, so use the span of the segment's timestamps instead.
+  if (results.length === 1 && results[0].duration_ms != null) return results[0].duration_ms / 1000;
+  const stamps = seg.map(e => Date.parse(e.timestamp)).filter(Number.isFinite);
+  return stamps.length > 1 ? (Math.max(...stamps) - Math.min(...stamps)) / 1000 : 0;
+}
 
 /** Folds phase metrics (+ optional index usage) into the run-record sections. */
 export function combine(phases, index = null, pricing = null) {

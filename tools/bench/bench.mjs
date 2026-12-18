@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BENCH, loadModels, loadPricing, loadTask, runDir } from './src/config.mjs';
-import { prepareWorkspace, runIndexScript, runOne, ingest, measureOverhead, computeMetrics } from './src/runner.mjs';
+import { prepareWorkspace, runIndexScript, runOne, continueRun, ingest, measureOverhead, computeMetrics } from './src/runner.mjs';
 import { gradeRun } from './src/grade.mjs';
 import { buildBundles, recordGrade, applyGrades } from './src/review.mjs';
 import { writeReport } from './src/report.mjs';
@@ -13,6 +13,7 @@ const USAGE = `bench <command>
 
   check                                   validate pricing.yaml, models.yaml, arms and tasks
   run     --arm A --task T [--rep 1] [--person a] [--no-grade]     headless counted run
+  continue --arm A --task T [--rep 1] [--person a]                 finish a run whose implement phase hit a usage limit
   prepare --arm A --task T [--rep 1] [--person a]                  fresh workspace for a hand-made session (PROTOCOL.md)
   ingest  --arm A --task T [--rep 1] [--person a] [--plan f] [--impl f] [--fix f] [--workspace dir] [--human-min N]
                                           import a hand-made run; no transcript = written by hand
@@ -65,6 +66,7 @@ async function main() {
   switch (cmd) {
     case 'check': process.exit(check()); break;
     case 'run': need('arm', 'task'); await runOne({ ...id, grade: !a.noGrade }); break;
+    case 'continue': need('arm', 'task'); await continueRun(id); break;
     case 'prepare': {
       need('arm', 'task');
       const { ws, meta } = prepareWorkspace(id);
