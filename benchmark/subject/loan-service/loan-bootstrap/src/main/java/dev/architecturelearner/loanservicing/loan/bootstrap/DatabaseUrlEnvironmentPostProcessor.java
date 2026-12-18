@@ -1,0 +1,75 @@
+package dev.architecturelearner.loanservicing.loan.bootstrap;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.env.EnvironmentPostProcessor;
+import org.springframework.core.Ordered;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MapPropertySource;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Turns {@code DATABASE_URL=postgres://user:pass@host:5432/db} (infra/CONTRACT.md, ADR-0016) into Spring's
+ * datasource settings. It wins over {@code spring.datasource.*} defaults such as the local profile's.
+ */
+public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
+
+    static final String VARIABLE = "DATABASE_URL";
+    static final String SOURCE_NAME = "databaseUrl";
+
+    @Override
+    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        String url = environment.getProperty(VARIABLE);
+        if (url == null || url.isBlank()) {
+            return;
+        }
+        environment.getPropertySources().addFirst(new MapPropertySource(SOURCE_NAME, translate(url.trim())));
+    }
+
+    /** After the config files are loaded, and after test setups that provide {@code DATABASE_URL}. */
+    @Override
+    public int getOrder() {
+        return Ordered.LOWEST_PRECEDENCE - 100;
+    }
+
+    static Map<String, Object> translate(String databaseUrl) {
+        URI uri;
+        try {
+            uri = new URI(databaseUrl);
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException("DATABASE_URL is not a valid URL", e);
+        }
+        String scheme = uri.getScheme();
+        if (!"postgres".equals(scheme) && !"postgresql".equals(scheme)) {
+            throw new IllegalArgumentException("DATABASE_URL must start with postgres:// but has scheme " + scheme);
+        }
+        if (uri.getHost() == null) {
+            throw new IllegalArgumentException("DATABASE_URL has no host");
+        }
+        int port = uri.getPort() == -1 ? 5432 : uri.getPort();
+        String database = uri.getPath() == null ? "" : uri.getPath();
+        String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
+
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("spring.datasource.url", "jdbc:postgresql://" + uri.getHost() + ":" + port + database + query);
+        String userInfo = uri.getRawUserInfo();
+        if (userInfo != null) {
+            int colon = userInfo.indexOf(':');
+            properties.put("spring.datasource.username", decode(colon < 0 ? userInfo : userInfo.substring(0, colon)));
+            if (colon >= 0) {
+                properties.put("spring.datasource.password", decode(userInfo.substring(colon + 1)));
+            }
+        }
+        return properties;
+    }
+
+    /** Percent-decoding only: a literal '+' in a password stays a plus. */
+    private static String decode(String raw) {
+        return URLDecoder.decode(raw.replace("+", "%2B"), StandardCharsets.UTF_8);
+    }
+}

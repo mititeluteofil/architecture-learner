@@ -16,7 +16,8 @@ export function loadPricing(file = path.join(BENCH, 'pricing.yaml')) {
   const raw = loadYaml(file);
   const models = {};
   for (const [id, r] of Object.entries(raw.models ?? {})) {
-    models[id] = { input: num(r.input), output: num(r.output), cache_write: num(r.cache_write), cache_read: num(r.cache_read) };
+    models[id] = { input: num(r.input), output: num(r.output), cache_write: num(r.cache_write), cache_read: num(r.cache_read),
+      ...(r.cache_write_1h != null ? { cache_write_1h: num(r.cache_write_1h) } : {}) };
   }
   return { as_of: raw.as_of, models };
 }

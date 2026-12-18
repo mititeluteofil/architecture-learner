@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.LoanService.Application</RootNamespace>
+    <AssemblyName>LoanService.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LoanService.Domain\LoanService.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>LoanServicing.PaymentsService.Application.Testing</RootNamespace>
+    <AssemblyName>PaymentsService.Application.Testing</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PaymentsService.Application\PaymentsService.Application.csproj" />
+  </ItemGroup>
+</Project>

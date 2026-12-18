@@ -1,0 +1,129 @@
+{
+  "arm": "baseline",
+  "task": "B4",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__B4__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "subject-p3",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 116901
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 156870
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 971.4179999999999,
+    "turns": 36
+  },
+  "tokens": {
+    "input": 72,
+    "output": 107459,
+    "cache_write": 232913,
+    "cache_read": 3311054
+  },
+  "context": {
+    "peak": 156870,
+    "per_turn": [
+      27217,
+      35110,
+      74095,
+      86348,
+      88573,
+      106625,
+      112968,
+      116901,
+      28481,
+      35962,
+      40277,
+      51994,
+      56166,
+      56827,
+      66223,
+      74010,
+      77063,
+      81216,
+      81423,
+      85875,
+      95590,
+      110455,
+      113360,
+      118800,
+      125705,
+      129440,
+      132439,
+      133760,
+      138704,
+      144418,
+      148718,
+      151528,
+      152060,
+      152584,
+      156254,
+      156870
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 36,
+      "Write": 17,
+      "Edit": 1
+    },
+    "bytes_returned": {
+      "Bash": 263981,
+      "Write": 4579,
+      "Edit": 942
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 3.0418859,
+    "cli_usd": 3.0418859000000005,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.408789,
+      "impl": 1.6330969,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.9724004383240793,
+      "editing": 1.0069166605367024,
+      "verification": 0.5790350316146626,
+      "context_carry": 0.38625390000000004,
+      "other": 0.09727986952455567
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 31,
+      "lines": 2346,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

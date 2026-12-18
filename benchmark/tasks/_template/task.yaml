@@ -1,5 +1,5 @@
 # Copy this folder to benchmark/tasks/T01 and edit. Folders starting with _ are ignored.
-category: local-change        # locate | local-change | cross-context | bug-fix | refactor | build
+category: local-change        # locate | local-change | cross-context | bug-fix | refactor | build | port
 epoch: subject-p5             # git tag of the subject to start from (or 'empty')
 phases: [plan, impl]             # 'plan' only for locate/explain tasks
 verify_cmd: mvn -q -B test    # visible tests; if they fail after impl, one fix pass runs
@@ -8,6 +8,12 @@ max_turns_plan: 40
 max_turns_impl: 80
 scope: [loan-service/**]      # files outside these globs count as out_of_scope
 # include: [curriculum/plans:spec]   # extra repo paths copied in, as src:dest
+#   a src of <git ref>@<path> copies that path as it was at the tag, e.g. subject-p3@benchmark/subject:spec/java
+# subject_path: benchmark/subject-dotnet   # tree the epoch tag is read from (default benchmark/subject)
+# claude_md: shared/CLAUDE.dotnet.md       # project instructions for the workspace (default shared/CLAUDE.md)
+# Architecture violations are counted from surefire reports (ArchUnit) or from .trx files (dotnet test --logger trx);
+# the test or suite name must contain "Arch". Plan mode writes its plan file into the workspace's .bench/plans; the
+# harness saves it as the run's plan.md (the final answer as plan-answer.md) and deletes it before the impl phase.
 # answer_must_contain: [outbox, same transaction]   # locate tasks: facts the answer must mention (case-insensitive)
 grade:
   acceptance: mvn -q -B test -Dtest='T01*'     # runs after hidden/ is copied into the workspace root

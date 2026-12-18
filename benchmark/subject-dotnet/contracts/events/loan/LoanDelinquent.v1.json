@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/loan/LoanDelinquent.v1.json",
+  "title": "loan.LoanDelinquent.v1",
+  "description": "The `data` of a loan.LoanDelinquent.v1 event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loanId",
+    "daysPastDue",
+    "on"
+  ],
+  "properties": {
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "daysPastDue": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "on": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

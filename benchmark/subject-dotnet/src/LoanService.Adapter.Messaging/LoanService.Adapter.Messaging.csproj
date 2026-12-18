@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.LoanService.Adapter.Messaging</RootNamespace>
+    <AssemblyName>LoanService.Adapter.Messaging</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Confluent.Kafka" />
+    <ProjectReference Include="..\LoanService.Application\LoanService.Application.csproj" />
+    <InternalsVisibleTo Include="LoanService.Adapter.Messaging.Tests" />
+  </ItemGroup>
+</Project>

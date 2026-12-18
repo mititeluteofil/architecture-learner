@@ -67,3 +67,8 @@ __pycache__/
 
 # Benchmark scratch
 benchmark/RESULTS.html
+
+# Hexagon package `port/out` is source code, not IDE output
+!benchmark/subject/**/port/out/
+!benchmark/subject-dotnet/**/out/
+!benchmark/subject-dotnet/**/Out/

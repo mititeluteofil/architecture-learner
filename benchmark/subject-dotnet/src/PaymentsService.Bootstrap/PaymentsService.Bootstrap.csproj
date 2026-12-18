@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.PaymentsService.Bootstrap</RootNamespace>
+    <AssemblyName>PaymentsService.Bootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PaymentsService.Adapter.Web\PaymentsService.Adapter.Web.csproj" />
+    <ProjectReference Include="..\PaymentsService.Adapter.Persistence\PaymentsService.Adapter.Persistence.csproj" />
+    <ProjectReference Include="..\PaymentsService.Adapter.Messaging\PaymentsService.Adapter.Messaging.csproj" />
+    <ProjectReference Include="..\PaymentsService.Application\PaymentsService.Application.csproj" />
+    <InternalsVisibleTo Include="PaymentsService.Bootstrap.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Payments reads payments.json, not appsettings.json: the system test runs it next to loan-service. -->
+    <Content Update="payments.json;payments.Local.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

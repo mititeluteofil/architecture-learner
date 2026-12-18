@@ -1,0 +1,212 @@
+{
+  "consumer": {
+    "name": "payments-api-client"
+  },
+  "provider": {
+    "name": "payments-service"
+  },
+  "interactions": [
+    {
+      "type": "Synchronous/HTTP",
+      "description": "shouldAcceptPayment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/payments",
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "0190a1b2-0000-7000-8000-0000000000a1"
+          ]
+        },
+        "body": {
+          "content": {
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "amount": {
+              "amount": "100.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2026-03-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Location": [
+            "http://localhost/v1/payments/0190a1b2-0000-7000-8000-0000000000b1"
+          ]
+        },
+        "body": {
+          "content": {
+            "paymentId": "0190a1b2-0000-7000-8000-0000000000b1",
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "amount": {
+              "amount": "100.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2026-03-01",
+            "status": "AWAITING_LOAN"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "matchingRules": {
+          "header": {
+            "Location": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "http://localhost/v1/payments/[0-9a-f-]{36}"
+                }
+              ]
+            }
+          },
+          "body": {
+            "$.paymentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f-]{36}"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "description": "shouldRejectNonPositiveAmount",
+      "request": {
+        "method": "POST",
+        "path": "/v1/payments",
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "0190a1b2-0000-7000-8000-0000000000a2"
+          ]
+        },
+        "body": {
+          "content": {
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "amount": {
+              "amount": "0.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2026-03-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "body": {
+          "content": {
+            "type": "/problems/invalid-amount",
+            "code": "invalid-amount",
+            "status": 422
+          },
+          "contentType": "application/problem+json",
+          "encoded": false
+        },
+        "matchingRules": {
+          "body": {
+            "$.type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "equality"
+                }
+              ]
+            },
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "equality"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "description": "shouldReturn404ForUnknownPayment",
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/0190a1b2-0000-7000-8000-0000000000ff"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "body": {
+          "content": {
+            "type": "/problems/payment-not-found",
+            "code": "payment-not-found",
+            "status": 404
+          },
+          "contentType": "application/problem+json",
+          "encoded": false
+        }
+      }
+    },
+    {
+      "type": "Synchronous/HTTP",
+      "description": "shouldReturnPayment",
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/0190a1b2-0000-7000-8000-0000000000b2"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "body": {
+          "content": {
+            "paymentId": "0190a1b2-0000-7000-8000-0000000000b2",
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "amount": {
+              "amount": "100.00",
+              "currency": "EUR"
+            },
+            "receivedOn": "2026-03-01",
+            "status": "COMPLETED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  }
+}

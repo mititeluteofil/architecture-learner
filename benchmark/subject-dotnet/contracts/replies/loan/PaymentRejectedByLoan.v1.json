@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/replies/loan/PaymentRejectedByLoan.v1.json",
+  "title": "loan.PaymentRejectedByLoan.v1",
+  "description": "The `data` of a loan.PaymentRejectedByLoan.v1 reply (topic loan.replies.v1). LOAN_CLOSED means the loan does not accept payments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commandId",
+    "sagaId",
+    "paymentId",
+    "loanId",
+    "reason"
+  ],
+  "properties": {
+    "commandId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sagaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "LOAN_CLOSED",
+        "CURRENCY_MISMATCH",
+        "NOT_FOUND"
+      ]
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

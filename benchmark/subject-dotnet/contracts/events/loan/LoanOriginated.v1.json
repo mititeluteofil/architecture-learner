@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/events/loan/LoanOriginated.v1.json",
+  "title": "loan.LoanOriginated.v1",
+  "description": "The `data` of a loan.LoanOriginated.v1 event. Amounts are decimal strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loanId",
+    "borrowerId",
+    "principal",
+    "annualRatePercent",
+    "termMonths"
+  ],
+  "properties": {
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "borrowerId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "principal": {
+      "$ref": "#/$defs/money"
+    },
+    "annualRatePercent": {
+      "type": "string",
+      "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$",
+      "description": "Nominal annual rate in percent, 0 to 100."
+    },
+    "termMonths": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 360
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

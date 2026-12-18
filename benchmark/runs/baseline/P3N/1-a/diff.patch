@@ -1,0 +1,3793 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 1310b2f..18fffc1 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -1,13 +1,15 @@
+-<Project>
+-  <PropertyGroup>
+-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+-  </PropertyGroup>
+-  <ItemGroup>
+-    <PackageVersion Include="xunit" Version="2.9.3" />
+-    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+-    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+-    <PackageVersion Include="FluentAssertions" Version="7.2.2" />
+-    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+-  </ItemGroup>
+-</Project>
++<Project>
++  <PropertyGroup>
++    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageVersion Include="xunit" Version="2.9.3" />
++    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
++    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
++    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
++    <PackageVersion Include="FluentAssertions" Version="7.2.2" />
++    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
++    <PackageVersion Include="FsCheck" Version="3.6.0" />
++    <PackageVersion Include="FsCheck.Xunit" Version="3.6.0" />
++  </ItemGroup>
++</Project>
+diff --git a/LoanServicing.slnx b/LoanServicing.slnx
+index 9885d7e..8c9b194 100644
+--- a/LoanServicing.slnx
++++ b/LoanServicing.slnx
+@@ -1,8 +1,11 @@
+-<Solution>
+-  <Folder Name="/src/">
+-    <Project Path="src/LoanService.Domain/LoanService.Domain.csproj" />
+-  </Folder>
+-  <Folder Name="/tests/">
+-    <Project Path="tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj" />
+-  </Folder>
+-</Solution>
++<Solution>
++  <Folder Name="/src/">
++    <Project Path="src/LoanService.Domain/LoanService.Domain.csproj" />
++    <Project Path="src/LoanService.Application/LoanService.Application.csproj" />
++  </Folder>
++  <Folder Name="/tests/">
++    <Project Path="tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj" />
++    <Project Path="tests/LoanService.Application.Testing/LoanService.Application.Testing.csproj" />
++    <Project Path="tests/LoanService.Application.Tests/LoanService.Application.Tests.csproj" />
++  </Folder>
++</Solution>
+diff --git a/src/LoanService.Application/LoanService.Application.csproj b/src/LoanService.Application/LoanService.Application.csproj
+new file mode 100644
+index 0000000..fbfa4f9
+--- /dev/null
++++ b/src/LoanService.Application/LoanService.Application.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <RootNamespace>LoanServicing.LoanService.Application</RootNamespace>
++    <AssemblyName>LoanService.Application</AssemblyName>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\LoanService.Domain\LoanService.Domain.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/src/LoanService.Application/Port/In/IActivateLoan.cs b/src/LoanService.Application/Port/In/IActivateLoan.cs
+new file mode 100644
+index 0000000..1ac75f7
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/IActivateLoan.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface IActivateLoan
++{
++    Loan Handle(Command command);
++
++    sealed record Command(LoanId LoanId);
++}
+diff --git a/src/LoanService.Application/Port/In/IApplyPayment.cs b/src/LoanService.Application/Port/In/IApplyPayment.cs
+new file mode 100644
+index 0000000..0e509ee
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/IApplyPayment.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface IApplyPayment
++{
++    PaymentApplication Handle(Command command);
++
++    sealed record Command(LoanId LoanId, PaymentId PaymentId, Money Amount, DateOnly On);
++}
+diff --git a/src/LoanService.Application/Port/In/ICloseLoan.cs b/src/LoanService.Application/Port/In/ICloseLoan.cs
+new file mode 100644
+index 0000000..779b50f
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/ICloseLoan.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface ICloseLoan
++{
++    Loan Handle(Command command);
++
++    sealed record Command(LoanId LoanId);
++}
+diff --git a/src/LoanService.Application/Port/In/IEvaluateDelinquency.cs b/src/LoanService.Application/Port/In/IEvaluateDelinquency.cs
+new file mode 100644
+index 0000000..47ef76d
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/IEvaluateDelinquency.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface IEvaluateDelinquency
++{
++    Loan Handle(Command command);
++
++    sealed record Command(LoanId LoanId);
++}
+diff --git a/src/LoanService.Application/Port/In/IGetLoan.cs b/src/LoanService.Application/Port/In/IGetLoan.cs
+new file mode 100644
+index 0000000..3eba18c
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/IGetLoan.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface IGetLoan
++{
++    Loan Handle(Command command);
++
++    sealed record Command(LoanId LoanId);
++}
+diff --git a/src/LoanService.Application/Port/In/IOriginateLoan.cs b/src/LoanService.Application/Port/In/IOriginateLoan.cs
+new file mode 100644
+index 0000000..ddd255d
+--- /dev/null
++++ b/src/LoanService.Application/Port/In/IOriginateLoan.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.In;
++
++public interface IOriginateLoan
++{
++    Loan Handle(Command command);
++
++    sealed record Command(BorrowerId Borrower, Money Principal, InterestRate Rate, Term Term, DateOnly FirstDue);
++}
+diff --git a/src/LoanService.Application/Port/Out/IExchangeRates.cs b/src/LoanService.Application/Port/Out/IExchangeRates.cs
+new file mode 100644
+index 0000000..1028873
+--- /dev/null
++++ b/src/LoanService.Application/Port/Out/IExchangeRates.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.Out;
++
++/// <summary>Conversion rate for ADR-0001's fetch-convert-retry; null when no rate is available.</summary>
++public interface IExchangeRates
++{
++    /// <summary>Units of <paramref name="to"/> for one unit of <paramref name="from"/>.</summary>
++    decimal? Rate(Currency from, Currency to);
++}
+diff --git a/src/LoanService.Application/Port/Out/ILoanEventPublisher.cs b/src/LoanService.Application/Port/Out/ILoanEventPublisher.cs
+new file mode 100644
+index 0000000..5cf11c3
+--- /dev/null
++++ b/src/LoanService.Application/Port/Out/ILoanEventPublisher.cs
+@@ -0,0 +1,8 @@
++using LoanServicing.LoanService.Domain.Event;
++
++namespace LoanServicing.LoanService.Application.Port.Out;
++
++public interface ILoanEventPublisher
++{
++    void Publish(IReadOnlyList<LoanEvent> events);
++}
+diff --git a/src/LoanService.Application/Port/Out/ILoanRepository.cs b/src/LoanService.Application/Port/Out/ILoanRepository.cs
+new file mode 100644
+index 0000000..cd244c0
+--- /dev/null
++++ b/src/LoanService.Application/Port/Out/ILoanRepository.cs
+@@ -0,0 +1,10 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Port.Out;
++
++public interface ILoanRepository
++{
++    Loan? FindById(LoanId id);
++
++    void Save(Loan loan);
++}
+diff --git a/src/LoanService.Application/Service/ActivateLoanService.cs b/src/LoanService.Application/Service/ActivateLoanService.cs
+new file mode 100644
+index 0000000..45d11af
+--- /dev/null
++++ b/src/LoanService.Application/Service/ActivateLoanService.cs
+@@ -0,0 +1,35 @@
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++public sealed class ActivateLoanService : IActivateLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _timeProvider;
++
++    public ActivateLoanService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider timeProvider)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        ArgumentNullException.ThrowIfNull(publisher);
++        ArgumentNullException.ThrowIfNull(timeProvider);
++        _repository = repository;
++        _publisher = publisher;
++        _timeProvider = timeProvider;
++    }
++
++    public Loan Handle(IActivateLoan.Command command)
++    {
++        var loan = _repository.FindById(command.LoanId) ?? throw new LoanNotFound(command.LoanId.Value);
++        loan.Activate(Today());
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++
++    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
++}
+diff --git a/src/LoanService.Application/Service/ApplyPaymentService.cs b/src/LoanService.Application/Service/ApplyPaymentService.cs
+new file mode 100644
+index 0000000..198f65c
+--- /dev/null
++++ b/src/LoanService.Application/Service/ApplyPaymentService.cs
+@@ -0,0 +1,60 @@
++using System.Runtime.ExceptionServices;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++/// <summary>
++/// Applies a payment. On a currency mismatch it fetches a rate, converts and retries once (ADR-0001);
++/// with no rate it rethrows the original error and saves nothing. The payment's date comes from the command.
++/// </summary>
++public sealed class ApplyPaymentService : IApplyPayment
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly IExchangeRates _exchangeRates;
++
++    public ApplyPaymentService(ILoanRepository repository, ILoanEventPublisher publisher, IExchangeRates exchangeRates)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        ArgumentNullException.ThrowIfNull(publisher);
++        ArgumentNullException.ThrowIfNull(exchangeRates);
++        _repository = repository;
++        _publisher = publisher;
++        _exchangeRates = exchangeRates;
++    }
++
++    public PaymentApplication Handle(IApplyPayment.Command command)
++    {
++        var loan = _repository.FindById(command.LoanId) ?? throw new LoanNotFound(command.LoanId.Value);
++        PaymentApplication result;
++        try
++        {
++            result = loan.ApplyPayment(command.PaymentId, command.Amount, command.On);
++        }
++        catch (CurrencyMismatch mismatch)
++        {
++            var converted = Convert(command.Amount, mismatch);
++            result = loan.ApplyPayment(command.PaymentId, converted, command.On);
++        }
++
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return result;
++    }
++
++    private Money Convert(Money amount, CurrencyMismatch mismatch)
++    {
++        var target = mismatch.Expected;
++        var rate = _exchangeRates.Rate(amount.Currency, target);
++        if (rate is null)
++        {
++            ExceptionDispatchInfo.Throw(mismatch);
++        }
++
++        var converted = decimal.Round(amount.Amount * rate.Value, target.DefaultFractionDigits, MidpointRounding.ToEven);
++        return new Money(converted, target);
++    }
++}
+diff --git a/src/LoanService.Application/Service/CloseLoanService.cs b/src/LoanService.Application/Service/CloseLoanService.cs
+new file mode 100644
+index 0000000..e6cfd08
+--- /dev/null
++++ b/src/LoanService.Application/Service/CloseLoanService.cs
+@@ -0,0 +1,35 @@
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++public sealed class CloseLoanService : ICloseLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _timeProvider;
++
++    public CloseLoanService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider timeProvider)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        ArgumentNullException.ThrowIfNull(publisher);
++        ArgumentNullException.ThrowIfNull(timeProvider);
++        _repository = repository;
++        _publisher = publisher;
++        _timeProvider = timeProvider;
++    }
++
++    public Loan Handle(ICloseLoan.Command command)
++    {
++        var loan = _repository.FindById(command.LoanId) ?? throw new LoanNotFound(command.LoanId.Value);
++        loan.Close(Today());
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++
++    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
++}
+diff --git a/src/LoanService.Application/Service/EvaluateDelinquencyService.cs b/src/LoanService.Application/Service/EvaluateDelinquencyService.cs
+new file mode 100644
+index 0000000..8e57b3e
+--- /dev/null
++++ b/src/LoanService.Application/Service/EvaluateDelinquencyService.cs
+@@ -0,0 +1,38 @@
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++public sealed class EvaluateDelinquencyService : IEvaluateDelinquency
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++    private readonly TimeProvider _timeProvider;
++    private readonly DelinquencyPolicy _policy;
++
++    public EvaluateDelinquencyService(ILoanRepository repository, ILoanEventPublisher publisher, TimeProvider timeProvider, DelinquencyPolicy policy)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        ArgumentNullException.ThrowIfNull(publisher);
++        ArgumentNullException.ThrowIfNull(timeProvider);
++        ArgumentNullException.ThrowIfNull(policy);
++        _repository = repository;
++        _publisher = publisher;
++        _timeProvider = timeProvider;
++        _policy = policy;
++    }
++
++    public Loan Handle(IEvaluateDelinquency.Command command)
++    {
++        var loan = _repository.FindById(command.LoanId) ?? throw new LoanNotFound(command.LoanId.Value);
++        loan.EvaluateDelinquency(Today(), _policy);
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++
++    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
++}
+diff --git a/src/LoanService.Application/Service/GetLoanService.cs b/src/LoanService.Application/Service/GetLoanService.cs
+new file mode 100644
+index 0000000..8bb214f
+--- /dev/null
++++ b/src/LoanService.Application/Service/GetLoanService.cs
+@@ -0,0 +1,20 @@
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++public sealed class GetLoanService : IGetLoan
++{
++    private readonly ILoanRepository _repository;
++
++    public GetLoanService(ILoanRepository repository)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        _repository = repository;
++    }
++
++    public Loan Handle(IGetLoan.Command command) =>
++        _repository.FindById(command.LoanId) ?? throw new LoanNotFound(command.LoanId.Value);
++}
+diff --git a/src/LoanService.Application/Service/OriginateLoanService.cs b/src/LoanService.Application/Service/OriginateLoanService.cs
+new file mode 100644
+index 0000000..70cb756
+--- /dev/null
++++ b/src/LoanService.Application/Service/OriginateLoanService.cs
+@@ -0,0 +1,28 @@
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Service;
++
++public sealed class OriginateLoanService : IOriginateLoan
++{
++    private readonly ILoanRepository _repository;
++    private readonly ILoanEventPublisher _publisher;
++
++    public OriginateLoanService(ILoanRepository repository, ILoanEventPublisher publisher)
++    {
++        ArgumentNullException.ThrowIfNull(repository);
++        ArgumentNullException.ThrowIfNull(publisher);
++        _repository = repository;
++        _publisher = publisher;
++    }
++
++    public Loan Handle(IOriginateLoan.Command command)
++    {
++        var loan = Loan.Originate(
++            LoanId.NewId(), command.Borrower, command.Principal, command.Rate, command.Term, command.FirstDue);
++        _repository.Save(loan);
++        _publisher.Publish(loan.PullEvents());
++        return loan;
++    }
++}
+diff --git a/src/LoanService.Domain/Event/LoanEvent.cs b/src/LoanService.Domain/Event/LoanEvent.cs
+new file mode 100644
+index 0000000..4e4a4c6
+--- /dev/null
++++ b/src/LoanService.Domain/Event/LoanEvent.cs
+@@ -0,0 +1,33 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Event;
++
++/// <summary>
++/// Something that happened to a loan (ADR-0011). Recorded by the aggregate, pulled by the
++/// application. Closed to the seven events in this assembly as far as C# allows.
++/// </summary>
++public abstract record LoanEvent
++{
++    private protected LoanEvent(LoanId loanId)
++    {
++        LoanId = loanId;
++    }
++
++    public LoanId LoanId { get; }
++}
++
++public sealed record LoanOriginated(LoanId LoanId, BorrowerId Borrower, Money Principal, InterestRate Rate, Term Term)
++    : LoanEvent(LoanId);
++
++public sealed record LoanActivated(LoanId LoanId, DateOnly On) : LoanEvent(LoanId);
++
++public sealed record PaymentApplied(LoanId LoanId, PaymentId PaymentId, Money Applied, Money Excess, DateOnly On)
++    : LoanEvent(LoanId);
++
++public sealed record LoanDelinquent(LoanId LoanId, int DaysPastDue, DateOnly On) : LoanEvent(LoanId);
++
++public sealed record LoanCured(LoanId LoanId, DateOnly On) : LoanEvent(LoanId);
++
++public sealed record LoanPaidInFull(LoanId LoanId, DateOnly On) : LoanEvent(LoanId);
++
++public sealed record LoanClosed(LoanId LoanId, DateOnly On) : LoanEvent(LoanId);
+diff --git a/src/LoanService.Domain/Model/Installment.cs b/src/LoanService.Domain/Model/Installment.cs
+new file mode 100644
+index 0000000..b802d05
+--- /dev/null
++++ b/src/LoanService.Domain/Model/Installment.cs
+@@ -0,0 +1,70 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>One scheduled repayment: what is due and what has been paid so far, split in principal and interest.</summary>
++public sealed record Installment
++{
++    public int Number { get; }
++
++    public DateOnly DueDate { get; }
++
++    public Money PrincipalDue { get; }
++
++    public Money InterestDue { get; }
++
++    public Money PrincipalPaid { get; }
++
++    public Money InterestPaid { get; }
++
++    public Installment(
++        int number, DateOnly dueDate, Money principalDue, Money interestDue, Money principalPaid, Money interestPaid)
++    {
++        if (number < 1)
++        {
++            throw new ArgumentOutOfRangeException(
++                nameof(number), number, $"Installment number must be at least 1 but was {number}");
++        }
++
++        ArgumentNullException.ThrowIfNull(principalDue);
++        ArgumentNullException.ThrowIfNull(interestDue);
++        ArgumentNullException.ThrowIfNull(principalPaid);
++        ArgumentNullException.ThrowIfNull(interestPaid);
++        // CompareTo rejects any other currency with CurrencyMismatch
++        RequireWithin(principalPaid, principalDue, "principal");
++        RequireWithin(interestPaid, interestDue, "interest");
++        if (principalDue.IsNegative || interestDue.IsNegative)
++        {
++            throw new ArgumentException("Amounts due must not be negative");
++        }
++
++        Number = number;
++        DueDate = dueDate;
++        PrincipalDue = principalDue;
++        InterestDue = interestDue;
++        PrincipalPaid = principalPaid;
++        InterestPaid = interestPaid;
++    }
++
++    public static Installment Due(int number, DateOnly dueDate, Money principalDue, Money interestDue)
++    {
++        ArgumentNullException.ThrowIfNull(principalDue);
++        var zero = Money.Zero(principalDue.Currency);
++        return new Installment(number, dueDate, principalDue, interestDue, zero, zero);
++    }
++
++    public bool IsSettled => PrincipalPaid.CompareTo(PrincipalDue) == 0 && InterestPaid.CompareTo(InterestDue) == 0;
++
++    public Money PrincipalOutstanding => PrincipalDue.Minus(PrincipalPaid);
++
++    public Money InterestOutstanding => InterestDue.Minus(InterestPaid);
++
++    internal Installment WithPayment(Money interest, Money principal) =>
++        new(Number, DueDate, PrincipalDue, InterestDue, PrincipalPaid.Plus(principal), InterestPaid.Plus(interest));
++
++    private static void RequireWithin(Money paid, Money due, string what)
++    {
++        if (paid.IsNegative || paid.CompareTo(due) > 0)
++        {
++            throw new ArgumentException($"Invalid {what} amounts: {paid} against {due}");
++        }
++    }
++}
+diff --git a/src/LoanService.Domain/Model/InstallmentAllocation.cs b/src/LoanService.Domain/Model/InstallmentAllocation.cs
+new file mode 100644
+index 0000000..51e5b74
+--- /dev/null
++++ b/src/LoanService.Domain/Model/InstallmentAllocation.cs
+@@ -0,0 +1,20 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>What one payment settled on one installment.</summary>
++public sealed record InstallmentAllocation
++{
++    public int InstallmentNumber { get; }
++
++    public Money Interest { get; }
++
++    public Money Principal { get; }
++
++    public InstallmentAllocation(int installmentNumber, Money interest, Money principal)
++    {
++        ArgumentNullException.ThrowIfNull(interest);
++        ArgumentNullException.ThrowIfNull(principal);
++        InstallmentNumber = installmentNumber;
++        Interest = interest;
++        Principal = principal;
++    }
++}
+diff --git a/src/LoanService.Domain/Model/InterestRate.cs b/src/LoanService.Domain/Model/InterestRate.cs
+new file mode 100644
+index 0000000..68957e7
+--- /dev/null
++++ b/src/LoanService.Domain/Model/InterestRate.cs
+@@ -0,0 +1,28 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>
++/// Nominal annual interest rate in percent, from 0 to 100 inclusive. Equality is scale-sensitive
++/// like <c>BigDecimal.equals</c>: 5 and 5.00 are different rates.
++/// </summary>
++public sealed record InterestRate : IEquatable<InterestRate>
++{
++    private const decimal Max = 100m;
++
++    public decimal AnnualPercent { get; }
++
++    public InterestRate(decimal annualPercent)
++    {
++        if (annualPercent < 0m || annualPercent > Max)
++        {
++            throw new ArgumentOutOfRangeException(
++                nameof(annualPercent), annualPercent, $"Interest rate must be between 0 and 100 but was {annualPercent}");
++        }
++
++        AnnualPercent = annualPercent;
++    }
++
++    public bool Equals(InterestRate? other) =>
++        other is not null && AnnualPercent == other.AnnualPercent && AnnualPercent.Scale == other.AnnualPercent.Scale;
++
++    public override int GetHashCode() => HashCode.Combine(AnnualPercent, AnnualPercent.Scale);
++}
+diff --git a/src/LoanService.Domain/Model/Loan.cs b/src/LoanService.Domain/Model/Loan.cs
+index 5d8127a..5fa42f5 100644
+--- a/src/LoanService.Domain/Model/Loan.cs
++++ b/src/LoanService.Domain/Model/Loan.cs
+@@ -1,156 +1,228 @@
+-using System.Diagnostics;
+-using System.Globalization;
+-using LoanServicing.LoanService.Domain.Error;
+-using DraftState = LoanServicing.LoanService.Domain.Model.Draft;
+-
+-namespace LoanServicing.LoanService.Domain.Model;
+-
+-/// <summary>
+-/// Loan aggregate: immutable, equal by id only (ADR-0005). Every command is one switch
+-/// expression over <see cref="LoanState"/> (ADR-0006), following the ADR-0003 table plus cure
+-/// (Delinquent to Active). C# cannot prove the switch exhaustive, hence the final discard arm.
+-/// </summary>
+-public sealed class Loan : IEquatable<Loan>
+-{
+-    public LoanId Id { get; }
+-
+-    public BorrowerId Borrower { get; }
+-
+-    public Money Principal { get; }
+-
+-    public Money Outstanding { get; }
+-
+-    public LoanState State { get; }
+-
+-    private Loan(LoanId id, BorrowerId borrower, Money principal, Money outstanding, LoanState state)
+-    {
+-        Id = id;
+-        Borrower = borrower;
+-        Principal = principal;
+-        Outstanding = outstanding;
+-        State = state;
+-    }
+-
+-    public static Loan Draft(LoanId id, BorrowerId borrower, Money principal)
+-    {
+-        ArgumentNullException.ThrowIfNull(id);
+-        ArgumentNullException.ThrowIfNull(borrower);
+-        ArgumentNullException.ThrowIfNull(principal);
+-        if (!principal.IsPositive)
+-        {
+-            throw new InvalidAmount($"Principal must be positive but was {principal}");
+-        }
+-
+-        return new Loan(id, borrower, principal, principal, new DraftState());
+-    }
+-
+-    public Loan Activate(DateOnly on) => State switch
+-    {
+-        DraftState => WithState(new Active(on)),
+-        Active => throw Illegal("Active"),
+-        Delinquent => throw Illegal("Active"),
+-        PaidInFull => throw Illegal("Active"),
+-        Closed => throw Illegal("Active"),
+-        _ => throw new UnreachableException(),
+-    };
+-
+-    public Loan ApplyPayment(Money amount, DateOnly on)
+-    {
+-        ArgumentNullException.ThrowIfNull(amount);
+-        if (!amount.IsPositive)
+-        {
+-            throw new InvalidAmount($"Payment must be positive but was {amount}");
+-        }
+-
+-        return State switch
+-        {
+-            DraftState => throw Illegal("PaidInFull"),
+-            Active a => ReduceBalance(amount, on, a.Since),
+-            Delinquent d => ReduceBalance(amount, on, d.Since),
+-            PaidInFull => throw Illegal("PaidInFull"),
+-            Closed => throw Illegal("PaidInFull"),
+-            _ => throw new UnreachableException(),
+-        };
+-    }
+-
+-    public Loan MarkDelinquent(DateOnly on, int daysPastDue)
+-    {
+-        if (daysPastDue < 1)
+-        {
+-            throw new ArgumentOutOfRangeException(
+-                nameof(daysPastDue), daysPastDue, $"daysPastDue must be at least 1 but was {daysPastDue}");
+-        }
+-
+-        return State switch
+-        {
+-            DraftState => throw Illegal("Delinquent"),
+-            Active a => NotBefore(on, a.Since).WithState(new Delinquent(on, daysPastDue)),
+-            Delinquent => throw Illegal("Delinquent"),
+-            PaidInFull => throw Illegal("Delinquent"),
+-            Closed => throw Illegal("Delinquent"),
+-            _ => throw new UnreachableException(),
+-        };
+-    }
+-
+-    public Loan Cure(DateOnly on) => State switch
+-    {
+-        DraftState => throw Illegal("Active"),
+-        Active => throw Illegal("Active"),
+-        Delinquent d => NotBefore(on, d.Since).WithState(new Active(on)),
+-        PaidInFull => throw Illegal("Active"),
+-        Closed => throw Illegal("Active"),
+-        _ => throw new UnreachableException(),
+-    };
+-
+-    public Loan Close(DateOnly on) => State switch
+-    {
+-        DraftState => throw Illegal("Closed"),
+-        Active => throw Illegal("Closed"),
+-        Delinquent => throw Illegal("Closed"),
+-        PaidInFull p => NotBefore(on, p.On).WithState(new Closed(on)),
+-        Closed => throw Illegal("Closed"),
+-        _ => throw new UnreachableException(),
+-    };
+-
+-    private Loan ReduceBalance(Money amount, DateOnly on, DateOnly since)
+-    {
+-        RequireNotBefore(on, since);
+-        if (amount.CompareTo(Outstanding) > 0) // also rejects a different currency
+-        {
+-            throw new InvalidAmount($"Payment {amount} exceeds outstanding {Outstanding}");
+-        }
+-
+-        var remaining = Outstanding.Minus(amount);
+-        LoanState next = remaining.IsZero ? new PaidInFull(on) : State;
+-        return new Loan(Id, Borrower, Principal, remaining, next);
+-    }
+-
+-    private Loan NotBefore(DateOnly on, DateOnly since)
+-    {
+-        RequireNotBefore(on, since);
+-        return this;
+-    }
+-
+-    private Loan WithState(LoanState next) => new(Id, Borrower, Principal, Outstanding, next);
+-
+-    private IllegalTransition Illegal(string to) => new(State.StateName, to);
+-
+-    private static void RequireNotBefore(DateOnly on, DateOnly since)
+-    {
+-        if (on < since)
+-        {
+-            throw new ArgumentException(
+-                $"Date {Format(on)} is before the current state's date {Format(since)}", nameof(on));
+-        }
+-    }
+-
+-    private static string Format(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+-
+-    public bool Equals(Loan? other) => other is not null && Id.Equals(other.Id);
+-
+-    public override bool Equals(object? obj) => Equals(obj as Loan);
+-
+-    public override int GetHashCode() => Id.GetHashCode();
+-
+-    public override string ToString() => $"Loan[{Id}, {State.StateName}, outstanding={Outstanding}]";
+-}
++using System.Collections.ObjectModel;
++using System.Diagnostics;
++using System.Globalization;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>
++/// Loan aggregate root (ADR-0009): mutable, equal by id only, owns its repayment schedule. Commands
++/// change the loan and record events for the application to pull (ADR-0011). Every state-dependent
++/// command is one <c>switch</c> over <see cref="LoanState"/> (ADR-0006); C# cannot prove it
++/// exhaustive, hence the <c>default</c> arm. A rejected command leaves the loan and its events untouched.
++/// </summary>
++public sealed class Loan : IEquatable<Loan>
++{
++    private readonly List<LoanEvent> _events = [];
++
++    public LoanId Id { get; }
++
++    public BorrowerId Borrower { get; }
++
++    public Money Principal { get; }
++
++    public InterestRate Rate { get; }
++
++    public Term Term { get; }
++
++    public RepaymentSchedule Schedule { get; private set; }
++
++    /// <summary>Principal still to be repaid, derived from the schedule.</summary>
++    public Money Outstanding => Schedule.OutstandingPrincipal;
++
++    public LoanState State { get; private set; }
++
++    /// <summary>Optimistic-locking version (ADR-0019); 0 for a new loan.</summary>
++    public long Version { get; }
++
++    private Loan(LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, RepaymentSchedule schedule)
++    {
++        Id = id;
++        Borrower = borrower;
++        Principal = principal;
++        Rate = rate;
++        Term = term;
++        Schedule = schedule;
++        State = new Draft();
++        Version = 0;
++    }
++
++    public static Loan Originate(
++        LoanId id, BorrowerId borrower, Money principal, InterestRate rate, Term term, DateOnly firstDue)
++    {
++        ArgumentNullException.ThrowIfNull(id);
++        ArgumentNullException.ThrowIfNull(borrower);
++        ArgumentNullException.ThrowIfNull(principal);
++        ArgumentNullException.ThrowIfNull(rate);
++        ArgumentNullException.ThrowIfNull(term);
++        if (!principal.IsPositive)
++        {
++            throw new InvalidAmount($"Principal must be positive but was {principal}");
++        }
++
++        var loan = new Loan(id, borrower, principal, rate, term, RepaymentSchedule.Annuity(principal, rate, term, firstDue));
++        loan._events.Add(new LoanOriginated(id, borrower, principal, rate, term));
++        return loan;
++    }
++
++    /// <summary>Returns the events recorded since the last pull and clears them.</summary>
++    public IReadOnlyList<LoanEvent> PullEvents()
++    {
++        var pulled = new ReadOnlyCollection<LoanEvent>(_events.ToArray());
++        _events.Clear();
++        return pulled;
++    }
++
++    public void Activate(DateOnly on)
++    {
++        switch (State)
++        {
++            case Draft:
++                State = new Active(on);
++                _events.Add(new LoanActivated(Id, on));
++                break;
++            case Active:
++            case Delinquent:
++            case PaidInFull:
++            case Closed:
++                throw Illegal("Active");
++            default:
++                throw new UnreachableException();
++        }
++    }
++
++    /// <summary>Waterfall of ADR-0026: interest then principal, oldest installment first; the surplus is returned as excess.</summary>
++    public PaymentApplication ApplyPayment(PaymentId paymentId, Money amount, DateOnly on)
++    {
++        ArgumentNullException.ThrowIfNull(paymentId);
++        ArgumentNullException.ThrowIfNull(amount);
++        if (!amount.IsPositive)
++        {
++            throw new InvalidAmount($"Payment must be positive but was {amount}");
++        }
++
++        switch (State)
++        {
++            case Draft:
++            case PaidInFull:
++            case Closed:
++                throw Illegal("PaidInFull");
++            case Active a:
++                RequireNotBefore(on, a.Since);
++                return Allocate(paymentId, amount, on);
++            case Delinquent d:
++                RequireNotBefore(on, d.Since);
++                return Allocate(paymentId, amount, on);
++            default:
++                throw new UnreachableException();
++        }
++    }
++
++    /// <summary>
++    /// Marks an active loan delinquent when the policy says so, and cures a delinquent one once it no
++    /// longer does. Does nothing for a draft, paid-in-full or closed loan.
++    /// </summary>
++    public void EvaluateDelinquency(DateOnly today, DelinquencyPolicy policy)
++    {
++        ArgumentNullException.ThrowIfNull(policy);
++        switch (State)
++        {
++            case Draft:
++            case PaidInFull:
++            case Closed:
++                break;
++            case Active a:
++            {
++                RequireNotBefore(today, a.Since);
++                var days = Schedule.DaysPastDue(today);
++                if (policy.IsDelinquent(days))
++                {
++                    State = new Delinquent(today, days);
++                    _events.Add(new LoanDelinquent(Id, days, today));
++                }
++
++                break;
++            }
++
++            case Delinquent d:
++            {
++                RequireNotBefore(today, d.Since);
++                var days = Schedule.DaysPastDue(today);
++                if (policy.IsDelinquent(days))
++                {
++                    State = new Delinquent(d.Since, days);
++                }
++                else
++                {
++                    State = new Active(today);
++                    _events.Add(new LoanCured(Id, today));
++                }
++
++                break;
++            }
++
++            default:
++                throw new UnreachableException();
++        }
++    }
++
++    public void Close(DateOnly on)
++    {
++        switch (State)
++        {
++            case Draft:
++            case Active:
++            case Delinquent:
++            case Closed:
++                throw Illegal("Closed");
++            case PaidInFull p:
++                RequireNotBefore(on, p.On);
++                State = new Closed(on);
++                _events.Add(new LoanClosed(Id, on));
++                break;
++            default:
++                throw new UnreachableException();
++        }
++    }
++
++    private PaymentApplication Allocate(PaymentId paymentId, Money amount, DateOnly on)
++    {
++        // Everything is computed before any field is assigned, so a rejection changes nothing.
++        var result = Schedule.Allocate(amount);
++        var applied = amount.Minus(result.Excess);
++        var application = new PaymentApplication(paymentId, applied, result.Excess, result.Lines);
++        var cleared = result.Schedule.OutstandingPrincipal.IsZero;
++        Schedule = result.Schedule;
++        _events.Add(new PaymentApplied(Id, paymentId, applied, result.Excess, on));
++        if (cleared)
++        {
++            State = new PaidInFull(on);
++            _events.Add(new LoanPaidInFull(Id, on));
++        }
++
++        return application;
++    }
++
++    private IllegalTransition Illegal(string to) => new(State.StateName, to);
++
++    private static void RequireNotBefore(DateOnly on, DateOnly since)
++    {
++        if (on < since)
++        {
++            throw new ArgumentException(
++                $"Date {Format(on)} is before the current state's date {Format(since)}", nameof(on));
++        }
++    }
++
++    private static string Format(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
++
++    public bool Equals(Loan? other) => other is not null && Id.Equals(other.Id);
++
++    public override bool Equals(object? obj) => Equals(obj as Loan);
++
++    public override int GetHashCode() => Id.GetHashCode();
++
++    public override string ToString() => $"Loan[{Id}, {State.StateName}, outstanding={Outstanding}]";
++}
+diff --git a/src/LoanService.Domain/Model/Money.cs b/src/LoanService.Domain/Model/Money.cs
+index 9ffb008..c77a4b0 100644
+--- a/src/LoanService.Domain/Model/Money.cs
++++ b/src/LoanService.Domain/Model/Money.cs
+@@ -53,6 +53,8 @@ public sealed record Money : IComparable<Money>
+ 
+     public bool IsZero => Amount == 0m;
+ 
++    public bool IsNegative => Amount < 0m;
++
+     public int CompareTo(Money? other)
+     {
+         RequireSameCurrency(other);
+diff --git a/src/LoanService.Domain/Model/PaymentApplication.cs b/src/LoanService.Domain/Model/PaymentApplication.cs
+new file mode 100644
+index 0000000..5c0a507
+--- /dev/null
++++ b/src/LoanService.Domain/Model/PaymentApplication.cs
+@@ -0,0 +1,49 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>
++/// Result of a payment (ADR-0026): the part applied, the excess to refund, and the per-installment
++/// lines. Equality compares the lines element by element, like <c>List.equals</c>.
++/// </summary>
++public sealed record PaymentApplication
++{
++    public PaymentId PaymentId { get; }
++
++    public Money Applied { get; }
++
++    public Money Excess { get; }
++
++    public IReadOnlyList<InstallmentAllocation> Lines { get; }
++
++    public PaymentApplication(PaymentId paymentId, Money applied, Money excess, IReadOnlyList<InstallmentAllocation> lines)
++    {
++        ArgumentNullException.ThrowIfNull(paymentId);
++        ArgumentNullException.ThrowIfNull(applied);
++        ArgumentNullException.ThrowIfNull(excess);
++        ArgumentNullException.ThrowIfNull(lines);
++        PaymentId = paymentId;
++        Applied = applied;
++        Excess = excess;
++        Lines = Array.AsReadOnly(lines.ToArray());
++    }
++
++    public bool Equals(PaymentApplication? other) =>
++        other is not null
++        && PaymentId.Equals(other.PaymentId)
++        && Applied.Equals(other.Applied)
++        && Excess.Equals(other.Excess)
++        && Lines.SequenceEqual(other.Lines);
++
++    public override int GetHashCode()
++    {
++        var hash = new HashCode();
++        hash.Add(PaymentId);
++        hash.Add(Applied);
++        hash.Add(Excess);
++        foreach (var line in Lines)
++        {
++            hash.Add(line);
++        }
++
++        return hash.ToHashCode();
++    }
++}
+diff --git a/src/LoanService.Domain/Model/PaymentId.cs b/src/LoanService.Domain/Model/PaymentId.cs
+new file mode 100644
+index 0000000..e2b2214
+--- /dev/null
++++ b/src/LoanService.Domain/Model/PaymentId.cs
+@@ -0,0 +1,6 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++public sealed record PaymentId(Guid Value)
++{
++    public override string ToString() => Value.ToString();
++}
+diff --git a/src/LoanService.Domain/Model/RepaymentSchedule.cs b/src/LoanService.Domain/Model/RepaymentSchedule.cs
+new file mode 100644
+index 0000000..f941f92
+--- /dev/null
++++ b/src/LoanService.Domain/Model/RepaymentSchedule.cs
+@@ -0,0 +1,110 @@
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>Ordered installments of a loan, oldest first. Immutable; payments produce a new schedule.</summary>
++public sealed record RepaymentSchedule
++{
++    public IReadOnlyList<Installment> Installments { get; }
++
++    public RepaymentSchedule(IReadOnlyList<Installment> installments)
++    {
++        ArgumentNullException.ThrowIfNull(installments);
++        var copy = Array.AsReadOnly(installments.ToArray());
++        if (copy.Count == 0)
++        {
++            throw new ArgumentException("A schedule needs at least one installment", nameof(installments));
++        }
++
++        var currency = copy[0].PrincipalDue.Currency;
++        foreach (var i in copy)
++        {
++            if (!i.PrincipalDue.Currency.Equals(currency))
++            {
++                throw new CurrencyMismatch(currency, i.PrincipalDue.Currency);
++            }
++        }
++
++        Installments = copy;
++    }
++
++    public static RepaymentSchedule Annuity(Money principal, InterestRate rate, Term term, DateOnly firstDue) =>
++        new(ScheduleCalculator.Annuity(principal, rate, term, firstDue));
++
++    public Money OutstandingPrincipal
++    {
++        get
++        {
++            var total = Money.Zero(Currency);
++            foreach (var i in Installments)
++            {
++                total = total.Plus(i.PrincipalOutstanding);
++            }
++
++            return total;
++        }
++    }
++
++    public Installment? OldestUnsettled() => Installments.FirstOrDefault(i => !i.IsSettled);
++
++    /// <summary>Days between the oldest unsettled installment's due date and <paramref name="today"/>; 0 if none is overdue.</summary>
++    public int DaysPastDue(DateOnly today)
++    {
++        var oldest = OldestUnsettled();
++        return oldest is null ? 0 : Math.Max(0, today.DayNumber - oldest.DueDate.DayNumber);
++    }
++
++    public Currency Currency => Installments[0].PrincipalDue.Currency;
++
++    public bool Equals(RepaymentSchedule? other) => other is not null && Installments.SequenceEqual(other.Installments);
++
++    public override int GetHashCode()
++    {
++        var hash = new HashCode();
++        foreach (var i in Installments)
++        {
++            hash.Add(i);
++        }
++
++        return hash.ToHashCode();
++    }
++
++    /// <summary>Result of <see cref="Allocate"/>: the new schedule, what went where, and what was left over.</summary>
++    internal sealed record Allocated(RepaymentSchedule Schedule, IReadOnlyList<InstallmentAllocation> Lines, Money Excess);
++
++    /// <summary>ADR-0026 waterfall: oldest unsettled installment first, interest then principal. Pure.</summary>
++    internal Allocated Allocate(Money amount)
++    {
++        if (!amount.Currency.Equals(Currency))
++        {
++            throw new CurrencyMismatch(Currency, amount.Currency);
++        }
++
++        var remaining = amount;
++        var updated = new List<Installment>();
++        var lines = new List<InstallmentAllocation>();
++        foreach (var i in Installments)
++        {
++            if (remaining.IsZero || i.IsSettled)
++            {
++                updated.Add(i);
++                continue;
++            }
++
++            var interest = Min(remaining, i.InterestOutstanding);
++            remaining = remaining.Minus(interest);
++            var principal = Min(remaining, i.PrincipalOutstanding);
++            remaining = remaining.Minus(principal);
++            updated.Add(i.WithPayment(interest, principal));
++            if (!interest.IsZero || !principal.IsZero)
++            {
++                lines.Add(new InstallmentAllocation(i.Number, interest, principal));
++            }
++        }
++
++        return new Allocated(new RepaymentSchedule(updated), lines, remaining);
++    }
++
++    private static Money Min(Money a, Money b) => a.CompareTo(b) <= 0 ? a : b;
++}
+diff --git a/src/LoanService.Domain/Model/Term.cs b/src/LoanService.Domain/Model/Term.cs
+new file mode 100644
+index 0000000..8f38626
+--- /dev/null
++++ b/src/LoanService.Domain/Model/Term.cs
+@@ -0,0 +1,20 @@
++namespace LoanServicing.LoanService.Domain.Model;
++
++/// <summary>Loan term in months, from 1 to 360 inclusive.</summary>
++public sealed record Term
++{
++    public const int MaxMonths = 360;
++
++    public int Months { get; }
++
++    public Term(int months)
++    {
++        if (months < 1 || months > MaxMonths)
++        {
++            throw new ArgumentOutOfRangeException(
++                nameof(months), months, $"Term must be between 1 and {MaxMonths} months but was {months}");
++        }
++
++        Months = months;
++    }
++}
+diff --git a/src/LoanService.Domain/Service/DelinquencyPolicy.cs b/src/LoanService.Domain/Service/DelinquencyPolicy.cs
+new file mode 100644
+index 0000000..df14405
+--- /dev/null
++++ b/src/LoanService.Domain/Service/DelinquencyPolicy.cs
+@@ -0,0 +1,24 @@
++namespace LoanServicing.LoanService.Domain.Service;
++
++/// <summary>A loan is delinquent once its oldest unpaid installment is at least <c>ThresholdDays</c> overdue.</summary>
++public sealed record DelinquencyPolicy
++{
++    public const int DefaultThresholdDays = 30;
++
++    public int ThresholdDays { get; }
++
++    public DelinquencyPolicy(int thresholdDays)
++    {
++        if (thresholdDays < 1)
++        {
++            throw new ArgumentOutOfRangeException(
++                nameof(thresholdDays), thresholdDays, $"thresholdDays must be at least 1 but was {thresholdDays}");
++        }
++
++        ThresholdDays = thresholdDays;
++    }
++
++    public static DelinquencyPolicy Standard() => new(DefaultThresholdDays);
++
++    public bool IsDelinquent(int daysPastDue) => daysPastDue >= ThresholdDays;
++}
+diff --git a/src/LoanService.Domain/Service/ExactDecimal.cs b/src/LoanService.Domain/Service/ExactDecimal.cs
+new file mode 100644
+index 0000000..2b8e988
+--- /dev/null
++++ b/src/LoanService.Domain/Service/ExactDecimal.cs
+@@ -0,0 +1,126 @@
++using System.Numerics;
++
++namespace LoanServicing.LoanService.Domain.Service;
++
++/// <summary>
++/// Arbitrary-precision decimal (unscaled <see cref="BigInteger"/> plus scale) with just what
++/// <see cref="ScheduleCalculator"/> needs. Java's <c>BigDecimal</c> at DECIMAL128 keeps 34 significant
++/// digits, more than <c>decimal</c>'s 28-29, which changes results that land on a rounding midpoint.
++/// Rounding is always HALF_EVEN.
++/// </summary>
++internal readonly struct ExactDecimal
++{
++    private readonly BigInteger _unscaled;
++    private readonly int _scale;
++
++    private ExactDecimal(BigInteger unscaled, int scale)
++    {
++        _unscaled = unscaled;
++        _scale = scale;
++    }
++
++    public static ExactDecimal FromDecimal(decimal value)
++    {
++        var bits = decimal.GetBits(value);
++        var magnitude = (BigInteger)new UInt128(
++            (ulong)(uint)bits[2], ((ulong)(uint)bits[1] << 32) | (uint)bits[0]);
++        var negative = (bits[3] & int.MinValue) != 0;
++        var scale = (bits[3] >> 16) & 0xFF;
++        return new ExactDecimal(negative ? -magnitude : magnitude, scale);
++    }
++
++    public ExactDecimal Add(ExactDecimal other)
++    {
++        var scale = Math.Max(_scale, other._scale);
++        return new ExactDecimal(Rescale(_unscaled, scale - _scale) + Rescale(other._unscaled, scale - other._scale), scale);
++    }
++
++    public ExactDecimal Multiply(ExactDecimal other) =>
++        new(_unscaled * other._unscaled, _scale + other._scale);
++
++    /// <summary>Exact product rounded to <paramref name="precision"/> significant digits.</summary>
++    public ExactDecimal Multiply(ExactDecimal other, int precision) => Multiply(other).RoundToPrecision(precision);
++
++    /// <summary>Quotient rounded to <paramref name="precision"/> significant digits.</summary>
++    public ExactDecimal Divide(ExactDecimal other, int precision)
++    {
++        if (other._unscaled.IsZero)
++        {
++            throw new DivideByZeroException();
++        }
++
++        if (_unscaled.IsZero)
++        {
++            return new ExactDecimal(BigInteger.Zero, 0);
++        }
++
++        var negative = _unscaled.Sign != other._unscaled.Sign;
++        var n = BigInteger.Abs(_unscaled);
++        var d = BigInteger.Abs(other._unscaled);
++
++        // value = n / d * 10^(s2 - s1); pick k so that q = n * 10^k / d has at least precision + 1 digits.
++        var k = precision + 1 - Digits(n) + Digits(d);
++        var scaledN = k >= 0 ? n * Pow10(k) : n;
++        var scaledD = k >= 0 ? d : d * Pow10(-k);
++        var q = BigInteger.DivRem(scaledN, scaledD, out var rem);
++        var scale = k - (other._scale - _scale);
++
++        var drop = Digits(q) - precision;
++        if (drop > 0)
++        {
++            var divisor = Pow10(drop);
++            var kept = BigInteger.DivRem(q, divisor, out var dropped);
++            var twice = dropped * 2;
++            var cmp = twice.CompareTo(divisor);
++            if (cmp > 0 || (cmp == 0 && (!rem.IsZero || !kept.IsEven)))
++            {
++                kept += 1;
++            }
++
++            q = kept;
++            scale -= drop;
++        }
++
++        return new ExactDecimal(negative ? -q : q, scale);
++    }
++
++    /// <summary>Rounds to <paramref name="scale"/> decimals (HALF_EVEN) and converts.</summary>
++    public decimal ToDecimal(int scale)
++    {
++        var shift = _scale - scale;
++        var value = shift <= 0 ? _unscaled * Pow10(-shift) : DivideRoundHalfEven(_unscaled, Pow10(shift));
++        var magnitude = BigInteger.Abs(value);
++        var bits = (UInt128)magnitude;
++        return new decimal(
++            (int)(uint)bits, (int)(uint)(bits >> 32), (int)(uint)(bits >> 64), value.Sign < 0, (byte)scale);
++    }
++
++    private ExactDecimal RoundToPrecision(int precision)
++    {
++        var drop = Digits(_unscaled) - precision;
++        if (drop <= 0)
++        {
++            return this;
++        }
++
++        return new ExactDecimal(DivideRoundHalfEven(_unscaled, Pow10(drop)), _scale - drop);
++    }
++
++    private static BigInteger DivideRoundHalfEven(BigInteger value, BigInteger divisor)
++    {
++        var quotient = BigInteger.DivRem(BigInteger.Abs(value), divisor, out var remainder);
++        var cmp = (remainder * 2).CompareTo(divisor);
++        if (cmp > 0 || (cmp == 0 && !quotient.IsEven))
++        {
++            quotient += 1;
++        }
++
++        return value.Sign < 0 ? -quotient : quotient;
++    }
++
++    private static BigInteger Rescale(BigInteger value, int extraScale) => value * Pow10(extraScale);
++
++    private static BigInteger Pow10(int exponent) => BigInteger.Pow(10, exponent);
++
++    private static int Digits(BigInteger value) => value.IsZero ? 1 : BigInteger.Abs(value).ToString().Length;
++}
+diff --git a/src/LoanService.Domain/Service/ScheduleCalculator.cs b/src/LoanService.Domain/Service/ScheduleCalculator.cs
+new file mode 100644
+index 0000000..480093e
+--- /dev/null
++++ b/src/LoanService.Domain/Service/ScheduleCalculator.cs
+@@ -0,0 +1,67 @@
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Service;
++
++/// <summary>
++/// Monthly annuity schedule (ADR-0009). Payment = principal * q^n / (1 + q + ... + q^(n-1)) with
++/// q = 1 + monthly rate, which also holds at 0% without dividing by zero. Amounts round HALF_EVEN;
++/// the last installment takes the principal remainder. Due dates count from <c>firstDue</c>.
++/// The arithmetic uses <see cref="ExactDecimal"/> at 34 digits to match Java's DECIMAL128.
++/// </summary>
++public static class ScheduleCalculator
++{
++    private const int Precision = 34;
++
++    private static readonly ExactDecimal MonthsTimesPercent = ExactDecimal.FromDecimal(1200m);
++
++    public static IReadOnlyList<Installment> Annuity(Money principal, InterestRate rate, Term term, DateOnly firstDue)
++    {
++        ArgumentNullException.ThrowIfNull(principal);
++        ArgumentNullException.ThrowIfNull(rate);
++        ArgumentNullException.ThrowIfNull(term);
++
++        var n = term.Months;
++        var digits = principal.Currency.DefaultFractionDigits;
++        var monthly = ExactDecimal.FromDecimal(rate.AnnualPercent).Divide(MonthsTimesPercent, Precision);
++        var q = ExactDecimal.FromDecimal(1m).Add(monthly);
++        var sum = ExactDecimal.FromDecimal(0m);
++        var power = ExactDecimal.FromDecimal(1m);
++        for (var k = 0; k < n; k++)
++        {
++            sum = sum.Add(power);
++            power = power.Multiply(q, Precision);
++        }
++
++        var ratio = power.Divide(sum, Precision);
++        var payment = new Money(ExactDecimal.FromDecimal(principal.Amount).Multiply(ratio).ToDecimal(digits), principal.Currency);
++        var installments = new List<Installment>(n);
++        var balance = principal;
++        for (var number = 1; number <= n; number++)
++        {
++            var interest = new Money(
++                ExactDecimal.FromDecimal(balance.Amount).Multiply(monthly).ToDecimal(digits), principal.Currency);
++            Money principalPart;
++            if (number == n)
++            {
++                principalPart = balance;
++            }
++            else
++            {
++                principalPart = payment.Minus(interest);
++                if (principalPart.IsNegative)
++                {
++                    principalPart = Money.Zero(principal.Currency);
++                }
++                else if (principalPart.CompareTo(balance) > 0)
++                {
++                    principalPart = balance;
++                }
++            }
++
++            installments.Add(Installment.Due(number, firstDue.AddMonths(number - 1), principalPart, interest));
++            balance = balance.Minus(principalPart);
++        }
++
++        return installments;
++    }
++}
+diff --git a/tests/LoanService.Application.Testing/FixedClock.cs b/tests/LoanService.Application.Testing/FixedClock.cs
+new file mode 100644
+index 0000000..0285996
+--- /dev/null
++++ b/tests/LoanService.Application.Testing/FixedClock.cs
+@@ -0,0 +1,14 @@
++namespace LoanServicing.LoanService.Application.Testing;
++
++/// <summary>A clock that always reads midnight UTC of one date.</summary>
++public static class FixedClock
++{
++    public static TimeProvider At(DateOnly date) => new Fixed(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
++
++    private sealed class Fixed(DateTimeOffset instant) : TimeProvider
++    {
++        public override DateTimeOffset GetUtcNow() => instant;
++
++        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
++    }
++}
+diff --git a/tests/LoanService.Application.Testing/InMemoryLoanRepository.cs b/tests/LoanService.Application.Testing/InMemoryLoanRepository.cs
+new file mode 100644
+index 0000000..931a8b3
+--- /dev/null
++++ b/tests/LoanService.Application.Testing/InMemoryLoanRepository.cs
+@@ -0,0 +1,27 @@
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Testing;
++
++public sealed class InMemoryLoanRepository : ILoanRepository
++{
++    private readonly Dictionary<LoanId, Loan> _loans = [];
++    private Exception? _failOnSave;
++
++    public Loan? FindById(LoanId id) => _loans.GetValueOrDefault(id);
++
++    public void Save(Loan loan)
++    {
++        if (_failOnSave is not null)
++        {
++            throw _failOnSave;
++        }
++
++        _loans[loan.Id] = loan;
++    }
++
++    /// <summary>Makes every later <c>Save</c> throw, to test that nothing is published after a failed save.</summary>
++    public void FailOnSave(Exception error) => _failOnSave = error;
++
++    public int Size => _loans.Count;
++}
+diff --git a/tests/LoanService.Application.Testing/LoanService.Application.Testing.csproj b/tests/LoanService.Application.Testing/LoanService.Application.Testing.csproj
+new file mode 100644
+index 0000000..3eb86a2
+--- /dev/null
++++ b/tests/LoanService.Application.Testing/LoanService.Application.Testing.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <RootNamespace>LoanServicing.LoanService.Application.Testing</RootNamespace>
++    <AssemblyName>LoanService.Application.Testing</AssemblyName>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\..\src\LoanService.Application\LoanService.Application.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/tests/LoanService.Application.Testing/RecordingLoanEventPublisher.cs b/tests/LoanService.Application.Testing/RecordingLoanEventPublisher.cs
+new file mode 100644
+index 0000000..9f42fb5
+--- /dev/null
++++ b/tests/LoanService.Application.Testing/RecordingLoanEventPublisher.cs
+@@ -0,0 +1,13 @@
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Domain.Event;
++
++namespace LoanServicing.LoanService.Application.Testing;
++
++public sealed class RecordingLoanEventPublisher : ILoanEventPublisher
++{
++    private readonly List<LoanEvent> _published = [];
++
++    public void Publish(IReadOnlyList<LoanEvent> events) => _published.AddRange(events);
++
++    public IReadOnlyList<LoanEvent> Published => _published.ToArray();
++}
+diff --git a/tests/LoanService.Application.Tests/Architecture/LoanArchitectureTest.cs b/tests/LoanService.Application.Tests/Architecture/LoanArchitectureTest.cs
+new file mode 100644
+index 0000000..570bd4f
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Architecture/LoanArchitectureTest.cs
+@@ -0,0 +1,113 @@
++using System.Reflection;
++using FluentAssertions;
++using NetArchTest.Rules;
++
++namespace LoanServicing.LoanService.Application.Tests.Architecture;
++
++/// <summary>
++/// The six ADR-0012 rules over the main assemblies (no test assemblies). Adapters arrive in P4,
++/// so rule 3 may match nothing yet.
++/// </summary>
++public class LoanArchitectureTest
++{
++    private const string Root = "LoanServicing.LoanService";
++    private const string Domain = Root + ".Domain";
++    private const string Application = Root + ".Application";
++    private const string Adapter = Root + ".Adapter";
++    private const string Persistence = Adapter + ".Persistence";
++
++    private static readonly Assembly[] MainAssemblies = LoadMainAssemblies();
++
++    private static Assembly[] LoadMainAssemblies()
++    {
++        var assemblies = Directory.GetFiles(AppContext.BaseDirectory, "LoanService.*.dll")
++            .Where(f =>
++            {
++                var name = Path.GetFileNameWithoutExtension(f);
++                return !name.EndsWith(".Tests") && !name.EndsWith(".Testing");
++            })
++            .Select(f => Assembly.LoadFrom(f))
++            .ToArray();
++        var names = assemblies.Select(a => a.GetName().Name).ToList();
++        names.Should().Contain("LoanService.Domain");
++        names.Should().Contain("LoanService.Application");
++        return assemblies;
++    }
++
++    private static void AssertPasses(TestResult result) =>
++        result.IsSuccessful.Should().BeTrue("offending types: {0}", string.Join(", ", result.FailingTypeNames ?? []));
++
++    [Fact]
++    public void domain_depends_only_on_system_and_itself()
++    {
++        var domainTypes = Types.InAssemblies(MainAssemblies).That().ResideInNamespaceStartingWith(Domain);
++        domainTypes.GetTypes().Should().NotBeEmpty();
++        AssertPasses(domainTypes.Should().OnlyHaveDependenciesOn("System", Domain).GetResult());
++    }
++
++    [Fact]
++    public void application_does_not_depend_on_adapters()
++    {
++        var types = Types.InAssemblies(MainAssemblies).That().ResideInNamespaceStartingWith(Application);
++        types.GetTypes().Should().NotBeEmpty();
++        AssertPasses(types.ShouldNot().HaveDependencyOn(Adapter).GetResult());
++    }
++
++    [Fact]
++    public void adapters_do_not_depend_on_each_other()
++    {
++        // No adapters yet: with no slices the rule passes empty (allowEmptyShould(true) in Java).
++        var prefix = Adapter + ".";
++        var slices = MainAssemblies.SelectMany(a => a.GetTypes())
++            .Select(t => t.Namespace)
++            .Where(ns => ns is not null && ns.StartsWith(prefix, StringComparison.Ordinal))
++            .Select(ns => ns!.Substring(prefix.Length).Split('.')[0])
++            .Distinct()
++            .ToList();
++        foreach (var slice in slices)
++        {
++            var others = slices.Where(o => o != slice).Select(o => prefix + o).ToArray();
++            if (others.Length == 0)
++            {
++                continue;
++            }
++
++            var result = Types.InAssemblies(MainAssemblies)
++                .That().ResideInNamespaceStartingWith(prefix + slice)
++                .ShouldNot().HaveDependencyOnAny(others)
++                .GetResult();
++            AssertPasses(result);
++        }
++    }
++
++    [Fact]
++    public void no_frameworks_in_domain_or_application()
++    {
++        var types = Types.InAssemblies(MainAssemblies)
++            .That().ResideInNamespaceStartingWith(Domain)
++            .Or().ResideInNamespaceStartingWith(Application);
++        AssertPasses(types.ShouldNot()
++            .HaveDependencyOnAny("Microsoft.AspNetCore", "Microsoft.Extensions", "Microsoft.EntityFrameworkCore")
++            .GetResult());
++    }
++
++    [Fact]
++    public void only_persistence_adapter_uses_database_libraries()
++    {
++        var types = Types.InAssemblies(MainAssemblies).That().DoNotResideInNamespaceStartingWith(Persistence);
++        AssertPasses(types.ShouldNot().HaveDependencyOnAny("System.Data", "Npgsql").GetResult());
++    }
++
++    [Fact]
++    public void ports_are_interfaces_in_port_packages()
++    {
++        foreach (var ns in new[] { Application + ".Port.In", Application + ".Port.Out" })
++        {
++            var types = Types.InAssemblies(MainAssemblies)
++                .That().ResideInNamespaceStartingWith(ns)
++                .And().AreNotNested();
++            types.GetTypes().Should().NotBeEmpty();
++            AssertPasses(types.Should().BeInterfaces().GetResult());
++        }
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/LoanService.Application.Tests.csproj b/tests/LoanService.Application.Tests/LoanService.Application.Tests.csproj
+new file mode 100644
+index 0000000..5cb3c10
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/LoanService.Application.Tests.csproj
+@@ -0,0 +1,22 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++    <RootNamespace>LoanServicing.LoanService.Application.Tests</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="coverlet.collector" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="NetArchTest.Rules" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\..\src\LoanService.Application\LoanService.Application.csproj" />
++    <ProjectReference Include="..\LoanService.Application.Testing\LoanService.Application.Testing.csproj" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++  </ItemGroup>
++</Project>
+diff --git a/tests/LoanService.Application.Tests/Service/ActivateLoanServiceTest.cs b/tests/LoanService.Application.Tests/Service/ActivateLoanServiceTest.cs
+new file mode 100644
+index 0000000..2c76119
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/ActivateLoanServiceTest.cs
+@@ -0,0 +1,59 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class ActivateLoanServiceTest
++{
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly RecordingLoanEventPublisher _publisher = new();
++    private readonly ActivateLoanService _service;
++
++    public ActivateLoanServiceTest()
++    {
++        _service = new ActivateLoanService(_repository, _publisher, FixedClock.At(Fixtures.Today));
++    }
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = Fixtures.Stored(_repository, false);
++        var result = _service.Handle(new IActivateLoan.Command(loan.Id));
++        result.State.Should().Be(new Active(Fixtures.Today));
++        _repository.FindById(loan.Id).Should().BeSameAs(loan);
++        _publisher.Published.Should().Equal(new LoanActivated(loan.Id, Fixtures.Today));
++    }
++
++    [Fact]
++    public void not_found()
++    {
++        var unknown = LoanId.NewId();
++        var act = () => _service.Handle(new IActivateLoan.Command(unknown));
++        act.Should().Throw<LoanNotFound>();
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void rejected()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        var act = () => _service.Handle(new IActivateLoan.Command(loan.Id));
++        act.Should().Throw<IllegalTransition>();
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void failed_save()
++    {
++        var loan = Fixtures.Stored(_repository, false);
++        _repository.FailOnSave(new InvalidOperationException("db down"));
++        var act = () => _service.Handle(new IActivateLoan.Command(loan.Id));
++        act.Should().Throw<InvalidOperationException>();
++        _publisher.Published.Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/ApplyPaymentServiceTest.cs b/tests/LoanService.Application.Tests/Service/ApplyPaymentServiceTest.cs
+new file mode 100644
+index 0000000..0c0cb5b
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/ApplyPaymentServiceTest.cs
+@@ -0,0 +1,89 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class ApplyPaymentServiceTest
++{
++    private static readonly DateOnly On = Fixtures.FirstDue;
++
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly RecordingLoanEventPublisher _publisher = new();
++
++    private ApplyPaymentService Service(StubExchangeRates rates) => new(_repository, _publisher, rates);
++
++    private static IApplyPayment.Command Pay(Loan loan, Money amount) =>
++        new(loan.Id, Fixtures.NewPaymentId(), amount, On);
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        var rates = new StubExchangeRates(null);
++        var command = Pay(loan, Fixtures.EurAmount("30.00"));
++        var result = Service(rates).Handle(command);
++        result.Applied.Should().Be(Fixtures.EurAmount("30.00"));
++        loan.Outstanding.Should().Be(Fixtures.EurAmount("70.00"));
++        _publisher.Published.Should().Equal(
++            new PaymentApplied(loan.Id, command.PaymentId, Fixtures.EurAmount("30.00"), Fixtures.EurAmount("0.00"), On));
++        rates.Lookups.Should().Be(0);
++    }
++
++    [Fact]
++    public void paid_in_full()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        Service(new StubExchangeRates(null)).Handle(Pay(loan, Fixtures.EurAmount("100.00")));
++        _publisher.Published.Select(e => e.GetType()).Should().Equal(typeof(PaymentApplied), typeof(LoanPaidInFull));
++    }
++
++    [Fact]
++    public void not_found()
++    {
++        var command = new IApplyPayment.Command(LoanId.NewId(), Fixtures.NewPaymentId(), Fixtures.EurAmount("1.00"), On);
++        var act = () => Service(new StubExchangeRates(null)).Handle(command);
++        act.Should().Throw<LoanNotFound>();
++    }
++
++    [Fact]
++    public void failed_save()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        _repository.FailOnSave(new InvalidOperationException("db down"));
++        var act = () => Service(new StubExchangeRates(null)).Handle(Pay(loan, Fixtures.EurAmount("10.00")));
++        act.Should().Throw<InvalidOperationException>();
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void currency_conversion()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        var rates = new StubExchangeRates(0.50m);
++        var usd = new Money(40.00m, Fixtures.Usd);
++        var result = Service(rates).Handle(Pay(loan, usd));
++        result.Applied.Should().Be(Fixtures.EurAmount("20.00"));
++        loan.Outstanding.Should().Be(Fixtures.EurAmount("80.00"));
++        _publisher.Published.Should().HaveCount(1);
++        rates.Lookups.Should().Be(1);
++    }
++
++    [Fact]
++    public void no_rate()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        _repository.FailOnSave(new InvalidOperationException("save must not be called"));
++        var usd = new Money(40.00m, Fixtures.Usd);
++        var act = () => Service(new StubExchangeRates(null)).Handle(Pay(loan, usd));
++        var e = act.Should().Throw<CurrencyMismatch>().Which;
++        e.Expected.Should().Be(Fixtures.Eur);
++        e.Actual.Should().Be(Currency.Of("USD"));
++        loan.Outstanding.Should().Be(Fixtures.EurAmount("100.00"));
++        _publisher.Published.Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/CloseLoanServiceTest.cs b/tests/LoanService.Application.Tests/Service/CloseLoanServiceTest.cs
+new file mode 100644
+index 0000000..15de662
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/CloseLoanServiceTest.cs
+@@ -0,0 +1,67 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class CloseLoanServiceTest
++{
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly RecordingLoanEventPublisher _publisher = new();
++    private readonly CloseLoanService _service;
++
++    public CloseLoanServiceTest()
++    {
++        _service = new CloseLoanService(_repository, _publisher, FixedClock.At(Fixtures.Today));
++    }
++
++    private Loan PaidInFull()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        loan.ApplyPayment(new PaymentId(Guid.NewGuid()), Fixtures.EurAmount("100.00"), Fixtures.Today);
++        loan.PullEvents();
++        return loan;
++    }
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = PaidInFull();
++        var result = _service.Handle(new ICloseLoan.Command(loan.Id));
++        result.State.Should().Be(new Closed(Fixtures.Today));
++        _repository.FindById(loan.Id).Should().BeSameAs(loan);
++        _publisher.Published.Should().Equal(new LoanClosed(loan.Id, Fixtures.Today));
++    }
++
++    [Fact]
++    public void not_found()
++    {
++        var unknown = LoanId.NewId();
++        var act = () => _service.Handle(new ICloseLoan.Command(unknown));
++        act.Should().Throw<LoanNotFound>();
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void rejected()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        var act = () => _service.Handle(new ICloseLoan.Command(loan.Id));
++        act.Should().Throw<IllegalTransition>();
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void failed_save()
++    {
++        var loan = PaidInFull();
++        _repository.FailOnSave(new InvalidOperationException("db down"));
++        var act = () => _service.Handle(new ICloseLoan.Command(loan.Id));
++        act.Should().Throw<InvalidOperationException>();
++        _publisher.Published.Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/EvaluateDelinquencyServiceTest.cs b/tests/LoanService.Application.Tests/Service/EvaluateDelinquencyServiceTest.cs
+new file mode 100644
+index 0000000..77877ea
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/EvaluateDelinquencyServiceTest.cs
+@@ -0,0 +1,56 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class EvaluateDelinquencyServiceTest
++{
++    private static readonly DateOnly Late = Fixtures.FirstDue.AddDays(30);
++
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly RecordingLoanEventPublisher _publisher = new();
++
++    private EvaluateDelinquencyService ServiceAt(DateOnly today) =>
++        new(_repository, _publisher, FixedClock.At(today), DelinquencyPolicy.Standard());
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        var result = ServiceAt(Late).Handle(new IEvaluateDelinquency.Command(loan.Id));
++        result.State.Should().Be(new Delinquent(Late, 30));
++        _publisher.Published.Should().Equal(new LoanDelinquent(loan.Id, 30, Late));
++    }
++
++    [Fact]
++    public void under_threshold()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        ServiceAt(Late.AddDays(-1)).Handle(new IEvaluateDelinquency.Command(loan.Id));
++        loan.State.Should().Be(new Active(Fixtures.Today));
++        _publisher.Published.Should().BeEmpty();
++    }
++
++    [Fact]
++    public void not_found()
++    {
++        var act = () => ServiceAt(Late).Handle(new IEvaluateDelinquency.Command(LoanId.NewId()));
++        act.Should().Throw<LoanNotFound>();
++    }
++
++    [Fact]
++    public void failed_save()
++    {
++        var loan = Fixtures.Stored(_repository, true);
++        _repository.FailOnSave(new InvalidOperationException("db down"));
++        var act = () => ServiceAt(Late).Handle(new IEvaluateDelinquency.Command(loan.Id));
++        act.Should().Throw<InvalidOperationException>();
++        _publisher.Published.Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/Fixtures.cs b/tests/LoanService.Application.Tests/Service/Fixtures.cs
+new file mode 100644
+index 0000000..9d57b38
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/Fixtures.cs
+@@ -0,0 +1,50 @@
++using System.Globalization;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Port.Out;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++internal static class Fixtures
++{
++    public static readonly Currency Eur = Currency.Of("EUR");
++    public static readonly Currency Usd = Currency.Of("USD");
++    public static readonly DateOnly Today = new(2025, 1, 10);
++    public static readonly DateOnly FirstDue = new(2025, 2, 10);
++
++    public static Money EurAmount(string amount) => new(decimal.Parse(amount, CultureInfo.InvariantCulture), Eur);
++
++    public static PaymentId NewPaymentId() => new(Guid.NewGuid());
++
++    /// <summary>100.00 EUR at 0% over 4 months (installments of 25.00), first due <see cref="FirstDue"/>.</summary>
++    public static IOriginateLoan.Command OriginateCommand() =>
++        new(new BorrowerId(Guid.NewGuid()), EurAmount("100.00"), new InterestRate(0m), new Term(4), FirstDue);
++
++    /// <summary>Stores a loan directly (draft or activated) with its creation events already pulled.</summary>
++    public static Loan Stored(InMemoryLoanRepository repository, bool activated)
++    {
++        var c = OriginateCommand();
++        var loan = Loan.Originate(LoanId.NewId(), c.Borrower, c.Principal, c.Rate, c.Term, c.FirstDue);
++        if (activated)
++        {
++            loan.Activate(Today);
++        }
++
++        loan.PullEvents();
++        repository.Save(loan);
++        return loan;
++    }
++}
++
++/// <summary>Stub rate source that counts its lookups; a null rate means "no rate available".</summary>
++internal sealed class StubExchangeRates(decimal? rate) : IExchangeRates
++{
++    public int Lookups { get; private set; }
++
++    public decimal? Rate(Currency from, Currency to)
++    {
++        Lookups++;
++        return rate;
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/GetLoanServiceTest.cs b/tests/LoanService.Application.Tests/Service/GetLoanServiceTest.cs
+new file mode 100644
+index 0000000..a0ab465
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/GetLoanServiceTest.cs
+@@ -0,0 +1,33 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Port.In;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class GetLoanServiceTest
++{
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly GetLoanService _service;
++
++    public GetLoanServiceTest()
++    {
++        _service = new GetLoanService(_repository);
++    }
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = Fixtures.Stored(_repository, false);
++        _service.Handle(new IGetLoan.Command(loan.Id)).Should().BeSameAs(loan);
++    }
++
++    [Fact]
++    public void not_found()
++    {
++        var act = () => _service.Handle(new IGetLoan.Command(LoanId.NewId()));
++        act.Should().Throw<LoanNotFound>();
++    }
++}
+diff --git a/tests/LoanService.Application.Tests/Service/OriginateLoanServiceTest.cs b/tests/LoanService.Application.Tests/Service/OriginateLoanServiceTest.cs
+new file mode 100644
+index 0000000..6f40900
+--- /dev/null
++++ b/tests/LoanService.Application.Tests/Service/OriginateLoanServiceTest.cs
+@@ -0,0 +1,39 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Application.Service;
++using LoanServicing.LoanService.Application.Testing;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Application.Tests.Service;
++
++public class OriginateLoanServiceTest
++{
++    private readonly InMemoryLoanRepository _repository = new();
++    private readonly RecordingLoanEventPublisher _publisher = new();
++    private readonly OriginateLoanService _service;
++
++    public OriginateLoanServiceTest()
++    {
++        _service = new OriginateLoanService(_repository, _publisher);
++    }
++
++    [Fact]
++    public void happy_path()
++    {
++        var loan = _service.Handle(Fixtures.OriginateCommand());
++        loan.State.Should().Be(new Draft());
++        _repository.FindById(loan.Id).Should().BeSameAs(loan);
++        _publisher.Published.Should().ContainSingle().Which.Should().BeOfType<LoanOriginated>();
++        loan.PullEvents().Should().BeEmpty();
++    }
++
++    [Fact]
++    public void failed_save()
++    {
++        _repository.FailOnSave(new InvalidOperationException("db down"));
++        var command = Fixtures.OriginateCommand();
++        var act = () => _service.Handle(command);
++        act.Should().Throw<InvalidOperationException>();
++        _publisher.Published.Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Event/LoanEventsTest.cs b/tests/LoanService.Domain.Tests/Event/LoanEventsTest.cs
+new file mode 100644
+index 0000000..0651fda
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Event/LoanEventsTest.cs
+@@ -0,0 +1,104 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Event;
++
++public class LoanEventsTest
++{
++    private static readonly Currency EurCcy = Currency.Of("EUR");
++    private static readonly DateOnly D1 = new(2025, 1, 10);
++    private static readonly DateOnly Due = new(2025, 2, 10);
++    private static readonly BorrowerId Borrower = new(Guid.NewGuid());
++    private static readonly InterestRate Rate = new(0m);
++
++    private static Money Eur(string a) => new(decimal.Parse(a, CultureInfo.InvariantCulture), EurCcy);
++
++    private static PaymentId Pid() => new(Guid.NewGuid());
++
++    private static Loan Originate() => Loan.Originate(LoanId.NewId(), Borrower, Eur("100.00"), Rate, new Term(4), Due);
++
++    [Fact]
++    public void originated()
++    {
++        var loan = Originate();
++        loan.PullEvents().Should().Equal(new LoanOriginated(loan.Id, Borrower, Eur("100.00"), Rate, new Term(4)));
++    }
++
++    [Fact]
++    public void pull_clears()
++    {
++        var loan = Originate();
++        loan.PullEvents().Should().HaveCount(1);
++        loan.PullEvents().Should().BeEmpty();
++    }
++
++    [Fact]
++    public void pulled_list_is_a_snapshot()
++    {
++        var loan = Originate();
++        var pulled = loan.PullEvents();
++        loan.Activate(D1);
++        pulled.Should().HaveCount(1);
++        var act = () => ((ICollection<LoanEvent>)pulled).Add(new LoanActivated(loan.Id, D1));
++        act.Should().Throw<NotSupportedException>();
++    }
++
++    [Fact]
++    public void lifecycle_order()
++    {
++        var loan = Originate();
++        loan.Activate(D1);
++        loan.ApplyPayment(Pid(), Eur("40.00"), Due);
++        var late = Due.AddDays(60);
++        loan.EvaluateDelinquency(late, DelinquencyPolicy.Standard());
++        var last = loan.ApplyPayment(Pid(), Eur("60.00"), late);
++        loan.Close(late);
++        last.Excess.IsZero.Should().BeTrue();
++        loan.PullEvents().Select(e => e.GetType().Name).Should().Equal(
++            "LoanOriginated", "LoanActivated", "PaymentApplied", "LoanDelinquent",
++            "PaymentApplied", "LoanPaidInFull", "LoanClosed");
++    }
++
++    [Fact]
++    public void payment_event()
++    {
++        var loan = Originate();
++        loan.Activate(D1);
++        loan.PullEvents();
++        var id = Pid();
++        loan.ApplyPayment(id, Eur("100.50"), Due);
++        loan.PullEvents().Should().Equal(
++            new PaymentApplied(loan.Id, id, Eur("100.00"), Eur("0.50"), Due),
++            new LoanPaidInFull(loan.Id, Due));
++    }
++
++    [Fact]
++    public void cured()
++    {
++        var loan = Originate();
++        loan.Activate(D1);
++        loan.EvaluateDelinquency(Due.AddDays(30), DelinquencyPolicy.Standard());
++        loan.PullEvents();
++        loan.EvaluateDelinquency(Due.AddDays(30), new DelinquencyPolicy(1000));
++        loan.PullEvents().Should().Equal(new LoanCured(loan.Id, Due.AddDays(30)));
++    }
++
++    [Fact]
++    public void rejected_records_nothing()
++    {
++        var loan = Originate();
++        loan.PullEvents();
++        var act = () => loan.Close(D1);
++        act.Should().Throw<Exception>();
++        loan.PullEvents().Should().BeEmpty();
++    }
++
++    [Fact]
++    public void version()
++    {
++        Originate().Version.Should().Be(0);
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj b/tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj
+index 4dcc6a5..e890459 100644
+--- a/tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj
++++ b/tests/LoanService.Domain.Tests/LoanService.Domain.Tests.csproj
+@@ -1,22 +1,24 @@
+-<Project Sdk="Microsoft.NET.Sdk">
+-  <PropertyGroup>
+-    <IsPackable>false</IsPackable>
+-    <IsTestProject>true</IsTestProject>
+-    <RootNamespace>LoanServicing.LoanService.Domain.Tests</RootNamespace>
+-  </PropertyGroup>
+-  <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+-    <PackageReference Include="xunit" />
+-    <PackageReference Include="xunit.runner.visualstudio" />
+-    <PackageReference Include="coverlet.collector" />
+-    <PackageReference Include="FluentAssertions" />
+-    <PackageReference Include="NetArchTest.Rules" />
+-  </ItemGroup>
+-  <ItemGroup>
+-    <ProjectReference Include="..\..\src\LoanService.Domain\LoanService.Domain.csproj" />
+-    <None Include="..\..\curriculum\vectors\money-rounding.json" Link="vectors\money-rounding.json" CopyToOutputDirectory="PreserveNewest" />
+-  </ItemGroup>
+-  <ItemGroup>
+-    <Using Include="Xunit" />
+-  </ItemGroup>
+-</Project>
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++    <RootNamespace>LoanServicing.LoanService.Domain.Tests</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <PackageReference Include="coverlet.collector" />
++    <PackageReference Include="FluentAssertions" />
++    <PackageReference Include="NetArchTest.Rules" />
++    <PackageReference Include="FsCheck" />
++    <PackageReference Include="FsCheck.Xunit" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\..\src\LoanService.Domain\LoanService.Domain.csproj" />
++    <None Include="..\..\curriculum\vectors\money-rounding.json" Link="vectors\money-rounding.json" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++  <ItemGroup>
++    <Using Include="Xunit" />
++  </ItemGroup>
++</Project>
+diff --git a/tests/LoanService.Domain.Tests/Model/InstallmentTest.cs b/tests/LoanService.Domain.Tests/Model/InstallmentTest.cs
+new file mode 100644
+index 0000000..f9fd657
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/InstallmentTest.cs
+@@ -0,0 +1,62 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class InstallmentTest
++{
++    private static readonly Currency EurCcy = Currency.Of("EUR");
++    private static readonly Currency UsdCcy = Currency.Of("USD");
++    private static readonly DateOnly Due = new(2025, 2, 10);
++
++    private static Money Eur(string a) => new(decimal.Parse(a, CultureInfo.InvariantCulture), EurCcy);
++
++    private static Installment Make(string pDue, string iDue, string pPaid, string iPaid) =>
++        new(1, Due, Eur(pDue), Eur(iDue), Eur(pPaid), Eur(iPaid));
++
++    [Fact]
++    public void settled_only_when_everything_is_paid()
++    {
++        Installment.Due(1, Due, Eur("10"), Eur("1")).IsSettled.Should().BeFalse();
++        Make("10", "1", "10", "0").IsSettled.Should().BeFalse();
++        Make("10", "1", "10", "1").IsSettled.Should().BeTrue();
++    }
++
++    [Fact]
++    public void zero_due_is_settled()
++    {
++        Installment.Due(1, Due, Eur("0"), Eur("0")).IsSettled.Should().BeTrue();
++    }
++
++    [Fact]
++    public void paid_within_due()
++    {
++        var a = () => Make("10", "1", "10.01", "0");
++        a.Should().Throw<ArgumentException>();
++        var b = () => Make("10", "1", "0", "1.01");
++        b.Should().Throw<ArgumentException>();
++        var c = () => Make("10", "1", "-0.01", "0");
++        c.Should().Throw<ArgumentException>();
++        var d = () => Make("-1", "1", "0", "0");
++        d.Should().Throw<ArgumentException>();
++    }
++
++    [Fact]
++    public void one_currency()
++    {
++        var usd = new Money(0m, UsdCcy);
++        var act = () => new Installment(1, Due, Eur("10"), Eur("1"), usd, usd);
++        act.Should().Throw<CurrencyMismatch>();
++    }
++
++    [Fact]
++    public void number_and_date()
++    {
++        var act = () => Installment.Due(0, Due, Eur("1"), Eur("0"));
++        act.Should().Throw<ArgumentException>();
++        // DateOnly is a non-nullable value type: a null date cannot be passed.
++        typeof(Installment).GetMethod(nameof(Installment.Due))!.GetParameters()[1].ParameterType.Should().Be(typeof(DateOnly));
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/InterestRateTest.cs b/tests/LoanService.Domain.Tests/Model/InterestRateTest.cs
+new file mode 100644
+index 0000000..5d0a6b3
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/InterestRateTest.cs
+@@ -0,0 +1,33 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class InterestRateTest
++{
++    [Fact]
++    public void accepts_the_bounds()
++    {
++        new InterestRate(0m).AnnualPercent.Should().Be(0m);
++        new InterestRate(100m).AnnualPercent.Should().Be(100m);
++    }
++
++    [Fact]
++    public void rejects_out_of_range()
++    {
++        var below = () => new InterestRate(-0.01m);
++        below.Should().Throw<ArgumentOutOfRangeException>();
++        var above = () => new InterestRate(100.01m);
++        above.Should().Throw<ArgumentOutOfRangeException>();
++        // decimal is a non-nullable value type: a null rate cannot be passed.
++        typeof(InterestRate).GetConstructors().Single().GetParameters()[0].ParameterType.Should().Be(typeof(decimal));
++    }
++
++    [Fact]
++    public void equality_is_scale_sensitive_like_big_decimal()
++    {
++        new InterestRate(5m).Should().Be(new InterestRate(5m));
++        new InterestRate(5m).GetHashCode().Should().Be(new InterestRate(5m).GetHashCode());
++        new InterestRate(5m).Should().NotBe(new InterestRate(5.00m));
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/LoanDelinquencyTest.cs b/tests/LoanService.Domain.Tests/Model/LoanDelinquencyTest.cs
+new file mode 100644
+index 0000000..a04fd9a
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/LoanDelinquencyTest.cs
+@@ -0,0 +1,80 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Event;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class LoanDelinquencyTest
++{
++    private static readonly Currency EurCcy = Currency.Of("EUR");
++    private static readonly DateOnly D1 = new(2025, 1, 10);
++    private static readonly DateOnly Due = new(2025, 2, 10);
++    private static readonly DelinquencyPolicy Policy = DelinquencyPolicy.Standard();
++
++    private static Money Eur(string a) => new(decimal.Parse(a, CultureInfo.InvariantCulture), EurCcy);
++
++    /// <summary>100.00 at 0% over 4 months: installments of 25.00 due on the 10th from 2025-02-10.</summary>
++    private static Loan Active()
++    {
++        var loan = Loan.Originate(
++            LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("100.00"), new InterestRate(0m), new Term(4), Due);
++        loan.Activate(D1);
++        loan.PullEvents();
++        return loan;
++    }
++
++    [Fact]
++    public void twenty_nine_days()
++    {
++        var loan = Active();
++        loan.EvaluateDelinquency(Due.AddDays(29), Policy);
++        loan.State.Should().Be(new Active(D1));
++        loan.PullEvents().Should().BeEmpty();
++    }
++
++    [Fact]
++    public void thirty_days()
++    {
++        var loan = Active();
++        loan.EvaluateDelinquency(Due.AddDays(30), Policy);
++        loan.State.Should().Be(new Delinquent(Due.AddDays(30), 30));
++        loan.PullEvents().Should().Equal(new LoanDelinquent(loan.Id, 30, Due.AddDays(30)));
++    }
++
++    [Fact]
++    public void before_first_due_date()
++    {
++        var loan = Active();
++        loan.EvaluateDelinquency(Due.AddDays(-1), Policy);
++        loan.State.Should().Be(new Active(D1));
++    }
++
++    [Fact]
++    public void cure()
++    {
++        var loan = Active();
++        var today = Due.AddDays(30);
++        loan.EvaluateDelinquency(today, Policy);
++        loan.PullEvents();
++        loan.ApplyPayment(new PaymentId(Guid.NewGuid()), Eur("25.00"), today);
++        loan.State.Should().BeOfType<Delinquent>(); // a payment alone does not cure
++        loan.PullEvents();
++        loan.EvaluateDelinquency(today, Policy);
++        loan.State.Should().Be(new Active(today));
++        loan.PullEvents().Should().Equal(new LoanCured(loan.Id, today));
++    }
++
++    [Fact]
++    public void re_evaluation()
++    {
++        var loan = Active();
++        var first = Due.AddDays(30);
++        loan.EvaluateDelinquency(first, Policy);
++        loan.PullEvents();
++        loan.EvaluateDelinquency(first.AddDays(10), Policy);
++        loan.State.Should().Be(new Delinquent(first, 40));
++        loan.PullEvents().Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/LoanPaymentTest.cs b/tests/LoanService.Domain.Tests/Model/LoanPaymentTest.cs
+new file mode 100644
+index 0000000..4f92902
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/LoanPaymentTest.cs
+@@ -0,0 +1,112 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class LoanPaymentTest
++{
++    private static readonly Currency EurCcy = Currency.Of("EUR");
++    private static readonly DateOnly D1 = new(2025, 1, 10);
++    private static readonly DateOnly Due = new(2025, 2, 10);
++
++    private static Money Eur(string a) => new(decimal.Parse(a, CultureInfo.InvariantCulture), EurCcy);
++
++    private static PaymentId Pid() => new(Guid.NewGuid());
++
++    /// <summary>1200.00 at 12% over 12 months: installment 1 has 12.00 interest.</summary>
++    private static Loan Active()
++    {
++        var loan = Loan.Originate(
++            LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("1200.00"), new InterestRate(12m), new Term(12), Due);
++        loan.Activate(D1);
++        loan.PullEvents();
++        return loan;
++    }
++
++    private static Money TotalDue(Installment i) => i.PrincipalDue.Plus(i.InterestDue);
++
++    [Fact]
++    public void interest_before_principal()
++    {
++        var loan = Active();
++        var result = loan.ApplyPayment(Pid(), Eur("10.00"), Due);
++        result.Lines.Should().Equal(new InstallmentAllocation(1, Eur("10.00"), Eur("0.00")));
++        var first = loan.Schedule.Installments[0];
++        first.InterestPaid.Should().Be(Eur("10.00"));
++        first.PrincipalPaid.Should().Be(Eur("0.00"));
++        loan.Outstanding.Should().Be(Eur("1200.00"));
++    }
++
++    [Fact]
++    public void oldest_first()
++    {
++        var loan = Active();
++        var first = loan.Schedule.Installments[0];
++        var result = loan.ApplyPayment(Pid(), TotalDue(first).Plus(Eur("0.01")), Due);
++        result.Lines.Should().Equal(
++            new InstallmentAllocation(1, first.InterestDue, first.PrincipalDue),
++            new InstallmentAllocation(2, Eur("0.01"), Eur("0.00")));
++        loan.Schedule.OldestUnsettled()!.Number.Should().Be(2);
++        result.Excess.Should().Be(Eur("0.00"));
++    }
++
++    [Fact]
++    public void early_payment_pays_scheduled_interest()
++    {
++        var loan = Active();
++        var first = loan.Schedule.Installments[0];
++        var second = loan.Schedule.Installments[1];
++        var amount = TotalDue(first).Plus(second.InterestDue);
++        loan.ApplyPayment(Pid(), amount, D1);
++        loan.Schedule.Installments[1].InterestPaid.Should().Be(second.InterestDue);
++        loan.Schedule.Installments[1].PrincipalPaid.Should().Be(Eur("0.00"));
++    }
++
++    [Fact]
++    public void excess()
++    {
++        var loan = Active();
++        var owed = Money.Zero(EurCcy);
++        foreach (var i in loan.Schedule.Installments)
++        {
++            owed = owed.Plus(TotalDue(i));
++        }
++
++        var result = loan.ApplyPayment(Pid(), owed.Plus(Eur("5.00")), Due);
++        result.Excess.Should().Be(Eur("5.00"));
++        result.Applied.Should().Be(owed);
++        loan.State.Should().Be(new PaidInFull(Due));
++        loan.Outstanding.IsZero.Should().BeTrue();
++    }
++
++    [Fact]
++    public void no_change_on_rejection()
++    {
++        var loan = Active();
++        var before = loan.Schedule;
++        var state = loan.State;
++        var usd = new Money(10m, Currency.Of("USD"));
++        var a = () => loan.ApplyPayment(Pid(), usd, Due);
++        a.Should().Throw<CurrencyMismatch>();
++        var b = () => loan.ApplyPayment(Pid(), Eur("0"), Due);
++        b.Should().Throw<Exception>();
++        var c = () => loan.ApplyPayment(Pid(), Eur("5"), D1.AddDays(-1));
++        c.Should().Throw<ArgumentException>();
++        loan.Schedule.Should().Be(before);
++        loan.State.Should().Be(state);
++        loan.PullEvents().Should().BeEmpty();
++    }
++
++    [Fact]
++    public void draft_rejects_payment()
++    {
++        var draft = Loan.Originate(
++            LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("100.00"), new InterestRate(0m), new Term(2), Due);
++        draft.PullEvents();
++        var act = () => draft.ApplyPayment(Pid(), Eur("1"), Due);
++        act.Should().Throw<IllegalTransition>();
++        draft.PullEvents().Should().BeEmpty();
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/LoanPropertiesTest.cs b/tests/LoanService.Domain.Tests/Model/LoanPropertiesTest.cs
+new file mode 100644
+index 0000000..f368917
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/LoanPropertiesTest.cs
+@@ -0,0 +1,109 @@
++using FluentAssertions;
++using FsCheck;
++using FsCheck.Fluent;
++using FsCheck.Xunit;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++/// <summary>ADR-0012 properties, 1000 tries each.</summary>
++public class LoanPropertiesTest
++{
++    private static readonly Currency Eur = Currency.Of("EUR");
++    private static readonly Currency Jpy = Currency.Of("JPY");
++    private static readonly DateOnly FirstDue = new(2025, 2, 28);
++
++    public sealed record Scenario(Money Principal, InterestRate Rate, Term Term, IReadOnlyList<long> Payments);
++
++    public static class Arbs
++    {
++        public static Arbitrary<Scenario> Scenarios()
++        {
++            var principals = Gen.OneOf(
++                Gen.Choose(1, 1_000_000_000).Select(c => new Money(new decimal(c) / 100m, Eur)),
++                Gen.Choose(1, 100_000_000).Select(c => new Money(new decimal(c), Jpy)));
++            var rates = Gen.Choose(0, 10_000).Select(i => new InterestRate(new decimal(i) / 100m));
++            var terms = Gen.Choose(1, 360).Select(m => new Term(m));
++            var payments = Gen.Choose(0, 15).SelectMany(size =>
++                Gen.Choose(1, 300_000_000).Select(u => (long)u).ArrayOf(size).Select(a => (IReadOnlyList<long>)a));
++            var gen = principals.SelectMany(p => rates.SelectMany(r => terms.SelectMany(t =>
++                payments.Select(pay => new Scenario(p, r, t, pay)))));
++            return gen.ToArbitrary();
++        }
++    }
++
++    private static Money Pay(Currency currency, long units) =>
++        new(new decimal(units) / (decimal)Math.Pow(10, currency.DefaultFractionDigits), currency);
++
++    private static Loan ActiveLoan(Scenario s)
++    {
++        var loan = Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), s.Principal, s.Rate, s.Term, FirstDue);
++        loan.Activate(FirstDue.AddMonths(-1));
++        return loan;
++    }
++
++    private static void ApplyAll(Loan loan, Scenario s, Action<Loan> afterEach)
++    {
++        var currency = s.Principal.Currency;
++        foreach (var units in s.Payments)
++        {
++            if (loan.State is PaidInFull)
++            {
++                break;
++            }
++
++            loan.ApplyPayment(new PaymentId(Guid.NewGuid()), Pay(currency, units), FirstDue);
++            afterEach(loan);
++        }
++    }
++
++    [Property(MaxTest = 1000, Arbitrary = [typeof(Arbs)])]
++    public void schedule_principal_sums_to_loan_principal(Scenario s)
++    {
++        var loan = ActiveLoan(s);
++        var sum = Money.Zero(s.Principal.Currency);
++        foreach (var i in loan.Schedule.Installments)
++        {
++            sum = sum.Plus(i.PrincipalDue);
++        }
++
++        sum.Should().Be(s.Principal);
++        loan.Schedule.Installments.Should().HaveCount(s.Term.Months);
++    }
++
++    [Property(MaxTest = 1000, Arbitrary = [typeof(Arbs)])]
++    public void payments_never_make_balances_negative(Scenario s)
++    {
++        var loan = ActiveLoan(s);
++        ApplyAll(loan, s, l =>
++        {
++            l.Outstanding.IsNegative.Should().BeFalse();
++            foreach (var i in l.Schedule.Installments)
++            {
++                i.PrincipalPaid.IsNegative.Should().BeFalse();
++                i.InterestPaid.IsNegative.Should().BeFalse();
++                i.PrincipalOutstanding.IsNegative.Should().BeFalse();
++                i.InterestOutstanding.IsNegative.Should().BeFalse();
++            }
++        });
++    }
++
++    [Property(MaxTest = 1000, Arbitrary = [typeof(Arbs)])]
++    public void outstanding_equals_principal_minus_principal_paid(Scenario s)
++    {
++        var loan = ActiveLoan(s);
++        ApplyAll(loan, s, l => AssertOutstandingInvariant(l, s.Principal));
++        AssertOutstandingInvariant(loan, s.Principal);
++    }
++
++    private static void AssertOutstandingInvariant(Loan loan, Money principal)
++    {
++        var paid = Money.Zero(principal.Currency);
++        foreach (var i in loan.Schedule.Installments)
++        {
++            paid = paid.Plus(i.PrincipalPaid);
++        }
++
++        loan.Outstanding.Should().Be(principal.Minus(paid));
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/LoanTest.cs b/tests/LoanService.Domain.Tests/Model/LoanTest.cs
+index 553fae0..9c71a7d 100644
+--- a/tests/LoanService.Domain.Tests/Model/LoanTest.cs
++++ b/tests/LoanService.Domain.Tests/Model/LoanTest.cs
+@@ -1,283 +1,308 @@
+-using FluentAssertions;
+-using LoanServicing.LoanService.Domain.Error;
+-using LoanServicing.LoanService.Domain.Model;
+-
+-namespace LoanServicing.LoanService.Domain.Tests.Model;
+-
+-public class LoanTest
+-{
+-    private static readonly Currency EurCcy = Currency.Of("EUR");
+-    private static readonly Currency UsdCcy = Currency.Of("USD");
+-    private static readonly DateOnly D1 = new(2025, 1, 10);
+-    private static readonly DateOnly D2 = new(2025, 2, 10);
+-
+-    private static Money Eur(string amount) =>
+-        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), EurCcy);
+-
+-    private static Loan NewDraft() => Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("100.00"));
+-
+-    private static Loan NewActive() => NewDraft().Activate(D1);
+-
+-    private static Loan NewDelinquent() => NewActive().MarkDelinquent(D2, 30);
+-
+-    private static Loan NewPaidInFull() => NewActive().ApplyPayment(Eur("100.00"), D2);
+-
+-    private static Loan NewClosed() => NewPaidInFull().Close(D2);
+-
+-    public class Construction
+-    {
+-        private readonly LoanId _id = LoanId.NewId();
+-        private readonly BorrowerId _borrower = new(Guid.NewGuid());
+-
+-        [Fact]
+-        public void loan_cannot_be_created_with_a_missing_mandatory_field()
+-        {
+-            var a = () => Loan.Draft(null!, _borrower, Eur("10"));
+-            a.Should().Throw<ArgumentNullException>().WithParameterName("id");
+-            var b = () => Loan.Draft(_id, null!, Eur("10"));
+-            b.Should().Throw<ArgumentNullException>().WithParameterName("borrower");
+-            var c = () => Loan.Draft(_id, _borrower, null!);
+-            c.Should().Throw<ArgumentNullException>().WithParameterName("principal");
+-        }
+-
+-        [Fact]
+-        public void loan_cannot_be_created_with_a_non_positive_principal()
+-        {
+-            var zero = () => Loan.Draft(_id, _borrower, Eur("0"));
+-            zero.Should().Throw<InvalidAmount>();
+-            var negative = () => Loan.Draft(_id, _borrower, Eur("-1"));
+-            negative.Should().Throw<InvalidAmount>();
+-        }
+-
+-        [Fact]
+-        public void a_draft_starts_with_outstanding_equal_to_principal()
+-        {
+-            var loan = Loan.Draft(_id, _borrower, Eur("10"));
+-            loan.Outstanding.Should().Be(loan.Principal);
+-            loan.Id.Should().Be(_id);
+-            loan.Borrower.Should().Be(_borrower);
+-        }
+-
+-        [Fact]
+-        public void a_new_loan_is_always_a_draft()
+-        {
+-            NewDraft().State.Should().Be(new Draft());
+-        }
+-
+-        [Fact]
+-        public void loans_are_equal_by_id_only()
+-        {
+-            var a = Loan.Draft(_id, _borrower, Eur("10"));
+-            var b = Loan.Draft(_id, new BorrowerId(Guid.NewGuid()), Eur("99")).Activate(D1);
+-            a.Should().Be(b);
+-            a.GetHashCode().Should().Be(b.GetHashCode());
+-            a.Should().NotBe(NewDraft());
+-            a.Equals(null).Should().BeFalse();
+-        }
+-    }
+-
+-    public class Activate
+-    {
+-        [Fact]
+-        public void draft_loan_becomes_active_when_activated()
+-        {
+-            NewDraft().Activate(D1).State.Should().Be(new Active(D1));
+-        }
+-
+-        [Fact]
+-        public void activation_returns_a_new_instance_and_leaves_the_original_unchanged()
+-        {
+-            var original = NewDraft();
+-            var activated = original.Activate(D1);
+-            activated.Should().NotBeSameAs(original);
+-            original.State.Should().Be(new Draft());
+-        }
+-
+-        [Fact]
+-        public void activation_is_rejected_when_loan_is_not_in_draft()
+-        {
+-            foreach (var loan in new[] { NewActive(), NewDelinquent(), NewPaidInFull(), NewClosed() })
+-            {
+-                var act = () => loan.Activate(D2);
+-                act.Should().Throw<IllegalTransition>();
+-            }
+-        }
+-
+-        [Fact]
+-        public void activation_with_null_date_is_rejected()
+-        {
+-            // DateOnly is a non-nullable value type: a null date cannot be passed.
+-            typeof(Loan).GetMethod(nameof(Loan.Activate))!.GetParameters()[0].ParameterType.Should().Be(typeof(DateOnly));
+-        }
+-    }
+-
+-    public class ApplyPayment
+-    {
+-        [Fact]
+-        public void payment_reduces_the_outstanding_balance_by_the_payment_amount()
+-        {
+-            var paid = NewActive().ApplyPayment(Eur("30.50"), D2);
+-            paid.Outstanding.Should().Be(Eur("69.50"));
+-            paid.Principal.Should().Be(Eur("100"));
+-            paid.State.Should().Be(new Active(D1));
+-        }
+-
+-        [Fact]
+-        public void payment_leaves_the_original_unchanged()
+-        {
+-            var original = NewActive();
+-            original.ApplyPayment(Eur("30"), D2);
+-            original.Outstanding.Should().Be(Eur("100"));
+-        }
+-
+-        [Fact]
+-        public void payment_that_clears_the_balance_marks_the_loan_paid_in_full()
+-        {
+-            var paid = NewPaidInFull();
+-            paid.State.Should().Be(new PaidInFull(D2));
+-            paid.Outstanding.IsZero.Should().BeTrue();
+-        }
+-
+-        [Fact]
+-        public void payment_larger_than_the_outstanding_balance_is_rejected()
+-        {
+-            var act = () => NewActive().ApplyPayment(Eur("100.01"), D2);
+-            act.Should().Throw<InvalidAmount>();
+-        }
+-
+-        [Fact]
+-        public void zero_or_negative_payment_is_rejected()
+-        {
+-            var zero = () => NewActive().ApplyPayment(Eur("0"), D2);
+-            zero.Should().Throw<InvalidAmount>();
+-            var negative = () => NewActive().ApplyPayment(Eur("-5"), D2);
+-            negative.Should().Throw<InvalidAmount>();
+-        }
+-
+-        [Fact]
+-        public void payment_in_a_different_currency_is_rejected()
+-        {
+-            var usd = new Money(10m, UsdCcy);
+-            var act = () => NewActive().ApplyPayment(usd, D2);
+-            act.Should().Throw<CurrencyMismatch>();
+-        }
+-
+-        [Fact]
+-        public void payment_is_rejected_when_loan_is_draft_paid_in_full_or_closed()
+-        {
+-            foreach (var loan in new[] { NewDraft(), NewPaidInFull(), NewClosed() })
+-            {
+-                var act = () => loan.ApplyPayment(Eur("1"), D2);
+-                act.Should().Throw<IllegalTransition>();
+-            }
+-        }
+-
+-        [Fact]
+-        public void payment_on_a_delinquent_loan_is_accepted()
+-        {
+-            var partial = NewDelinquent().ApplyPayment(Eur("40"), D2);
+-            partial.Outstanding.Should().Be(Eur("60"));
+-            partial.State.Should().Be(new Delinquent(D2, 30));
+-
+-            var cleared = NewDelinquent().ApplyPayment(Eur("100"), D2);
+-            cleared.State.Should().Be(new PaidInFull(D2));
+-        }
+-
+-        [Fact]
+-        public void payment_is_rejected_when_dated_before_the_state_date()
+-        {
+-            var act = () => NewActive().ApplyPayment(Eur("1"), D1.AddDays(-1));
+-            act.Should().Throw<ArgumentException>();
+-        }
+-    }
+-
+-    public class MarkDelinquent
+-    {
+-        [Fact]
+-        public void active_loan_becomes_delinquent()
+-        {
+-            var loan = NewActive().MarkDelinquent(D2, 15);
+-            loan.State.Should().Be(new Delinquent(D2, 15));
+-            loan.Outstanding.Should().Be(Eur("100"));
+-        }
+-
+-        [Fact]
+-        public void marking_delinquent_is_rejected_when_loan_is_not_active()
+-        {
+-            foreach (var loan in new[] { NewDraft(), NewDelinquent(), NewPaidInFull(), NewClosed() })
+-            {
+-                var act = () => loan.MarkDelinquent(D2, 5);
+-                act.Should().Throw<IllegalTransition>();
+-            }
+-        }
+-
+-        [Fact]
+-        public void days_past_due_must_be_positive()
+-        {
+-            var act = () => NewActive().MarkDelinquent(D2, 0);
+-            act.Should().Throw<ArgumentException>();
+-        }
+-
+-        [Fact]
+-        public void before_active_date_is_rejected()
+-        {
+-            var act = () => NewActive().MarkDelinquent(D1.AddDays(-1), 5);
+-            act.Should().Throw<ArgumentException>();
+-        }
+-    }
+-
+-    public class Cure
+-    {
+-        [Fact]
+-        public void delinquent_becomes_active()
+-        {
+-            NewDelinquent().Cure(D2).State.Should().Be(new Active(D2));
+-        }
+-
+-        [Fact]
+-        public void cure_rejected_unless_delinquent()
+-        {
+-            foreach (var loan in new[] { NewDraft(), NewActive(), NewPaidInFull(), NewClosed() })
+-            {
+-                var act = () => loan.Cure(D2);
+-                act.Should().Throw<IllegalTransition>();
+-            }
+-        }
+-    }
+-
+-    public class Close
+-    {
+-        [Fact]
+-        public void paid_in_full_loan_can_be_closed()
+-        {
+-            NewPaidInFull().Close(D2).State.Should().Be(new Closed(D2));
+-        }
+-
+-        [Fact]
+-        public void closing_is_rejected_while_an_outstanding_balance_remains()
+-        {
+-            var active = () => NewActive().Close(D2);
+-            active.Should().Throw<IllegalTransition>();
+-            var delinquent = () => NewDelinquent().Close(D2);
+-            delinquent.Should().Throw<IllegalTransition>();
+-        }
+-
+-        [Fact]
+-        public void closing_draft_or_closed_is_rejected()
+-        {
+-            var draft = () => NewDraft().Close(D2);
+-            draft.Should().Throw<IllegalTransition>();
+-            var closed = () => NewClosed().Close(D2);
+-            closed.Should().Throw<IllegalTransition>();
+-        }
+-    }
+-
+-    [Fact]
+-    public void illegal_transition_reports_from_and_to()
+-    {
+-        var act = () => NewDraft().Close(D1);
+-        var e = act.Should().Throw<IllegalTransition>().Which;
+-        e.From.Should().Be("Draft");
+-        e.To.Should().Be("Closed");
+-    }
+-}
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class LoanTest
++{
++    private static readonly Currency EurCcy = Currency.Of("EUR");
++    private static readonly Currency UsdCcy = Currency.Of("USD");
++    private static readonly DateOnly D1 = new(2025, 1, 10);
++    private static readonly DateOnly D2 = new(2025, 2, 10);
++
++    /// <summary>Well past the first due date (D2) plus the 30-day threshold.</summary>
++    private static readonly DateOnly Late = new(2025, 3, 20);
++
++    private static readonly InterestRate NoInterest = new(0m);
++    private static readonly Term FourMonths = new(4);
++
++    private static Money Eur(string amount) => new(decimal.Parse(amount, CultureInfo.InvariantCulture), EurCcy);
++
++    private static PaymentId Pid() => new(Guid.NewGuid());
++
++    /// <summary>100.00 EUR at 0% over 4 months, first due D2: four installments of 25.00.</summary>
++    private static Loan NewDraft() =>
++        Loan.Originate(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), Eur("100.00"), NoInterest, FourMonths, D2);
++
++    private static Loan NewActive()
++    {
++        var loan = NewDraft();
++        loan.Activate(D1);
++        return loan;
++    }
++
++    private static Loan NewDelinquent()
++    {
++        var loan = NewActive();
++        loan.EvaluateDelinquency(Late, DelinquencyPolicy.Standard());
++        return loan;
++    }
++
++    private static Loan NewPaidInFull()
++    {
++        var loan = NewActive();
++        loan.ApplyPayment(Pid(), Eur("100.00"), D2);
++        return loan;
++    }
++
++    private static Loan NewClosed()
++    {
++        var loan = NewPaidInFull();
++        loan.Close(D2);
++        return loan;
++    }
++
++    public class Construction
++    {
++        private readonly LoanId _id = LoanId.NewId();
++        private readonly BorrowerId _borrower = new(Guid.NewGuid());
++
++        [Fact]
++        public void loan_cannot_be_created_with_a_missing_mandatory_field()
++        {
++            var a = () => Loan.Originate(null!, _borrower, Eur("10"), NoInterest, FourMonths, D2);
++            a.Should().Throw<ArgumentNullException>().WithParameterName("id");
++            var b = () => Loan.Originate(_id, null!, Eur("10"), NoInterest, FourMonths, D2);
++            b.Should().Throw<ArgumentNullException>().WithParameterName("borrower");
++            var c = () => Loan.Originate(_id, _borrower, null!, NoInterest, FourMonths, D2);
++            c.Should().Throw<ArgumentNullException>().WithParameterName("principal");
++        }
++
++        [Fact]
++        public void loan_cannot_be_created_with_a_non_positive_principal()
++        {
++            var zero = () => Loan.Originate(_id, _borrower, Eur("0"), NoInterest, FourMonths, D2);
++            zero.Should().Throw<InvalidAmount>();
++            var negative = () => Loan.Originate(_id, _borrower, Eur("-1"), NoInterest, FourMonths, D2);
++            negative.Should().Throw<InvalidAmount>();
++        }
++
++        [Fact]
++        public void a_draft_starts_with_outstanding_equal_to_principal()
++        {
++            var loan = Loan.Originate(_id, _borrower, Eur("10"), NoInterest, FourMonths, D2);
++            loan.Outstanding.Should().Be(loan.Principal);
++            loan.Id.Should().Be(_id);
++            loan.Borrower.Should().Be(_borrower);
++        }
++
++        [Fact]
++        public void a_new_loan_is_always_a_draft()
++        {
++            NewDraft().State.Should().Be(new Draft());
++        }
++
++        [Fact]
++        public void loans_are_equal_by_id_only()
++        {
++            var a = Loan.Originate(_id, _borrower, Eur("10"), NoInterest, FourMonths, D2);
++            var b = Loan.Originate(_id, new BorrowerId(Guid.NewGuid()), Eur("99"), NoInterest, FourMonths, D2);
++            b.Activate(D1);
++            a.Should().Be(b);
++            a.GetHashCode().Should().Be(b.GetHashCode());
++            a.Should().NotBe(NewDraft());
++            a.Equals(null).Should().BeFalse();
++        }
++    }
++
++    public class Activate
++    {
++        [Fact]
++        public void draft_loan_becomes_active_when_activated()
++        {
++            var loan = NewDraft();
++            loan.Activate(D1);
++            loan.State.Should().Be(new Active(D1));
++        }
++
++        [Fact]
++        public void activation_changes_the_loan_in_place()
++        {
++            var loan = NewDraft();
++            loan.Activate(D1);
++            loan.State.Should().Be(new Active(D1));
++        }
++
++        [Fact]
++        public void activation_is_rejected_when_loan_is_not_in_draft()
++        {
++            foreach (var loan in new[] { NewActive(), NewDelinquent(), NewPaidInFull(), NewClosed() })
++            {
++                var act = () => loan.Activate(D2);
++                act.Should().Throw<IllegalTransition>();
++            }
++        }
++
++        [Fact]
++        public void activation_with_null_date_is_rejected()
++        {
++            // DateOnly is a non-nullable value type: a null date cannot be passed.
++            typeof(Loan).GetMethod(nameof(Loan.Activate))!.GetParameters()[0].ParameterType.Should().Be(typeof(DateOnly));
++        }
++    }
++
++    public class ApplyPayment
++    {
++        [Fact]
++        public void payment_reduces_the_outstanding_balance_by_the_payment_amount()
++        {
++            var paid = NewActive();
++            paid.ApplyPayment(Pid(), Eur("30.50"), D2);
++            paid.Outstanding.Should().Be(Eur("69.50"));
++            paid.Principal.Should().Be(Eur("100"));
++            paid.State.Should().Be(new Active(D1));
++        }
++
++        [Fact]
++        public void payment_changes_the_loan_in_place()
++        {
++            var loan = NewActive();
++            loan.ApplyPayment(Pid(), Eur("30"), D2);
++            loan.Outstanding.Should().Be(Eur("70"));
++        }
++
++        [Fact]
++        public void payment_that_clears_the_balance_marks_the_loan_paid_in_full()
++        {
++            var paid = NewPaidInFull();
++            paid.State.Should().Be(new PaidInFull(D2));
++            paid.Outstanding.IsZero.Should().BeTrue();
++        }
++
++        [Fact]
++        public void payment_larger_than_the_outstanding_balance_returns_the_surplus_as_excess()
++        {
++            var loan = NewActive();
++            var result = loan.ApplyPayment(Pid(), Eur("100.01"), D2);
++            result.Excess.Should().Be(Eur("0.01"));
++            result.Applied.Should().Be(Eur("100.00"));
++            loan.State.Should().Be(new PaidInFull(D2));
++        }
++
++        [Fact]
++        public void zero_or_negative_payment_is_rejected()
++        {
++            var zero = () => NewActive().ApplyPayment(Pid(), Eur("0"), D2);
++            zero.Should().Throw<InvalidAmount>();
++            var negative = () => NewActive().ApplyPayment(Pid(), Eur("-5"), D2);
++            negative.Should().Throw<InvalidAmount>();
++        }
++
++        [Fact]
++        public void payment_in_a_different_currency_is_rejected()
++        {
++            var usd = new Money(10m, UsdCcy);
++            var act = () => NewActive().ApplyPayment(Pid(), usd, D2);
++            act.Should().Throw<CurrencyMismatch>();
++        }
++
++        [Fact]
++        public void payment_is_rejected_when_loan_is_draft_paid_in_full_or_closed()
++        {
++            foreach (var loan in new[] { NewDraft(), NewPaidInFull(), NewClosed() })
++            {
++                var act = () => loan.ApplyPayment(Pid(), Eur("1"), D2);
++                act.Should().Throw<IllegalTransition>();
++            }
++        }
++
++        [Fact]
++        public void payment_on_a_delinquent_loan_is_accepted()
++        {
++            var partial = NewDelinquent();
++            var before = partial.State;
++            partial.ApplyPayment(Pid(), Eur("40"), Late);
++            partial.Outstanding.Should().Be(Eur("60"));
++            partial.State.Should().Be(before);
++
++            var cleared = NewDelinquent();
++            cleared.ApplyPayment(Pid(), Eur("100"), Late);
++            cleared.State.Should().Be(new PaidInFull(Late));
++        }
++
++        [Fact]
++        public void payment_is_rejected_when_dated_before_the_state_date()
++        {
++            var act = () => NewActive().ApplyPayment(Pid(), Eur("1"), D1.AddDays(-1));
++            act.Should().Throw<ArgumentException>();
++        }
++    }
++
++    public class EvaluateDelinquency
++    {
++        [Fact]
++        public void active_loan_becomes_delinquent()
++        {
++            var loan = NewDelinquent();
++            loan.State.Should().Be(new Delinquent(Late, 38));
++            loan.Outstanding.Should().Be(Eur("100"));
++        }
++
++        [Fact]
++        public void other_states_are_left_alone()
++        {
++            foreach (var loan in new[] { NewDraft(), NewPaidInFull(), NewClosed() })
++            {
++                var before = loan.State;
++                loan.EvaluateDelinquency(Late, DelinquencyPolicy.Standard());
++                loan.State.Should().Be(before);
++            }
++        }
++
++        [Fact]
++        public void before_active_date_is_rejected()
++        {
++            var act = () => NewActive().EvaluateDelinquency(D1.AddDays(-1), DelinquencyPolicy.Standard());
++            act.Should().Throw<ArgumentException>();
++        }
++
++        [Fact]
++        public void delinquent_becomes_active()
++        {
++            var loan = NewDelinquent();
++            loan.EvaluateDelinquency(Late, new DelinquencyPolicy(1000));
++            loan.State.Should().Be(new Active(Late));
++        }
++    }
++
++    public class Close
++    {
++        [Fact]
++        public void paid_in_full_loan_can_be_closed()
++        {
++            var loan = NewPaidInFull();
++            loan.Close(D2);
++            loan.State.Should().Be(new Closed(D2));
++        }
++
++        [Fact]
++        public void closing_is_rejected_while_an_outstanding_balance_remains()
++        {
++            var a = () => NewActive().Close(D2);
++            a.Should().Throw<IllegalTransition>();
++            var b = () => NewDelinquent().Close(D2);
++            b.Should().Throw<IllegalTransition>();
++        }
++
++        [Fact]
++        public void closing_draft_or_closed_is_rejected()
++        {
++            var a = () => NewDraft().Close(D2);
++            a.Should().Throw<IllegalTransition>();
++            var b = () => NewClosed().Close(D2);
++            b.Should().Throw<IllegalTransition>();
++        }
++    }
++
++    [Fact]
++    public void illegal_transition_reports_from_and_to()
++    {
++        var act = () => NewDraft().Close(D1);
++        var e = act.Should().Throw<IllegalTransition>().Which;
++        e.From.Should().Be("Draft");
++        e.To.Should().Be("Closed");
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/LoanTransitionTest.cs b/tests/LoanService.Domain.Tests/Model/LoanTransitionTest.cs
+index 63a2166..34cac55 100644
+--- a/tests/LoanService.Domain.Tests/Model/LoanTransitionTest.cs
++++ b/tests/LoanService.Domain.Tests/Model/LoanTransitionTest.cs
+@@ -1,107 +1,131 @@
+-using FluentAssertions;
+-using LoanServicing.LoanService.Domain.Error;
+-using LoanServicing.LoanService.Domain.Model;
+-
+-namespace LoanServicing.LoanService.Domain.Tests.Model;
+-
+-/// <summary>
+-/// Table-driven check of the ADR-0003 transitions (plus cure from ADR-0006): all 5 x 5 (from, to)
+-/// rows. Each row runs every command on a loan in <c>from</c> and asserts that <c>to</c> is
+-/// reached only when the row is allowed. A same-state row is never a transition.
+-/// </summary>
+-public class LoanTransitionTest
+-{
+-    private static readonly Currency Eur = Currency.Of("EUR");
+-    private static readonly DateOnly D1 = new(2025, 1, 10);
+-    private static readonly DateOnly D2 = new(2025, 2, 10);
+-
+-    public enum S { Draft, Active, Delinquent, PaidInFull, Closed }
+-
+-    private static Loan LoanIn(S s)
+-    {
+-        var draft = Loan.Draft(LoanId.NewId(), new BorrowerId(Guid.NewGuid()), new Money(100.00m, Eur));
+-        return s switch
+-        {
+-            S.Draft => draft,
+-            S.Active => draft.Activate(D1),
+-            S.Delinquent => draft.Activate(D1).MarkDelinquent(D1, 10),
+-            S.PaidInFull => draft.Activate(D1).ApplyPayment(draft.Principal, D1),
+-            S.Closed => draft.Activate(D1).ApplyPayment(draft.Principal, D1).Close(D1),
+-            _ => throw new ArgumentOutOfRangeException(nameof(s)),
+-        };
+-    }
+-
+-    private static S Classify(LoanState state) => state switch
+-    {
+-        Draft => S.Draft,
+-        Active => S.Active,
+-        Delinquent => S.Delinquent,
+-        PaidInFull => S.PaidInFull,
+-        Closed => S.Closed,
+-        _ => throw new ArgumentOutOfRangeException(nameof(state)),
+-    };
+-
+-    private static readonly (S From, S To)[] Allowed =
+-    [
+-        (S.Draft, S.Active),
+-        (S.Active, S.Delinquent),
+-        (S.Active, S.PaidInFull),
+-        (S.Delinquent, S.Active),
+-        (S.Delinquent, S.PaidInFull),
+-        (S.PaidInFull, S.Closed),
+-    ];
+-
+-    public static TheoryData<S, S, bool> Rows()
+-    {
+-        var rows = new TheoryData<S, S, bool>();
+-        foreach (var from in Enum.GetValues<S>())
+-        {
+-            foreach (var to in Enum.GetValues<S>())
+-            {
+-                rows.Add(from, to, Allowed.Contains((from, to)));
+-            }
+-        }
+-
+-        return rows;
+-    }
+-
+-    private static readonly Func<Loan, Loan>[] Commands =
+-    [
+-        l => l.Activate(D2),
+-        l => l.ApplyPayment(l.Principal, D2),
+-        l => l.MarkDelinquent(D2, 10),
+-        l => l.Cure(D2),
+-        l => l.Close(D2),
+-    ];
+-
+-    [Fact]
+-    public void table_has_25_rows()
+-    {
+-        Rows().Should().HaveCount(25);
+-    }
+-
+-    [Theory]
+-    [MemberData(nameof(Rows))]
+-    public void transition(S from, S to, bool allowed)
+-    {
+-        var reached = 0;
+-        foreach (var command in Commands)
+-        {
+-            var loan = LoanIn(from);
+-            try
+-            {
+-                var result = command(loan);
+-                if (Classify(result.State) == to && from != to)
+-                {
+-                    reached++;
+-                }
+-            }
+-            catch (IllegalTransition expected)
+-            {
+-                expected.From.Should().Be(loan.State.StateName);
+-            }
+-        }
+-
+-        reached.Should().Be(allowed ? 1 : 0);
+-    }
+-}
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Error;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++/// <summary>
++/// Table-driven check of the ADR-0003 transitions (plus cure from ADR-0006): all 5 x 5 (from, to)
++/// rows. Each row runs every command on a loan in <c>from</c> and asserts that <c>to</c> is
++/// reached only when the row is allowed. A same-state row is never a transition.
++/// </summary>
++public class LoanTransitionTest
++{
++    private static readonly Currency Eur = Currency.Of("EUR");
++    private static readonly DateOnly D1 = new(2025, 1, 10);
++    private static readonly DateOnly D2 = new(2025, 2, 10);
++    private static readonly DateOnly Far = new(2030, 1, 1);
++    private static readonly DelinquencyPolicy Strict = DelinquencyPolicy.Standard();
++    private static readonly DelinquencyPolicy Lenient = new(100_000);
++
++    public enum S { Draft, Active, Delinquent, PaidInFull, Closed }
++
++    private static Money EurAmount(string amount) =>
++        new(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), Eur);
++
++    private static Loan LoanIn(S s)
++    {
++        var loan = Loan.Originate(
++            LoanId.NewId(), new BorrowerId(Guid.NewGuid()), EurAmount("100.00"), new InterestRate(12m), new Term(12), D1.AddMonths(1));
++        switch (s)
++        {
++            case S.Draft:
++                break;
++            case S.Active:
++                loan.Activate(D1);
++                break;
++            case S.Delinquent:
++                loan.Activate(D1);
++                loan.EvaluateDelinquency(D1.AddMonths(3), Strict);
++                break;
++            case S.PaidInFull:
++                loan.Activate(D1);
++                loan.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), D1);
++                break;
++            case S.Closed:
++                loan.Activate(D1);
++                loan.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), D1);
++                loan.Close(D1);
++                break;
++            default:
++                throw new ArgumentOutOfRangeException(nameof(s));
++        }
++
++        return loan;
++    }
++
++    private static S Classify(LoanState state) => state switch
++    {
++        Draft => S.Draft,
++        Active => S.Active,
++        Delinquent => S.Delinquent,
++        PaidInFull => S.PaidInFull,
++        Closed => S.Closed,
++        _ => throw new ArgumentOutOfRangeException(nameof(state)),
++    };
++
++    private static readonly (S From, S To)[] Allowed =
++    [
++        (S.Draft, S.Active),
++        (S.Active, S.Delinquent),
++        (S.Active, S.PaidInFull),
++        (S.Delinquent, S.Active),
++        (S.Delinquent, S.PaidInFull),
++        (S.PaidInFull, S.Closed),
++    ];
++
++    public static TheoryData<S, S, bool> Rows()
++    {
++        var rows = new TheoryData<S, S, bool>();
++        foreach (var from in Enum.GetValues<S>())
++        {
++            foreach (var to in Enum.GetValues<S>())
++            {
++                rows.Add(from, to, Allowed.Contains((from, to)));
++            }
++        }
++
++        return rows;
++    }
++
++    private static readonly Action<Loan>[] Commands =
++    [
++        l => l.Activate(D2),
++        l => l.ApplyPayment(new PaymentId(Guid.NewGuid()), EurAmount("200.00"), Far),
++        l => l.EvaluateDelinquency(Far, Strict),
++        l => l.EvaluateDelinquency(Far, Lenient),
++        l => l.Close(Far),
++    ];
++
++    [Fact]
++    public void table_has_25_rows()
++    {
++        Rows().Should().HaveCount(25);
++    }
++
++    [Theory]
++    [MemberData(nameof(Rows))]
++    public void transition(S from, S to, bool allowed)
++    {
++        var reached = 0;
++        foreach (var command in Commands)
++        {
++            var loan = LoanIn(from);
++            try
++            {
++                command(loan);
++                if (Classify(loan.State) == to && from != to)
++                {
++                    reached++;
++                }
++            }
++            catch (IllegalTransition expected)
++            {
++                expected.From.Should().Be(loan.State.StateName);
++            }
++        }
++
++        reached.Should().Be(allowed ? 1 : 0);
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/MoneyPropertiesTest.cs b/tests/LoanService.Domain.Tests/Model/MoneyPropertiesTest.cs
+new file mode 100644
+index 0000000..f4d70d7
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/MoneyPropertiesTest.cs
+@@ -0,0 +1,28 @@
++using FluentAssertions;
++using FsCheck;
++using FsCheck.Fluent;
++using FsCheck.Xunit;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class MoneyPropertiesTest
++{
++    private static readonly Currency Eur = Currency.Of("EUR");
++
++    public static class Arbs
++    {
++        // ±1e12 cents, built from two int generators since Gen.Choose has no long overload.
++        public static Arbitrary<Money> Amounts() =>
++            Gen.Choose(-1_000_000, 999_999)
++                .SelectMany(hi => Gen.Choose(0, 999_999).Select(lo => hi * 1_000_000L + lo))
++                .Select(cents => new Money(new decimal(cents) / 100m, Eur))
++                .ToArbitrary();
++    }
++
++    [Property(MaxTest = 1000, Arbitrary = [typeof(Arbs)])]
++    public void addition_is_associative_within_one_currency(Money a, Money b, Money c)
++    {
++        a.Plus(b).Plus(c).Should().Be(a.Plus(b.Plus(c)));
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Model/TermTest.cs b/tests/LoanService.Domain.Tests/Model/TermTest.cs
+new file mode 100644
+index 0000000..96aa4f5
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Model/TermTest.cs
+@@ -0,0 +1,24 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Model;
++
++namespace LoanServicing.LoanService.Domain.Tests.Model;
++
++public class TermTest
++{
++    [Fact]
++    public void accepts_the_bounds()
++    {
++        new Term(1).Months.Should().Be(1);
++        new Term(360).Months.Should().Be(360);
++    }
++
++    [Fact]
++    public void rejects_out_of_range()
++    {
++        foreach (var months in new[] { 0, -1, 361 })
++        {
++            var act = () => new Term(months);
++            act.Should().Throw<ArgumentOutOfRangeException>();
++        }
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Service/DelinquencyPolicyTest.cs b/tests/LoanService.Domain.Tests/Service/DelinquencyPolicyTest.cs
+new file mode 100644
+index 0000000..b102d9b
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Service/DelinquencyPolicyTest.cs
+@@ -0,0 +1,21 @@
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Service;
++
++public class DelinquencyPolicyTest
++{
++    [Fact]
++    public void threshold()
++    {
++        DelinquencyPolicy.Standard().IsDelinquent(29).Should().BeFalse();
++        DelinquencyPolicy.Standard().IsDelinquent(30).Should().BeTrue();
++    }
++
++    [Fact]
++    public void positive_threshold()
++    {
++        var act = () => new DelinquencyPolicy(0);
++        act.Should().Throw<ArgumentException>();
++    }
++}
+diff --git a/tests/LoanService.Domain.Tests/Service/ScheduleCalculatorTest.cs b/tests/LoanService.Domain.Tests/Service/ScheduleCalculatorTest.cs
+new file mode 100644
+index 0000000..fe02130
+--- /dev/null
++++ b/tests/LoanService.Domain.Tests/Service/ScheduleCalculatorTest.cs
+@@ -0,0 +1,113 @@
++using System.Globalization;
++using FluentAssertions;
++using LoanServicing.LoanService.Domain.Model;
++using LoanServicing.LoanService.Domain.Service;
++
++namespace LoanServicing.LoanService.Domain.Tests.Service;
++
++public class ScheduleCalculatorTest
++{
++    private static readonly Currency Eur = Currency.Of("EUR");
++    private static readonly Currency Jpy = Currency.Of("JPY");
++    private static readonly DateOnly First = new(2025, 2, 10);
++
++    private static Money M(string a, Currency c) => new(decimal.Parse(a, CultureInfo.InvariantCulture), c);
++
++    private static InterestRate Rate(string percent) => new(decimal.Parse(percent, CultureInfo.InvariantCulture));
++
++    private static Money PrincipalSum(IReadOnlyList<Installment> list, Currency c)
++    {
++        var total = Money.Zero(c);
++        foreach (var i in list)
++        {
++            total = total.Plus(i.PrincipalDue);
++        }
++
++        return total;
++    }
++
++    [Fact]
++    public void known_annuity_figures()
++    {
++        var list = ScheduleCalculator.Annuity(M("100000.00", Eur), Rate("6"), new Term(12), First);
++        list.Should().HaveCount(12);
++        list[0].InterestDue.Should().Be(M("500.00", Eur));
++        list[0].PrincipalDue.Should().Be(M("8106.64", Eur));
++        foreach (var i in list.Take(11))
++        {
++            i.PrincipalDue.Plus(i.InterestDue).Should().Be(M("8606.64", Eur));
++        }
++
++        PrincipalSum(list, Eur).Should().Be(M("100000.00", Eur));
++    }
++
++    [Fact]
++    public void zero_rate()
++    {
++        var list = ScheduleCalculator.Annuity(M("1200.00", Eur), Rate("0"), new Term(12), First);
++        list.Should().AllSatisfy(i =>
++        {
++            i.PrincipalDue.Should().Be(M("100.00", Eur));
++            i.InterestDue.Should().Be(M("0.00", Eur));
++        });
++    }
++
++    [Fact]
++    public void zero_rate_remainder()
++    {
++        var list = ScheduleCalculator.Annuity(M("100.00", Eur), Rate("0"), new Term(3), First);
++        list[0].PrincipalDue.Should().Be(M("33.33", Eur));
++        list[2].PrincipalDue.Should().Be(M("33.34", Eur));
++    }
++
++    [Fact]
++    public void one_month_term()
++    {
++        var list = ScheduleCalculator.Annuity(M("1000.00", Eur), Rate("12"), new Term(1), First);
++        list.Should().HaveCount(1);
++        list[0].PrincipalDue.Should().Be(M("1000.00", Eur));
++        list[0].InterestDue.Should().Be(M("10.00", Eur));
++    }
++
++    [Fact]
++    public void jpy()
++    {
++        var list = ScheduleCalculator.Annuity(M("100000", Jpy), Rate("12"), new Term(3), First);
++        list[0].InterestDue.Should().Be(M("1000", Jpy));
++        PrincipalSum(list, Jpy).Should().Be(M("100000", Jpy));
++        list.Should().AllSatisfy(i => i.PrincipalDue.Amount.Scale.Should().Be(0));
++    }
++
++    [Fact]
++    public void month_end_dates()
++    {
++        var list = ScheduleCalculator.Annuity(M("100.00", Eur), Rate("5"), new Term(4), new DateOnly(2025, 1, 31));
++        list.Select(i => i.DueDate).Should().Equal(
++            new DateOnly(2025, 1, 31), new DateOnly(2025, 2, 28), new DateOnly(2025, 3, 31), new DateOnly(2025, 4, 30));
++        list.Select(i => i.Number).Should().Equal(1, 2, 3, 4);
++    }
++
++    [Fact]
++    public void tiny_principal_long_term()
++    {
++        var list = ScheduleCalculator.Annuity(M("0.01", Eur), Rate("5"), new Term(360), First);
++        list.Should().HaveCount(360);
++        PrincipalSum(list, Eur).Should().Be(M("0.01", Eur));
++        list.Should().AllSatisfy(i =>
++        {
++            i.PrincipalDue.IsNegative.Should().BeFalse();
++            i.InterestDue.IsNegative.Should().BeFalse();
++        });
++    }
++
++    /// <summary>
++    /// Java multiplies by the 34-digit monthly factor exactly: 1.20 * 5/1200 = 0.0050...04 rounds to
++    /// 0.01. A 28-digit <c>decimal</c> would lose the tail and round the exact 0.005 to 0.00.
++    /// </summary>
++    [Fact]
++    public void interest_matches_java_decimal128_at_a_rounding_midpoint()
++    {
++        var list = ScheduleCalculator.Annuity(M("1.20", Eur), Rate("5"), new Term(12), First);
++        list[0].InterestDue.Should().Be(M("0.01", Eur));
++    }
++}

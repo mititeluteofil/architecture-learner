@@ -1,0 +1,220 @@
+{
+  "consumer": {
+    "name": "payments-service"
+  },
+  "provider": {
+    "name": "loan-service"
+  },
+  "interactions": [
+    {
+      "type": "Asynchronous/Messages",
+      "description": "paymentAppliedToLoan",
+      "providerStates": [
+        {
+          "name": "paymentApplied()"
+        }
+      ],
+      "contents": {
+        "content": {
+          "id": "0190a1b2-0000-7000-8000-0000000000d2",
+          "type": "loan.PaymentAppliedToLoan.v1",
+          "source": "/loan-service",
+          "subject": "0190a1b2-0000-7000-8000-0000000000c1",
+          "time": "2026-03-01T10:00:01Z",
+          "dataschema": "https://architecturelearner.dev/contracts/replies/loan/PaymentAppliedToLoan.v1.json",
+          "data": {
+            "commandId": "0190a1b2-0000-7000-8000-0000000000e1",
+            "sagaId": "0190a1b2-0000-7000-8000-0000000000e2",
+            "paymentId": "0190a1b2-0000-7000-8000-0000000000b1",
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "applied": {
+              "amount": "100.00",
+              "currency": "EUR"
+            },
+            "excess": {
+              "amount": "0.00",
+              "currency": "EUR"
+            }
+          }
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "topic": "loan.replies.v1"
+      },
+      "matchingRules": {
+        "body": {
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z"
+              }
+            ]
+          },
+          "$.subject": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.commandId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.sagaId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.paymentId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.loanId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.applied.amount": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "-?[0-9]+(\\.[0-9]+)?"
+              }
+            ]
+          },
+          "$.data.excess.amount": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "-?[0-9]+(\\.[0-9]+)?"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Asynchronous/Messages",
+      "description": "paymentRejectedByLoan",
+      "providerStates": [
+        {
+          "name": "paymentForUnknownLoan()"
+        }
+      ],
+      "contents": {
+        "content": {
+          "id": "0190a1b2-0000-7000-8000-0000000000d3",
+          "type": "loan.PaymentRejectedByLoan.v1",
+          "source": "/loan-service",
+          "subject": "0190a1b2-0000-7000-8000-0000000000c1",
+          "time": "2026-03-01T10:00:01Z",
+          "dataschema": "https://architecturelearner.dev/contracts/replies/loan/PaymentRejectedByLoan.v1.json",
+          "data": {
+            "commandId": "0190a1b2-0000-7000-8000-0000000000e1",
+            "sagaId": "0190a1b2-0000-7000-8000-0000000000e2",
+            "paymentId": "0190a1b2-0000-7000-8000-0000000000b1",
+            "loanId": "0190a1b2-0000-7000-8000-0000000000c1",
+            "reason": "NOT_FOUND"
+          }
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "topic": "loan.replies.v1"
+      },
+      "matchingRules": {
+        "body": {
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z"
+              }
+            ]
+          },
+          "$.data.commandId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.sagaId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.data.paymentId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  }
+}

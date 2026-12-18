@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.LoanService.Bootstrap</RootNamespace>
+    <AssemblyName>LoanService.Bootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LoanService.Adapter.Web\LoanService.Adapter.Web.csproj" />
+    <ProjectReference Include="..\LoanService.Adapter.Persistence\LoanService.Adapter.Persistence.csproj" />
+    <ProjectReference Include="..\LoanService.Adapter.Messaging\LoanService.Adapter.Messaging.csproj" />
+    <ProjectReference Include="..\LoanService.Application\LoanService.Application.csproj" />
+    <InternalsVisibleTo Include="LoanService.Bootstrap.Tests" />
+  </ItemGroup>
+</Project>

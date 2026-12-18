@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecturelearner.dev/contracts/commands/loan/ApplyPaymentToLoan.v1.json",
+  "title": "loan.ApplyPaymentToLoan.v1",
+  "description": "The `data` of a loan.ApplyPaymentToLoan.v1 command (topic loan.commands.v1). `commandId` is stable across resends; the loan-service inbox dedupes on it. Amounts are decimal strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commandId",
+    "sagaId",
+    "paymentId",
+    "loanId",
+    "amount",
+    "receivedOn"
+  ],
+  "properties": {
+    "commandId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sagaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "loanId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "amount": {
+      "$ref": "#/$defs/money"
+    },
+    "receivedOn": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

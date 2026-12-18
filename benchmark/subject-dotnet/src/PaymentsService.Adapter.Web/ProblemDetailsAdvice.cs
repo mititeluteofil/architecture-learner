@@ -1,0 +1,88 @@
+using System.Diagnostics;
+using LoanServicing.PaymentsService.Domain.Error;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Logging;
+
+namespace LoanServicing.PaymentsService.Adapter.Web;
+
+/// <summary>
+/// RFC 9457 Problem Details, as in loan-service (ADR-0014). The switch over <see cref="PaymentsException"/> ends in
+/// a throwing <c>default</c>; C# cannot check it for exhaustiveness, so a test enumerates the subclasses instead.
+/// Every problem carries a stable <c>code</c> member; clients branch on it, not on the text.
+/// </summary>
+public sealed class ProblemDetailsAdvice(ILogger<ProblemDetailsAdvice> logger) : IExceptionFilter
+{
+    internal const string Validation = "validation";
+    private const string ProblemJson = "application/problem+json";
+
+    public void OnException(ExceptionContext context)
+    {
+        var path = context.HttpContext.Request.Path.Value ?? "";
+        ProblemDetails? problem = context.Exception switch
+        {
+            PaymentsException e => Map(e, path),
+            IdempotencyConflict e => Problem(
+                StatusCodes.Status422UnprocessableEntity, IdempotencyConflict.ErrorCode, e.Code, "Idempotency key reused", e.Message, path),
+            // The domain throws this for client mistakes such as an unknown currency. Logged at WARN, so a
+            // genuine bug that surfaces as a 400 stays visible.
+            ArgumentException e => Rejected(e, path),
+            _ => null,
+        };
+        if (problem is null)
+        {
+            return;
+        }
+
+        context.Result = Respond(problem);
+        context.ExceptionHandled = true;
+    }
+
+    /// <summary>Binding and validation failures (bad UUID, missing header, unreadable JSON, DataAnnotations).</summary>
+    public static IActionResult InvalidModelState(ActionContext context)
+    {
+        var errors = context.ModelState.Values
+            .SelectMany(v => v.Errors)
+            .Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? e.Exception?.Message : e.ErrorMessage)
+            .Where(m => !string.IsNullOrEmpty(m));
+        var detail = string.Join("; ", errors);
+        return Respond(Problem(
+            StatusCodes.Status400BadRequest, Validation, Validation, "Validation failed",
+            detail.Length == 0 ? "Request is not valid" : detail, context.HttpContext.Request.Path.Value ?? ""));
+    }
+
+    private static ProblemDetails Map(PaymentsException e, string path) => e switch
+    {
+        PaymentNotFound => Problem(StatusCodes.Status404NotFound, e.Code, e.Code, "Payment not found", e.Message, path),
+        InvalidPayment => Problem(StatusCodes.Status422UnprocessableEntity, e.Code, e.Code, "Invalid amount", e.Message, path),
+        _ => throw new UnreachableException($"Payments exception {e.GetType().Name} has no problem mapping"),
+    };
+
+    private ProblemDetails Rejected(ArgumentException e, string path)
+    {
+        logger.LogWarning(e, "Rejected request with {Exception}: {Message}", e.GetType().Name, e.Message);
+        return Problem(StatusCodes.Status400BadRequest, Validation, Validation, "Validation failed", e.Message, path);
+    }
+
+    private static ProblemDetails Problem(int status, string type, string code, string title, string detail, string instance)
+    {
+        var problem = new ProblemDetails
+        {
+            Type = "/problems/" + type,
+            Title = title,
+            Status = status,
+            Detail = detail,
+            Instance = instance,
+        };
+        problem.Extensions["code"] = code;
+        return problem;
+    }
+
+    private static ObjectResult Respond(ProblemDetails problem)
+    {
+        var result = new ObjectResult(problem) { StatusCode = problem.Status };
+        result.ContentTypes.Add(ProblemJson);
+        return result;
+    }
+}

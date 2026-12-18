@@ -1,0 +1,118 @@
+{
+  "arm": "baseline",
+  "task": "B2",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__B2__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 91739
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 99116
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 425.303,
+    "turns": 21
+  },
+  "tokens": {
+    "input": 42,
+    "output": 59956,
+    "cache_write": 149997,
+    "cache_read": 1273774
+  },
+  "context": {
+    "peak": 99116,
+    "per_turn": [
+      27275,
+      31849,
+      41116,
+      50460,
+      69929,
+      79359,
+      88129,
+      91739,
+      28191,
+      31230,
+      39167,
+      50100,
+      62080,
+      75468,
+      77246,
+      92629,
+      95427,
+      96350,
+      98167,
+      98786,
+      99116
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Read": 2,
+      "Bash": 20,
+      "Grep": 1,
+      "Write": 9,
+      "Edit": 3
+    },
+    "bytes_returned": {
+      "Read": 40731,
+      "Bash": 136871,
+      "Grep": 9986,
+      "Write": 2377,
+      "Edit": 870
+    },
+    "wasted_reads": 2
+  },
+  "cost": {
+    "api_equiv_usd": 1.812924,
+    "cli_usd": 1.812924,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.9718292000000001,
+      "impl": 0.8410947999999999,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.49234337408330436,
+      "editing": 0.648608527983322,
+      "verification": 0.4134607936973506,
+      "context_carry": 0.168244,
+      "other": 0.0902673042360231
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 26,
+      "lines": 1409,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

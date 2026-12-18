@@ -1,0 +1,107 @@
+{
+  "arm": "baseline",
+  "task": "B2",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\emarcu\\AppData\\Local\\Temp\\bench-work\\baseline__B2__1-a",
+  "env": {
+    "cli": "2.1.348 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      }
+    },
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 334.77400000000006,
+    "turns": 18
+  },
+  "tokens": {
+    "input": 36,
+    "output": 41705,
+    "cache_write": 121807,
+    "cache_read": 722673
+  },
+  "context": {
+    "peak": 87500,
+    "per_turn": [
+      27178,
+      29943,
+      57060,
+      69142,
+      73028,
+      83553,
+      87500,
+      28803,
+      32330,
+      33412,
+      39923,
+      50355,
+      61232,
+      62116,
+      26133,
+      26749,
+      26974,
+      29085
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Bash": 21,
+      "Write": 1,
+      "Glob": 1
+    },
+    "bytes_returned": {
+      "Bash": 143025,
+      "Write": 182,
+      "Glob": 112
+    },
+    "wasted_reads": 0
+  },
+  "cost": {
+    "api_equiv_usd": 1.4676342999999998,
+    "cli_usd": 1.4676342999999998,
+    "by_phase": {
+      "index": 0,
+      "plan": 0.982034,
+      "impl": 0.43362220000000007,
+      "fix": 0.051978100000000006
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.6506155618721093,
+      "editing": 0.1505977792017576,
+      "verification": 0.43817310294089773,
+      "context_carry": 0.10808630000000001,
+      "other": 0.12016155598523533
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 0
+  },
+  "quality": {
+    "acceptance": false,
+    "regression": false,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 25,
+      "lines": 1192,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}
