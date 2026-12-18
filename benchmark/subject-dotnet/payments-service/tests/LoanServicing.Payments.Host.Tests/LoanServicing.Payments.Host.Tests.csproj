@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LoanServicing.Payments.Domain/LoanServicing.Payments.Domain.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Payments.Application/LoanServicing.Payments.Application.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Payments.Adapter.Web/LoanServicing.Payments.Adapter.Web.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Payments.Adapter.Persistence/LoanServicing.Payments.Adapter.Persistence.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Payments.Adapter.Messaging/LoanServicing.Payments.Adapter.Messaging.csproj" />
+    <ProjectReference Include="../../src/LoanServicing.Payments.Host/LoanServicing.Payments.Host.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

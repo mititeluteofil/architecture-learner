@@ -1,0 +1,205 @@
+{
+  "consumer": {
+    "name": "system-tests"
+  },
+  "interactions": [
+    {
+      "description": "a payment that is not positive is refused with 422 and a problem body",
+      "pending": false,
+      "request": {
+        "body": {
+          "content": {
+            "amount": {
+              "amount": "0.00",
+              "currency": "EUR"
+            },
+            "loanId": "0192f3a0-0000-7000-8000-000000000001",
+            "receivedOn": "2030-01-15"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "pay-key-zero"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-payment",
+            "detail": "The amount must be positive, got 0",
+            "status": 422,
+            "title": "Unprocessable payment",
+            "type": "/problems/unprocessable-payment"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "status": 422
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a payment that was overpaid shows what the loan took and the refund of the excess",
+      "pending": false,
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/33333333-3333-4333-8333-333333333333"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "amount": {
+              "amount": "150.00",
+              "currency": "EUR"
+            },
+            "applied": {
+              "amount": "100.00",
+              "currency": "EUR"
+            },
+            "excess": {
+              "amount": "50.00",
+              "currency": "EUR"
+            },
+            "id": "33333333-3333-4333-8333-333333333333",
+            "loanId": "0192f3a0-0000-7000-8000-000000000001",
+            "receivedOn": "2030-01-15",
+            "refunds": [
+              {
+                "amount": {
+                  "amount": "50.00",
+                  "currency": "EUR"
+                },
+                "cause": "EXCESS",
+                "id": "44444444-4444-4444-8444-444444444444",
+                "status": "ISSUED"
+              }
+            ],
+            "status": "COMPLETED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "an unknown payment is 404 with a problem body",
+      "pending": false,
+      "request": {
+        "method": "GET",
+        "path": "/v1/payments/99999999-9999-4999-8999-999999999999"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "payment-not-found",
+            "detail": "Payment not found: 99999999-9999-4999-8999-999999999999",
+            "status": 404,
+            "title": "Payment not found",
+            "type": "/problems/payment-not-found"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/problem+json"
+          ]
+        },
+        "status": 404
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "receiving a payment answers 202 with the payment, now waiting for loan-service",
+      "pending": false,
+      "request": {
+        "body": {
+          "content": {
+            "amount": {
+              "amount": "150.00",
+              "currency": "EUR"
+            },
+            "loanId": "0192f3a0-0000-7000-8000-000000000001",
+            "receivedOn": "2030-01-15"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "pay-key-1"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "amount": {
+              "amount": "150.00",
+              "currency": "EUR"
+            },
+            "id": "33333333-3333-4333-8333-333333333333",
+            "loanId": "0192f3a0-0000-7000-8000-000000000001",
+            "receivedOn": "2030-01-15",
+            "refunds": [],
+            "status": "AWAITING_LOAN"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Location": [
+            "/v1/payments/33333333-3333-4333-8333-333333333333"
+          ]
+        },
+        "status": 202
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pactRust": {
+      "ffi": "0.5.13",
+      "mockserver": "2.2.7",
+      "models": "1.3.18"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "payments-service"
+  }
+}

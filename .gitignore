@@ -67,3 +67,7 @@ __pycache__/
 
 # Benchmark scratch
 benchmark/RESULTS.html
+# .NET port subject: an `Out` namespace folder is source code, not build output
+!benchmark/subject-dotnet/**/out/
+!benchmark/subject-dotnet/**/Out/
+benchmark/dotnet/RESULTS.html

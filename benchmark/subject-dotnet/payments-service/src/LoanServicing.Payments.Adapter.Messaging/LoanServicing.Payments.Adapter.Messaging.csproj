@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.Payments.Adapter.Messaging</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <ProjectReference Include="../LoanServicing.Payments.Application/LoanServicing.Payments.Application.csproj" />
+    <InternalsVisibleTo Include="LoanServicing.Payments.Adapter.Messaging.Tests" />
+  </ItemGroup>
+</Project>

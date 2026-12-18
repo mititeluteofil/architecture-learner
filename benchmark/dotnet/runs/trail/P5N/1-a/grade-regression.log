@@ -1,0 +1,44 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  LoanServicing.Loans.Domain -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Domain\bin\Debug\net10.0\LoanServicing.Loans.Domain.dll
+  LoanServicing.Loans.Application -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Application\bin\Debug\net10.0\LoanServicing.Loans.Application.dll
+  LoanServicing.Loans.Domain.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Domain.Tests\bin\Debug\net10.0\LoanServicing.Loans.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  LoanServicing.Loans.Adapter.Persistence -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Persistence\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.dll
+  LoanServicing.Loans.Adapter.Messaging -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Messaging\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.dll
+  LoanServicing.Loans.Application.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll
+  LoanServicing.Loans.Adapter.Web -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Adapter.Web\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Application.Tests\bin\Debug\net10.0\LoanServicing.Loans.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  LoanServicing.Loans.Adapter.Persistence.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.Tests.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Persistence.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Persistence.Tests.dll (.NETCoreApp,Version=v10.0)
+  LoanServicing.Loans.Adapter.Messaging.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.Tests.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Messaging.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Messaging.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+  LoanServicing.Loans.Host -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\src\LoanServicing.Loans.Host\bin\Debug\net10.0\LoanServicing.Loans.Host.dll
+  LoanServicing.Loans.Adapter.Web.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Adapter.Web.Tests\bin\Debug\net10.0\LoanServicing.Loans.Adapter.Web.Tests.dll (.NETCoreApp,Version=v10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_14_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 232 ms - LoanServicing.Loans.Application.Tests.dll (net10.0)
+A total of 1 test files matched the specified pattern.
+  LoanServicing.Loans.Host.Tests -> C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll
+Test run for C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\loan-service\tests\LoanServicing.Loans.Host.Tests\bin\Debug\net10.0\LoanServicing.Loans.Host.Tests.dll (.NETCoreApp,Version=v10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_12_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   110, Skipped:     0, Total:   110, Duration: 5 s - LoanServicing.Loans.Domain.Tests.dll (net10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_17_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 1 s - LoanServicing.Loans.Adapter.Web.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_22_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 992 ms - LoanServicing.Loans.Adapter.Persistence.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_19_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 9 s - LoanServicing.Loans.Host.Tests.dll (net10.0)
+Results File: C:\Users\tmititelu\AppData\Local\Temp\bench-work\trail__P5N__1-a\.bench\trx-regression\tmititelu_W3132_2026-12-18_13_03_17_net10.0[1].trx
+
+Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 20 s - LoanServicing.Loans.Adapter.Messaging.Tests.dll (net10.0)

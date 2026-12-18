@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "loan.LoanOriginated.v1",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source",
+    "subject",
+    "time",
+    "dataschema",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "loan.LoanOriginated.v1"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataschema": {
+      "const": "contracts/events/loan/LoanOriginated.v1.json"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "loanId",
+        "borrowerId",
+        "principal",
+        "annualInterestRatePercent",
+        "termMonths",
+        "firstDueDate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "loanId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "borrowerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "principal": {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "annualInterestRatePercent": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "termMonths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "firstDueDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

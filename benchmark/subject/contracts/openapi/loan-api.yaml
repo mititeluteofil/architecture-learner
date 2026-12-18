@@ -1,0 +1,381 @@
+openapi: 3.0.3
+info:
+  title: Loan Service API
+  version: 1.0.0
+  description: Loan servicing HTTP API (v1). Errors are RFC 9457 Problem Details.
+servers:
+  - url: /
+tags:
+  - name: loans
+    description: Loan lifecycle
+  - name: delinquency-runs
+    description: Delinquency evaluation
+
+paths:
+  /v1/loans:
+    post:
+      tags: [loans]
+      operationId: originateLoan
+      summary: Originate a loan
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OriginateLoanRequest'
+      responses:
+        '201':
+          description: Loan originated
+          headers:
+            Location:
+              description: URL of the new loan
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/loans/{loanId}:
+    get:
+      tags: [loans]
+      operationId: getLoan
+      summary: Get a loan
+      parameters:
+        - $ref: '#/components/parameters/LoanId'
+      responses:
+        '200':
+          description: The loan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/loans/{loanId}/schedule:
+    get:
+      tags: [loans]
+      operationId: getLoanSchedule
+      summary: Get the repayment schedule of a loan
+      parameters:
+        - $ref: '#/components/parameters/LoanId'
+      responses:
+        '200':
+          description: The repayment schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanSchedule'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/loans/{loanId}/activation:
+    post:
+      tags: [loans]
+      operationId: activateLoan
+      summary: Activate a draft loan
+      parameters:
+        - $ref: '#/components/parameters/LoanId'
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      responses:
+        '200':
+          description: The activated loan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/loans/{loanId}/payments:
+    post:
+      tags: [loans]
+      operationId: applyPayment
+      deprecated: true
+      summary: Apply a payment to a loan (removed, use payments-service)
+      description: >
+        Gone since P6. Payments are received by payments-service (`POST /v1/payments`), which applies them to the
+        loan through a saga. This operation always answers 410 with a Problem Details body that points there.
+      parameters:
+        - $ref: '#/components/parameters/LoanId'
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyPaymentRequest'
+      responses:
+        '400':
+          $ref: '#/components/responses/Validation'
+        '410':
+          $ref: '#/components/responses/Gone'
+  /v1/loans/{loanId}/closure:
+    post:
+      tags: [loans]
+      operationId: closeLoan
+      summary: Close a paid-in-full loan
+      parameters:
+        - $ref: '#/components/parameters/LoanId'
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      responses:
+        '200':
+          description: The closed loan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/delinquency-runs:
+    post:
+      tags: [delinquency-runs]
+      operationId: startDelinquencyRun
+      summary: Evaluate delinquency for the given loans
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DelinquencyRunRequest'
+      responses:
+        '202':
+          description: Run accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DelinquencyRunResult'
+        '400':
+          $ref: '#/components/responses/Validation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+components:
+  parameters:
+    LoanId:
+      name: loanId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-chosen key; a replay with the same body returns the stored response.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    IdempotencyKeyOptional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Client-chosen key; a replay with the same body returns the stored response.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+  responses:
+    Validation:
+      description: Validation error
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    NotFound:
+      description: Loan not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Conflict:
+      description: Illegal state transition
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Gone:
+      description: The endpoint was removed; the `alternate` member says where it went
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Unprocessable:
+      description: Unprocessable amount, or idempotency key reused with a different body
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: string
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          example: '1250.00'
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: EUR
+    OriginateLoanRequest:
+      type: object
+      required: [borrowerId, principal, annualInterestRatePercent, termMonths, firstDueDate]
+      properties:
+        borrowerId:
+          type: string
+          format: uuid
+        principal:
+          $ref: '#/components/schemas/Money'
+        annualInterestRatePercent:
+          type: number
+        termMonths:
+          type: integer
+        firstDueDate:
+          type: string
+          format: date
+    Loan:
+      type: object
+      required: [id, borrowerId, principal, annualInterestRatePercent, termMonths, state, outstandingBalance]
+      properties:
+        id:
+          type: string
+          format: uuid
+        borrowerId:
+          type: string
+          format: uuid
+        principal:
+          $ref: '#/components/schemas/Money'
+        annualInterestRatePercent:
+          type: number
+        termMonths:
+          type: integer
+        state:
+          type: string
+          enum: [DRAFT, ACTIVE, DELINQUENT, PAID_IN_FULL, CLOSED]
+        outstandingBalance:
+          $ref: '#/components/schemas/Money'
+    LoanSchedule:
+      type: object
+      required: [loanId, installments]
+      properties:
+        loanId:
+          type: string
+          format: uuid
+        installments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Installment'
+    Installment:
+      type: object
+      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid]
+      properties:
+        number:
+          type: integer
+        dueDate:
+          type: string
+          format: date
+        principalDue:
+          $ref: '#/components/schemas/Money'
+        interestDue:
+          $ref: '#/components/schemas/Money'
+        principalPaid:
+          $ref: '#/components/schemas/Money'
+        interestPaid:
+          $ref: '#/components/schemas/Money'
+    ApplyPaymentRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          $ref: '#/components/schemas/Money'
+    PaymentResult:
+      type: object
+      required: [paymentId, applied, excess, allocations]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        applied:
+          $ref: '#/components/schemas/Money'
+        excess:
+          $ref: '#/components/schemas/Money'
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentAllocation'
+    PaymentAllocation:
+      type: object
+      required: [installmentNumber, interest, principal]
+      properties:
+        installmentNumber:
+          type: integer
+        interest:
+          $ref: '#/components/schemas/Money'
+        principal:
+          $ref: '#/components/schemas/Money'
+    DelinquencyRunRequest:
+      type: object
+      required: [loanIds]
+      properties:
+        loanIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    DelinquencyRunResult:
+      type: object
+      required: [evaluated]
+      properties:
+        evaluated:
+          type: integer
+    ProblemDetail:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          example: /problems/loan-not-found
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          example: loan-not-found
+        alternate:
+          type: string
+          description: Only on 410 responses. Where the removed operation lives now.
+          example: /v1/payments

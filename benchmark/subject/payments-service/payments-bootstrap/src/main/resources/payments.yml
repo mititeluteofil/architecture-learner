@@ -1,0 +1,65 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: payments-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    # Same Postgres server as loan-service, own schema and own user (ADR-0022).
+    # Overridden by DATABASE_URL when it is set (DatabaseUrlEnvironmentPostProcessor, ADR-0016).
+    url: jdbc:postgresql://localhost:5432/loan
+    username: payments
+    password: payments
+    hikari:
+      schema: payments
+  flyway:
+    # Local runs and tests read the shared migrations; deployed environments run Flyway as a job (ADR-0018).
+    enabled: true
+    locations: filesystem:infra/docker/db/migrations/payments
+    schemas: payments
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+    consumer:
+      group-id: payments-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+payments:
+  consumer:
+    enabled: true
+  jobs:
+    enabled: true
+  saga:
+    # How long to wait for loan-service's reply before resending the command, and how many resends (ADR-0023).
+    timeout: PT5M
+    max-resends: 3
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState

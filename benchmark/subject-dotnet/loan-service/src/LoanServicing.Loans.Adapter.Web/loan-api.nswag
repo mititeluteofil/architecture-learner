@@ -1,0 +1,29 @@
+{
+  "runtime": "Net100",
+  "defaultVariables": null,
+  "documentGenerator": {
+    "fromDocument": {
+      "json": "$(Input)",
+      "url": "$(Input)",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpController": {
+      "controllerStyle": "Partial",
+      "controllerTarget": "AspNetCore",
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "className": "{controller}Api",
+      "namespace": "LoanServicing.Loans.Adapter.Web.Api",
+      "jsonLibrary": "SystemTextJson",
+      "useActionResultType": true,
+      "generateModelValidationAttributes": true,
+      "numberType": "decimal",
+      "dateType": "System.DateOnly",
+      "useCancellationToken": false,
+      "generateOptionalParameters": false,
+      "generateDataAnnotations": true,
+      "output": "$(Output)"
+    }
+  }
+}

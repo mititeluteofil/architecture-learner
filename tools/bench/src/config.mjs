@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../../masterplan-lint/lint.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-export const BENCH = process.env.BENCH_DIR ?? path.join(ROOT, 'benchmark');
+export const BENCH = path.resolve(ROOT, process.env.BENCH_DIR ?? 'benchmark'); // a relative BENCH_DIR is taken from the repo root
 // The workspace lives OUTSIDE the repo so the agent cannot pick up this repo's CLAUDE.md.
 export const WORK = process.env.BENCH_WORK ?? path.join(os.tmpdir(), 'bench-work');
 
@@ -16,7 +16,8 @@ export function loadPricing(file = path.join(BENCH, 'pricing.yaml')) {
   const raw = loadYaml(file);
   const models = {};
   for (const [id, r] of Object.entries(raw.models ?? {})) {
-    models[id] = { input: num(r.input), output: num(r.output), cache_write: num(r.cache_write), cache_read: num(r.cache_read) };
+    models[id] = { input: num(r.input), output: num(r.output), cache_write: num(r.cache_write), cache_read: num(r.cache_read),
+      ...(r.cache_write_1h != null ? { cache_write_1h: num(r.cache_write_1h) } : {}) };
   }
   return { as_of: raw.as_of, models };
 }

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.Loans.Adapter.Web</RootNamespace>
+    <NSwagFile>$(MSBuildThisFileDirectory)loan-api.nswag</NSwagFile>
+    <OpenApiFile>$(MSBuildThisFileDirectory)../../../contracts/openapi/loan-api.yaml</OpenApiFile>
+    <GeneratedDir>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)Generated/</GeneratedDir>
+    <GeneratedApi>$(GeneratedDir)LoanApi.g.cs</GeneratedApi>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="NSwag.MSBuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <ProjectReference Include="../LoanServicing.Loans.Application/LoanServicing.Loans.Application.csproj" />
+    <InternalsVisibleTo Include="LoanServicing.Loans.Adapter.Web.Tests" />
+  </ItemGroup>
+
+  <!-- The OpenAPI contract is the source of the controllers and DTOs (ADR-0013); invalid YAML fails the build. -->
+  <Target Name="GenerateLoanApi" BeforeTargets="CoreCompile;BeforeBuild" Inputs="$(OpenApiFile);$(NSwagFile)" Outputs="$(GeneratedApi)">
+    <MakeDir Directories="$(GeneratedDir)" />
+    <Exec Command="$(NSwagExe_Net100) run &quot;$(NSwagFile)&quot; /variables:Input=$(OpenApiFile),Output=$(GeneratedApi)" />
+  </Target>
+  <Target Name="IncludeGeneratedLoanApi" BeforeTargets="CoreCompile" DependsOnTargets="GenerateLoanApi">
+    <ItemGroup>
+      <Compile Include="$(GeneratedApi)" />
+    </ItemGroup>
+  </Target>
+</Project>

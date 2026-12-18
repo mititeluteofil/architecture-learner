@@ -1,0 +1,120 @@
+{
+  "arm": "trail",
+  "task": "P2N",
+  "rep": 1,
+  "person": "a",
+  "workspace": "C:\\Users\\TMITIT~1\\AppData\\Local\\Temp\\bench-work\\trail__P2N__1-a",
+  "env": {
+    "cli": "2.1.305 (Claude Code)",
+    "subject_epoch": "empty",
+    "valid": true,
+    "capped": null,
+    "phases": {
+      "plan": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "context_window": 1000000,
+        "peak_context": 86123
+      },
+      "impl": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "context_window": 1000000,
+        "peak_context": 77482
+      }
+    },
+    "plan_source": "plan-file",
+    "problems": []
+  },
+  "time": {
+    "human_min": null,
+    "wall_s": 440.50800000000004,
+    "turns": 24
+  },
+  "tokens": {
+    "input": 50,
+    "output": 48904,
+    "cache_write": 163601,
+    "cache_read": 1105198
+  },
+  "context": {
+    "peak": 86123,
+    "per_turn": [
+      26133,
+      32647,
+      35483,
+      37938,
+      39211,
+      56378,
+      61749,
+      69931,
+      70864,
+      86123,
+      29171,
+      30650,
+      35997,
+      40802,
+      41085,
+      45410,
+      53042,
+      53401,
+      53704,
+      63713,
+      75214,
+      76120,
+      76601,
+      77482
+    ],
+    "compactions": 0
+  },
+  "tools": {
+    "calls": {
+      "Skill": 1,
+      "Bash": 18,
+      "Read": 1,
+      "Write": 24
+    },
+    "bytes_returned": {
+      "Skill": 22,
+      "Bash": 87083,
+      "Read": 40169,
+      "Write": 5305
+    },
+    "wasted_reads": 1
+  },
+  "cost": {
+    "api_equiv_usd": 1.8297632000000001,
+    "cli_usd": 1.8297632,
+    "by_phase": {
+      "index": 0,
+      "plan": 1.1513988000000002,
+      "impl": 0.6783644,
+      "fix": 0
+    },
+    "by_bucket": {
+      "index": 0,
+      "navigation": 0.6410800246437599,
+      "editing": 0.5949544894398274,
+      "verification": 0.0472788498834735,
+      "context_carry": 0.1535512,
+      "other": 0.3928986360329393
+    }
+  },
+  "overhead": {
+    "setup_usd": 0,
+    "setup_s": 6.533
+  },
+  "quality": {
+    "acceptance": true,
+    "regression": true,
+    "arch_violations": 0,
+    "mutation": null,
+    "lint": null,
+    "diff": {
+      "files": 24,
+      "lines": 993,
+      "out_of_scope": 0
+    },
+    "blind": []
+  }
+}

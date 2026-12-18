@@ -95,7 +95,7 @@ async function main() {
       else if (a.apply) console.log(`merged grades into ${applyGrades()} runs`);
       else console.log(USAGE);
       break;
-    case 'report': { const s = writeReport({ hourlyRate: Number(a.rate ?? 0) }); console.log(`${s.valid.length} valid runs → benchmark/RESULTS.md, RESULTS.html`); break; }
+    case 'report': { const s = writeReport({ hourlyRate: Number(a.rate ?? 0) }); console.log(`${s.valid.length} valid runs → ${path.relative(process.cwd(), path.join(BENCH, 'RESULTS.md'))}, RESULTS.html`); break; }
     default: console.log(USAGE); process.exit(cmd ? 2 : 0);
   }
 }

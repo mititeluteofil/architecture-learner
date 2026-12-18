@@ -1,0 +1,138 @@
+timestamp = 2026-12-16T18:03:27.924072800, LoanPropertiesTest:money addition is associative = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 729        | # of all combined edge cases
+edge-cases#tried = 180        | # of edge cases tried in current run
+seed = 978094455737426405     | random seed to reproduce generated values
+
+
+timestamp = 2026-12-16T18:03:28.078773, LoanPropertiesTest:schedule principal sums to loan principal = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 80         | # of all combined edge cases
+edge-cases#tried = 80         | # of edge cases tried in current run
+seed = 7591084423050478131    | random seed to reproduce generated values
+
+
+timestamp = 2026-12-16T18:03:28.309618100, LoanPropertiesTest:outstanding equals principal minus principal paid = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 400        | # of all combined edge cases
+edge-cases#tried = 183        | # of edge cases tried in current run
+seed = 5534518172334108552    | random seed to reproduce generated values
+
+
+timestamp = 2026-12-16T18:03:28.479225300, LoanPropertiesTest:payments never make a balance negative = 
+                              |-----------------------jqwik-----------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 400        | # of all combined edge cases
+edge-cases#tried = 173        | # of edge cases tried in current run
+seed = 2454334750956479198    | random seed to reproduce generated values
+
+
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+################################################################################
+# Thanks for using OpenAPI Generator.                                          #
+# Please consider donation to help us maintain this project 🙏                 #
+# https://opencollective.com/openapi_generator/donate                          #
+################################################################################
+18:03:44.340 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.DelinquencyRunsControllerTest]: DelinquencyRunsControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:03:44.514 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.DelinquencyRunsControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-16T18:03:44.931+02:00  INFO 17708 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : Starting DelinquencyRunsControllerTest using Java 21.0.8 with PID 17708 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B4__1-t\loan-service\loan-adapter-web)
+2026-12-16T18:03:44.932+02:00  INFO 17708 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : No active profile set, falling back to 1 default profile: "default"
+WARNING: A Java agent has been loaded dynamically (C:\Users\tmititelu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-16T18:03:50.541+02:00  INFO 17708 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T18:03:50.542+02:00  INFO 17708 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T18:03:50.549+02:00  INFO 17708 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-16T18:03:50.598+02:00  INFO 17708 --- [           main] d.a.l.l.w.DelinquencyRunsControllerTest  : Started DelinquencyRunsControllerTest in 6.006 seconds (process running for 7.168)
+2026-12-16T18:03:51.747+02:00  INFO 17708 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.LoansControllerTest]: LoansControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T18:03:51.828+02:00  INFO 17708 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.LoansControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-16T18:03:51.931+02:00  INFO 17708 --- [           main] d.a.l.loan.web.LoansControllerTest       : Starting LoansControllerTest using Java 21.0.8 with PID 17708 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B4__1-t\loan-service\loan-adapter-web)
+2026-12-16T18:03:51.932+02:00  INFO 17708 --- [           main] d.a.l.loan.web.LoansControllerTest       : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T18:03:52.963+02:00  INFO 17708 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T18:03:52.966+02:00  INFO 17708 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T18:03:52.967+02:00  INFO 17708 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T18:03:52.986+02:00  INFO 17708 --- [           main] d.a.l.loan.web.LoansControllerTest       : Started LoansControllerTest in 1.151 seconds (process running for 9.556)
+2026-12-16T18:03:53.395+02:00  INFO 17708 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.web.ProblemDetailsAdviceTest]: ProblemDetailsAdviceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T18:03:53.415+02:00  INFO 17708 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.web.WebTestApplication for test class dev.architecturelearner.loanservicing.loan.web.ProblemDetailsAdviceTest
+18:03:57.316 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.HealthEndpointsTest]: HealthEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:03:57.466 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.LoanServiceApplication for test class dev.architecturelearner.loanservicing.loan.HealthEndpointsTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-16T18:03:58.004+02:00  INFO 38736 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : Starting HealthEndpointsTest using Java 21.0.8 with PID 38736 (started by tmititelu in C:\Users\tmititelu\AppData\Local\Temp\bench-work\trailcode__B4__1-t\loan-service\loan-bootstrap)
+2026-12-16T18:03:58.005+02:00  INFO 38736 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T18:03:59.952+02:00  INFO 38736 --- [loan-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-16T18:03:59.981+02:00  INFO 38736 --- [loan-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-16T18:03:59.982+02:00  INFO 38736 --- [loan-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-16T18:04:00.156+02:00  INFO 38736 --- [loan-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-16T18:04:00.159+02:00  INFO 38736 --- [loan-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2128 ms
+2026-12-16T18:04:01.924+02:00  INFO 38736 --- [loan-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path ''
+2026-12-16T18:04:02.165+02:00  INFO 38736 --- [loan-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 60705 (http) with context path '/'
+2026-12-16T18:04:02.188+02:00  INFO 38736 --- [loan-service] [           main] d.a.l.loan.HealthEndpointsTest           : Started HealthEndpointsTest in 4.565 seconds (process running for 5.736)
+WARNING: A Java agent has been loaded dynamically (C:\Users\tmititelu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-16T18:04:04.310+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-16T18:04:04.311+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-16T18:04:04.313+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-16T18:04:04.674+02:00  INFO 38736 --- [loan-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.architecturelearner.loanservicing.loan.LoanServiceEndToEndTest]: LoanServiceEndToEndTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T18:04:04.679+02:00  INFO 38736 --- [loan-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.architecturelearner.loanservicing.loan.LoanServiceApplication for test class dev.architecturelearner.loanservicing.loan.LoanServiceEndToEndTest
+2026-12-16T18:04:05.194+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-3] d.a.l.l.b.a.LoggingLoanEventPublisher    : Loan event: LoanOriginated[loanId=01a27f98-b9c1-74e2-9233-47a3ae8be21d, borrower=BorrowerId[value=2e5f10e6-e0f1-418e-b48a-79113f208edd], principal=Money[amount=1000, currency=EUR], rate=InterestRate[annualPercent=6], term=Term[months=12], firstDue=2027-01-16]
+2026-12-16T18:04:05.304+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-4] d.a.l.l.b.a.LoggingLoanEventPublisher    : Loan event: LoanActivated[loanId=01a27f98-b9c1-74e2-9233-47a3ae8be21d, on=2026-12-16]
+2026-12-16T18:04:05.327+02:00  INFO 38736 --- [loan-service] [o-auto-1-exec-5] d.a.l.l.b.a.LoggingLoanEventPublisher    : Loan event: PaymentApplied[loanId=01a27f98-b9c1-74e2-9233-47a3ae8be21d, paymentId=PaymentId[value=115c26c9-5626-494e-8dd9-76e966231051], applied=Money[amount=100, currency=EUR], excess=Money[amount=0, currency=EUR], on=2026-12-16]

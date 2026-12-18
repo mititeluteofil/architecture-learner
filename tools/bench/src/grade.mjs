@@ -12,8 +12,32 @@ export function* walk(dir) {
   }
 }
 
-/** Surefire XML → failures+errors in suites whose name contains "Arch" (ArchUnit rule classes). */
+/** Failed architecture tests: Surefire XML suites whose name contains "Arch" (ArchUnit), or .NET TRX results
+ *  (dotnet test --logger trx) whose test or class name contains "Arch" (NetArchTest / ArchUnitNET). A test with a
+ *  display name loses its class in testName, so the class comes from the <UnitTest> definition with the same id. */
 export function archViolations(ws) {
+  return trxArchTests(ws).failed + surefireArchViolations(ws);
+}
+
+/** Architecture tests in .NET TRX results under ws: how many ran and how many failed. */
+export function trxArchTests(ws) {
+  const seen = new Set(), bad = new Set(); // by test id: acceptance and regression both leave a .trx
+  for (const f of walk(ws)) {
+    if (!f.endsWith('.trx')) continue;
+    const xml = fs.readFileSync(f, 'utf8');
+    const cls = new Map([...xml.matchAll(/<UnitTest\b[^>]*\bid="([^"]*)"[\s\S]*?<TestMethod\b[^>]*\bclassName="([^"]*)"/g)].map(m => [m[1], m[2]]));
+    for (const m of xml.matchAll(/<UnitTestResult\b[^>]*>/g)) {
+      const name = m[0].match(/\btestName="([^"]*)"/)?.[1] ?? '';
+      const id = m[0].match(/\btestId="([^"]*)"/)?.[1];
+      if (!/arch/i.test(name) && !/arch/i.test(cls.get(id) ?? '')) continue;
+      seen.add(id ?? name);
+      if (/\boutcome="Failed"/.test(m[0])) bad.add(id ?? name);
+    }
+  }
+  return { total: seen.size, failed: bad.size };
+}
+
+function surefireArchViolations(ws) {
   let n = 0;
   for (const f of walk(ws)) {
     if (!/TEST-.*Arch.*\.xml$/.test(f) || !f.includes('surefire-reports')) continue;
@@ -83,6 +107,10 @@ export async function gradeRun(recFile, { log = console.log } = {}) {
   if (g.lint) { const r = sh(g.lint, { cwd: ws }); q.lint = (r.out.match(/\[WARNING\].*\.java/g) ?? []).length; fs.writeFileSync(path.join(dir, 'grade-lint.log'), r.out); }
 
   rec.quality = q;
+  if (q.diff.files === 0 && rec.env) {
+    rec.env.valid = false;
+    rec.env.problems = [...(rec.env.problems ?? []).filter(p => !p.startsWith('empty diff')), 'empty diff: the run changed no files'];
+  }
   writeJson(recFile, rec);
   log(`graded ${path.relative(BENCH, recFile)}: acceptance=${q.acceptance} regression=${q.regression} arch=${q.arch_violations} diff=${q.diff.files}f/${q.diff.lines}l`);
   return q;

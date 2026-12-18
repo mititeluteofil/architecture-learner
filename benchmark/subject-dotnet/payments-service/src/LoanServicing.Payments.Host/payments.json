@@ -1,0 +1,42 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ApplicationName": "payments-service",
+  "ConnectionStrings": {
+    "Payments": "Host=localhost;Port=5432;Database=loan;Username=payments;Password=payments"
+  },
+  "Payments": {
+    "Database": {
+      "Schema": "payments"
+    },
+    "Migrations": {
+      "Enabled": true,
+      "Location": "infra/docker/db/migrations/payments"
+    },
+    "Consumer": {
+      "Enabled": true
+    },
+    "Jobs": {
+      "Enabled": true
+    },
+    "Outbox": {
+      "Relay": {
+        "IntervalMs": 500
+      }
+    },
+    "Sweeper": {
+      "IntervalMs": 30000
+    },
+    "Refunds": {
+      "IntervalMs": 2000
+    },
+    "Saga": {
+      "Timeout": "PT5M",
+      "MaxResends": 3
+    }
+  }
+}

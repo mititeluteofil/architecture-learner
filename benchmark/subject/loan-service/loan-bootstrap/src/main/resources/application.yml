@@ -1,0 +1,62 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: loan-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    # Overridden by DATABASE_URL when it is set (DatabaseUrlEnvironmentPostProcessor, ADR-0016).
+    url: jdbc:postgresql://localhost:5432/loan
+    username: loan
+    password: loan
+    hikari:
+      # The loan tables live in their own schema; payments-service has its own (ADR-0022).
+      schema: loan
+  flyway:
+    # Local runs and tests read the shared migrations; deployed environments run Flyway as a job (ADR-0018).
+    enabled: true
+    locations: filesystem:infra/docker/db/migrations/loan
+    schemas: loan
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+    consumer:
+      group-id: loan-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+loan:
+  consumer:
+    enabled: true
+  outbox:
+    relay:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState

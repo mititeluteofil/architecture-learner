@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LoanServicing.Loans.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LoanServicing.Loans.Domain/LoanServicing.Loans.Domain.csproj" />
+  </ItemGroup>
+</Project>
