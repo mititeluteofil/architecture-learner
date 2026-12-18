@@ -1,0 +1,16 @@
+# One pinned model + effort per phase, identical for every developer and arm (PLAN §2.1).
+# The team confirms these on day 1 and freezes them. `bench metrics` marks a run INVALID if any
+# assistant message in a phase came from a different model (including automatic fallback).
+# `model` must match a key in pricing.yaml. Effort: low | medium | high | xhigh | max.
+index:                      # only used if an arm's setup.sh calls an LLM; it receives these as env vars
+  model: claude-haiku-5-5
+  effort: low
+plan:
+  model: claude-opus-5-5
+  effort: high
+  max_turns: 40
+impl:                       # also used for the optional single fix pass
+  model: claude-sonnet-5-5
+  effort: medium
+  max_turns: 80
+  permission_mode: bypassPermissions   # workspace is a throwaway copy outside the repo

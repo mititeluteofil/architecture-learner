@@ -12,10 +12,18 @@ export function* walk(dir) {
   }
 }
 
-/** Surefire XML → failures+errors in suites whose name contains "Arch" (ArchUnit rule classes). */
+/** Failed architecture tests: Surefire XML suites whose name contains "Arch" (ArchUnit), or .NET TRX results
+ *  (dotnet test --logger trx) whose test name contains "Arch" (NetArchTest / ArchUnitNET). */
 export function archViolations(ws) {
   let n = 0;
   for (const f of walk(ws)) {
+    if (f.endsWith('.trx')) {
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/<UnitTestResult\b[^>]*>/g)) {
+        const name = m[0].match(/\btestName="([^"]*)"/)?.[1] ?? '';
+        if (/arch/i.test(name) && /\boutcome="Failed"/.test(m[0])) n++;
+      }
+      continue;
+    }
     if (!/TEST-.*Arch.*\.xml$/.test(f) || !f.includes('surefire-reports')) continue;
     const m = fs.readFileSync(f, 'utf8').match(/<testsuite\b[^>]*>/);
     if (!m) continue;
@@ -83,6 +91,10 @@ export async function gradeRun(recFile, { log = console.log } = {}) {
   if (g.lint) { const r = sh(g.lint, { cwd: ws }); q.lint = (r.out.match(/\[WARNING\].*\.java/g) ?? []).length; fs.writeFileSync(path.join(dir, 'grade-lint.log'), r.out); }
 
   rec.quality = q;
+  if (q.diff.files === 0 && rec.env) {
+    rec.env.valid = false;
+    rec.env.problems = [...(rec.env.problems ?? []).filter(p => !p.startsWith('empty diff')), 'empty diff: the run changed no files'];
+  }
   writeJson(recFile, rec);
   log(`graded ${path.relative(BENCH, recFile)}: acceptance=${q.acceptance} regression=${q.regression} arch=${q.arch_violations} diff=${q.diff.files}f/${q.diff.lines}l`);
   return q;

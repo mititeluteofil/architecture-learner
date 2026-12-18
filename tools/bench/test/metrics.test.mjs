@@ -61,6 +61,13 @@ test('unpriced models give null cost instead of zero', () => {
   assert.equal(combine([m], null, { models: {} }).cost.api_equiv_usd, null);
 });
 
+test('a session that ended in an API error invalidates the run', () => {
+  const m = run(transcript.replace('"type":"result"', '"type":"result","is_error":true,"api_error":"usage_limit_reached"'));
+  assert.equal(m.errored, true);
+  assert.match(m.problems.join(), /usage_limit_reached/);
+  assert.equal(combine([m], null, pricing).valid, false);
+});
+
 test('index usage is priced into the index bucket', () => {
   const c = combine([run()], { usage: { model: 'claude-test', input: 1_000_000 }, wall_s: 10 }, pricing);
   assert.ok(Math.abs(c.cost.by_bucket.index - 3) < 1e-9);

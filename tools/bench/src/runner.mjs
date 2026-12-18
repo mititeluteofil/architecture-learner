@@ -10,7 +10,10 @@ import { readJsonl, readJson, writeJson, sh, git } from './util.mjs';
 const BASH = process.env.BENCH_BASH ?? 'bash';
 const PHASES = ['plan', 'impl', 'fix'];
 const ARM_OWN_FILES = new Set(['arm.yaml', 'CLAUDE.append.md', 'README.md']);
-export const DEFAULT_IGNORE = ['.bench/**', '.claude/settings*.json', 'CLAUDE.md', '.mcp.json', 'target/**', '**/target/**', 'plan.md'];
+export const DEFAULT_IGNORE = ['.bench/**', '.claude/settings*.json', 'CLAUDE.md', '.mcp.json', 'target/**', '**/target/**', 'plan.md',
+  '**/bin/**', '**/obj/**', '**/TestResults/**', '.vs/**'];
+// Plan mode writes its plan file here (inside the workspace, wiped with it) instead of ~/.claude/plans, which outlives runs.
+export const PLANS_DIR = '.bench/plans';
 
 const q = p => `"${p}"`;
 // Via stdin: GNU tar (Git Bash) reads "C:\..." as a remote host name.
@@ -34,12 +37,23 @@ export function prepareWorkspace({ arm, taskId, rep = 1, person = 'a', dir }) {
     fs.rmSync(tar, { force: true });
     if (x.status) throw new Error(`tar failed: ${x.stderr}`);
   }
-  for (const spec of task.meta.include ?? []) { // "repo/path:dest/in/workspace"
+  for (const spec of task.meta.include ?? []) { // "repo/path:dest/in/workspace", or "<git ref>@repo/path:dest" for a tagged tree
     const [src, dest = path.basename(spec)] = spec.split(':');
-    fs.cpSync(path.join(ROOT, src), path.join(ws, dest), { recursive: true });
+    const at = src.indexOf('@');
+    if (at > 0) {
+      const [ref, sub] = [src.slice(0, at), src.slice(at + 1)];
+      const tar = path.join(os.tmpdir(), `bench-inc-${process.pid}-${Date.now()}.tar`);
+      const r = git(`archive --format=tar -o ${q(tar)} ${ref}:${sub}`, ROOT);
+      if (r.code) throw new Error(`cannot extract include "${spec}": ${r.out.trim()}`);
+      fs.mkdirSync(path.join(ws, dest), { recursive: true });
+      const x = untar(tar, path.join(ws, dest));
+      fs.rmSync(tar, { force: true });
+      if (x.status) throw new Error(`tar failed: ${x.stderr}`);
+    } else fs.cpSync(path.join(ROOT, src), path.join(ws, dest), { recursive: true });
   }
+  for (const p of task.meta.drop ?? []) fs.rmSync(path.join(ws, p), { recursive: true, force: true }); // e.g. a tagged tree's .trail/
   // Shared CLAUDE.md for every arm, plus the arm's own "your tool exists" lines.
-  const shared = path.join(BENCH, 'shared', 'CLAUDE.md');
+  const shared = path.join(BENCH, task.meta.claude_md ?? 'shared/CLAUDE.md'); // per-stack override, relative to benchmark/
   let claudeMd = fs.existsSync(shared) ? fs.readFileSync(shared, 'utf8') : '';
   const append = path.join(armDef.dir, 'CLAUDE.append.md');
   if (fs.existsSync(append)) claudeMd += '\n' + fs.readFileSync(append, 'utf8');
@@ -73,6 +87,9 @@ export function runIndexScript(ws, script, { models }) {
 }
 
 // ---------------------------------------------------------------- one claude phase
+/** A turn of the session itself. Subagent messages (parent_tool_use_id set) are priced, but do not use up the turn cap. */
+export const isMainTurn = e => e.type === 'assistant' && !!e.message?.id && !e.parent_tool_use_id;
+
 function killTree(child) {
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
   else child.kill('SIGKILL');
@@ -80,7 +97,9 @@ function killTree(child) {
 
 export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMin, outFile }) {
   const settings = path.join(ws, '.bench', 'settings.json');
-  writeJson(settings, { model });
+  fs.mkdirSync(path.join(ws, PLANS_DIR), { recursive: true });
+  // ~/.claude/plans holds plans of earlier runs (and of the person's own sessions): keep it out of reach.
+  writeJson(settings, { model, plansDirectory: PLANS_DIR, permissions: { deny: ['Read(~/.claude/plans/**)', 'Edit(~/.claude/plans/**)'] } });
   const args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--permission-mode', mode,
     '--setting-sources', 'project,local', '--settings', q(settings), '--strict-mcp-config', '--no-session-persistence'];
   if (effort) args.push('--effort', effort);
@@ -99,13 +118,20 @@ export function runClaude({ ws, prompt, model, effort, mode, maxTurns, timeCapMi
       for (const l of lines) {
         try {
           const e = JSON.parse(l);
-          if (e.type === 'assistant' && e.message?.id) seen.add(e.message.id);
+          if (isMainTurn(e)) seen.add(e.message.id);
           if (maxTurns && seen.size > maxTurns) stop('turns');
         } catch { /* partial or non-JSON line */ }
       }
     });
     child.stderr.on('data', d => process.stderr.write(d));
-    child.on('close', code => { clearTimeout(timer); out.end(() => resolve({ code, capped })); });
+    // A session that ends in an API error (usage limit, overload) did not do its work: stop the run there.
+    child.on('close', code => { clearTimeout(timer); out.end(() => {
+      if (!capped) {
+        const res = [...readJsonl(fs.readFileSync(outFile, 'utf8'))].reverse().find(e => e.type === 'result');
+        if (!res || res.is_error) capped = `error:${res?.api_error ?? res?.terminal_reason ?? 'no result'}`;
+      }
+      resolve({ code, capped });
+    }); });
     child.stdin.end(prompt);
   });
 }
@@ -122,7 +148,18 @@ export function computeMetrics(dir, rec, { models, pricing }) {
   const idxFile = path.join(dir, 'index.json');
   const index = fs.existsSync(idxFile) ? readJson(idxFile) : null;
   const c = combine(phases, index, pricing);
-  rec.env = { ...rec.env, valid: c.valid && !(rec.env?.capped), problems: c.problems };
+  // An empty diff means the agent produced nothing to grade (known once the run has been graded).
+  const empty = rec.quality?.diff?.files === 0;
+  rec.env = { ...rec.env, valid: c.valid && !(rec.env?.capped) && !empty, problems: [...c.problems, ...(empty ? ['empty diff: the run changed no files'] : [])] };
+  // Per phase: the model, effort, context window and peak context actually used.
+  const ph = { ...(rec.env?.phases ?? {}) };
+  for (const p of phases) {
+    const pinned = models[p.phase === 'fix' ? 'impl' : p.phase] ?? {};
+    const main = p.models[0];
+    ph[p.phase] = { model: ph[p.phase]?.model ?? pinned.model, effort: ph[p.phase]?.effort ?? pinned.effort,
+      context_window: p.context_window[main] ?? (Math.max(0, ...Object.values(p.context_window)) || null), peak_context: p.context.peak };
+  }
+  rec.env.phases = ph;
   rec.tokens = c.tokens; rec.context = c.context; rec.tools = c.tools; rec.cost = c.cost;
   rec.time = { ...rec.time, wall_s: c.time.wall_s, turns: c.time.turns };
   rec.overhead = { setup_usd: c.cost.by_phase.index, setup_s: index?.wall_s ?? 0 };
@@ -156,8 +193,17 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
       prompt: `${task.prompt}\n\nYou are in the PLAN phase. Do not edit files. Investigate the code, then reply with the complete answer or implementation plan (files to change, steps, tests to run).` });
     if (r.capped) rec.env.capped = `plan:${r.capped}`;
     const result = [...readJsonl(fs.readFileSync(out, 'utf8'))].reverse().find(e => e.type === 'result');
-    plan = result?.result ?? '';
+    const answer = result?.result ?? '';
+    // The plan file is the complete plan; the final answer is often only a summary of it. Save both, hand the
+    // implementer the file, then delete it so the impl session cannot go looking for it.
+    const pd = path.join(ws, PLANS_DIR);
+    const files = fs.existsSync(pd) ? fs.readdirSync(pd).filter(f => f.endsWith('.md')).map(f => path.join(pd, f)) : [];
+    const newest = files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+    plan = newest ? fs.readFileSync(newest, 'utf8') : answer;
+    rec.env.plan_source = newest ? 'plan-file' : 'final-answer';
     fs.writeFileSync(path.join(dir, 'plan.md'), plan);
+    fs.writeFileSync(path.join(dir, 'plan-answer.md'), answer);
+    fs.rmSync(pd, { recursive: true, force: true });
   }
   const verify = task.meta.verify_cmd;
   if (phasesWanted.includes('impl') && !rec.env.capped) {
@@ -179,7 +225,9 @@ export async function runOne({ arm, taskId, rep = 1, person = 'a', grade = true,
   }
   computeMetrics(dir, rec, { models, pricing });
   writeJson(runFile(arm, taskId, rep, person), rec);
-  if (grade) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }
+  // A capped run did not finish its work: grading the half-done (or untouched) workspace would report a meaningless pass.
+  if (grade && !rec.env.capped) { const { gradeRun } = await import('./grade.mjs'); await gradeRun(runFile(arm, taskId, rep, person), { log }); }
+  else if (rec.env.capped) log(`not graded: run capped (${rec.env.capped})`);
   log(`done: ${runFile(arm, taskId, rep, person)}`);
 }
 

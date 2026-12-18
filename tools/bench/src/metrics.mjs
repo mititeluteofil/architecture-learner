@@ -4,7 +4,10 @@ import { readJsonl } from './util.mjs';
 import { priceFor, modelMatches } from './config.mjs';
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
-const VERIFY_RE = /\b(mvn|mvnw|gradle|gradlew|npm (run )?test|pytest|dotnet test|go test|cargo test|make test)\b/;
+const VERIFY_RE = /\b(mvn|mvnw|gradle|gradlew|npm (run )?test|pytest|dotnet (test|build)|go test|cargo test|make test)\b/;
+// A shell command that writes a source file: heredoc, tee, in-place sed, PowerShell writers, or a redirect into a source file.
+const SHELL_WRITE_RE = /<<-?\s*['"]?[A-Za-z_]+|\btee\b|\bsed -i\b|\b(Set-Content|Add-Content|Out-File)\b|>\s*['"]?[^\s&|;'"]+\.(cs|java|kt|ts|js|py|rb|json|xml|ya?ml|md|sql|csproj|props|targets|slnx?|properties|http)\b/;
+const SHELLS = new Set(['Bash', 'PowerShell']);
 const USAGE_KEYS = ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens'];
 
 // Stream events repeat the same message id once per content block; merge them.
@@ -55,9 +58,10 @@ const isNavTool = n => ['Grep', 'Glob', 'Read', 'LS'].includes(n) || n.startsWit
 
 export function classifyTurn(msg) {
   const uses = msg.content.filter(b => b.type === 'tool_use');
-  if (uses.some(u => EDIT_TOOLS.has(u.name))) return 'editing';
-  if (uses.some(u => u.name === 'Bash' && VERIFY_RE.test(u.input?.command ?? ''))) return 'verification';
-  if (uses.some(u => isNavTool(u.name) || u.name === 'Bash')) return 'navigation';
+  const cmd = u => (SHELLS.has(u.name) ? u.input?.command ?? '' : null);
+  if (uses.some(u => EDIT_TOOLS.has(u.name) || SHELL_WRITE_RE.test(cmd(u) ?? '\0'))) return 'editing';
+  if (uses.some(u => cmd(u) != null && VERIFY_RE.test(cmd(u)))) return 'verification';
+  if (uses.some(u => isNavTool(u.name) || SHELLS.has(u.name))) return 'navigation';
   return 'other';
 }
 
@@ -140,7 +144,11 @@ export function phaseMetrics(text, { phase, expectedModel, pricing }) {
     problems: [
       ...[...wrongModels].map(w => `phase ${phase}: message answered by "${w}", expected "${expectedModel}"`),
       ...[...unpriced].map(w => `no price for model "${w}" (fill benchmark/pricing.yaml)`),
+      ...(result?.is_error ? [`phase ${phase}: session ended with an API error (${result.api_error ?? result.api_error_type ?? result.terminal_reason ?? 'unknown'})`] : []),
     ],
+    errored: !!result?.is_error,
+    // Context window the CLI ran each model with (e.g. 1000000), from the result event.
+    context_window: Object.fromEntries(Object.entries(result?.modelUsage ?? {}).filter(([, u]) => u?.contextWindow).map(([m, u]) => [m, u.contextWindow])),
     wrong_model: wrongModels.size > 0,
     final_text: finalText,
   };
@@ -179,6 +187,6 @@ export function combine(phases, index = null, pricing = null) {
     cost: { api_equiv_usd: priced ? api : null, cli_usd: anyCli ? cli : null, by_phase, by_bucket },
     time: { wall_s: wall + (index?.wall_s ?? 0), turns },
     problems,
-    valid: !phases.some(p => p.wrong_model),
+    valid: !phases.some(p => p.wrong_model || p.errored),
   };
 }
